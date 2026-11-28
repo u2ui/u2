@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import { alert, confirm, prompt, form, modal, scope } from '../dialog.js';
 
 const open = () => until(() => document.querySelector('dialog.u2x-modal[open]'), 'dialog open');
@@ -98,4 +99,20 @@ test('the first button gets the focus', async () => {
     await until(() => document.activeElement === buttons(d)[0]);
     buttons(d)[1].click();
     await answer;
+});
+
+test('accessible: alert, confirm, prompt, form', async () => {
+    for (const show of [() => alert('a'), () => confirm('c'), () => prompt('p'), () => form('<label>x <input name=x></label>')]) {
+        const answer = show();
+        const d = await open();
+        accessible(d, { ignore: ['name'] });
+        d.close();
+        await answer;
+    }
+});
+
+todoName('accessible: a dialog has a name (or describes itself by its text)', async () => {
+    const answer = confirm('Delete it?');
+    const d = await open();
+    try { accessible(d); } finally { d.close(); await answer; }
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../menubutton.js';
 
 const ready = async html => { const el = fixture(html); await until(() => el.menu, 'set up'); return el; };
@@ -74,4 +75,15 @@ test('a menu added later is set up on the next connect', async () => {
     el.remove();
     box.append(el);
     await until(() => el.menu, 'set up now');
+});
+
+test('accessible, closed and open', async () => {
+    const el = await ready(markup);
+    accessible(el);
+    el.button.click();
+    accessible(el);
+});
+
+test('accessible: the added button has a name', async () => {
+    accessible(await ready('<u2-menubutton><menu><li><button>x</button></menu></u2-menubutton>'));
 });

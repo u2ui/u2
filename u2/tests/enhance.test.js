@@ -155,3 +155,48 @@ test('stop() ends the watching', async () => {
     await tick(200);
     equal(seen.length, before, 'nothing loaded after stop()');
 });
+
+test('each part is loaded once, however often the markup uses it', async () => {
+    const seen = [];
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' });
+    enhance(root, { onLoad: (kind, url) => seen.push(url.split('/').pop()) });
+    root.innerHTML = '<u2-bytes></u2-bytes>'.repeat(30);
+    root.append(...Array.from({ length: 10 }, () => document.createElement('u2-bytes')));
+    await load(() => seen.includes('bytes.js'));
+    await tick(100);
+    equal(seen.filter(f => f === 'bytes.js').length, 1, 'one js');
+    equal(seen.filter(f => f === 'bytes.css').length, 1, 'one css');
+});
+
+test('the flags of projects.json: an attribute without css, a class without js', async () => {
+    const seen = [];
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' });
+    enhance(root, { onLoad: (kind, url) => seen.push(kind + ' ' + url.split('/').slice(-2).join('/')) });
+    root.innerHTML = '<div u2-href="#x" class=u2-badge>x</div>';
+    await load(() => seen.includes('js href/href.js') && seen.includes('css badge/badge.css'), () => `loaded (${seen})`);
+    await tick(100);
+    truthy(!seen.includes('css href/href.css') && !seen.includes('js badge/badge.js'), `no requests for what does not exist (${seen})`);
+});
+
+test.skip(!scoped, 'extra elements of a project (u2-calendar-item) are defined in the root too', async () => {
+    const root = host('<u2-calendar-item start=2024-01-01>x</u2-calendar-item>');
+    await load(() => root.customElementRegistry.get('u2-calendar-item'), 'u2-calendar-item in the root registry');
+    truthy(root.customElementRegistry.get('u2-calendar'), 'and its project element');
+});
+
+test('svg elements (className is an SVGAnimatedString) and attributes with a suffix', async () => {
+    const seen = [];
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' });
+    enhance(root, { onLoad: (kind, url) => seen.push(url.split('/').pop()) });
+    root.innerHTML = '<svg class="u2-x"><circle/></svg><div u2-href-target=_blank u2-href="#y">x</div>';
+    await load(() => seen.includes('href.js'), 'u2-href-target belongs to href');
+    truthy(!seen.includes('x.css'), 'an svg class is not read as a u2 class');
+});
+
+test('elements nested deep in added markup are found', async () => {
+    const root = host();
+    const wrap = document.createElement('section');
+    wrap.innerHTML = '<div><div><p><u2-rating></u2-rating></p></div></div>';
+    root.append(wrap);
+    await load(() => registryOf(root).get('u2-rating'), 'u2-rating defined');
+});

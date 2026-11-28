@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../time.js';
 
 const out = el => el.shadowRoot.getElementById('out').textContent;
@@ -61,4 +62,8 @@ test('a disconnected element stops its timer', async () => {
     await new Promise(r => setTimeout(r, 1300));
     el.render = original;
     truthy(!fired, `timer ${timer} cleared`);
+});
+
+test('accessible', () => {
+    accessible(fixture(`<u2-time lang=en datetime="${iso(-2 * HOUR)}"></u2-time>`));
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key, tick, watchConsole } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../tree.js';
 
 const markup = `<u2-tree>Root
@@ -252,4 +253,11 @@ test('tristate: without the attribute nothing cascades', async () => {
     const t = await tristate(false);
     t.boxes.a.click();
     equal(t.state('a', 'a1', 'a2'), ['on', 'off', 'off']);
+});
+
+test('accessible, expanded, with selection', () => {
+    const tree = fixture(markup.replace('<u2-tree>Root', '<u2-tree aria-label=Files>Root'));
+    tree.click();
+    nodes(tree).A.click();
+    accessible(tree);
 });

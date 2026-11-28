@@ -1,4 +1,5 @@
 import { test, truthy, equal, near, fixture, until, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { add, contextMenu } from '../contextmenu.js';
 
 const menu = contextMenu.el;
@@ -98,4 +99,12 @@ test('a scoped shortcut runs for the focused element inside its selector, with t
         ['Control', 'Shift', 'K'].forEach(k => outside.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })));
         equal(calls, [], 'not outside its selector');
     });
+});
+
+test('accessible, with a submenu open', () => {
+    const row = fixture('<div class=cm-row>row</div>');
+    rightClick(row);
+    [...menu.children].find(li => li.textContent.includes('Export')).dispatchEvent(new MouseEvent('mouseenter'));
+    accessible(menu);
+    menu.hidePopover();
 });

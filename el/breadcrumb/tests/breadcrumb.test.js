@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, frame } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../breadcrumb.js';
 
 const here = location.href.split('#')[0].split('?')[0];
@@ -45,4 +46,10 @@ test('auto: built from the path of the url', () => {
     equal(links.length, parts.length + 1, 'home plus one per path segment');
     equal(links[0].textContent, 'Home');
     equal(links[1].textContent, parts[0].replaceAll('-', ' ').replace(/\b\w/g, l => l.toUpperCase()));
+});
+
+test('accessible', async () => {
+    const el = fixture(markup);
+    await frame();
+    accessible(el);
 });

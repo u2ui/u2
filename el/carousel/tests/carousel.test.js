@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../carousel.js';
 await importCss(new URL('../carousel.css', import.meta.url).href); // as u2.el() loads it
@@ -108,4 +109,8 @@ test('sync: carousels with the same sync value follow each other', async () => {
     a.slideTo(2);
     equal(b.activeIndex(), 2);
     equal(other.activeIndex(), 0);
+});
+
+test('accessible', async () => {
+    accessible(await ready());
 });

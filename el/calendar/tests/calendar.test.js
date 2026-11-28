@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, frame, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../calendar.js';
 
 const rendered = async el => { await until(() => el.shadowRoot.querySelectorAll('.day').length === 42, '6 weeks rendered'); return el; };
@@ -99,4 +100,16 @@ test('items added later are laid out', async () => {
     el.insertAdjacentHTML('beforeend', '<u2-calendar-item start=2024-03-20>new</u2-calendar-item>');
     const item = el.lastElementChild;
     await until(() => item.shadowRoot.querySelector('.bar'), 'laid out');
+});
+
+test('accessible, with items', async () => {
+    const el = fixture('<u2-calendar lang=de date=2024-03-15><u2-calendar-item start=2024-03-05 end=2024-03-08>event</u2-calendar-item></u2-calendar>');
+    await rendered(el);
+    await until(() => el.querySelector('u2-calendar-item').shadowRoot.querySelector('.bar'));
+    accessible(el, { ignore: ['name', 'context'] });
+});
+
+test.todo('accessible: a named grid of rows (gridcells need a row; the month could name it)', async () => {
+    const el = await calendar('lang=de date=2024-03-15');
+    accessible(el);
 });

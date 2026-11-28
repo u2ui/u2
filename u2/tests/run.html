@@ -50,7 +50,7 @@ if (path) {
     }
 } else {
     document.getElementById('hint').hidden = document.hasFocus();
-    const core = ['u2/tests/core.test.js', 'u2/tests/enhance.test.js', 'u2/tests/contract.test.js'];
+    const core = ['u2/tests/core.test.js', 'u2/tests/enhance.test.js', 'u2/tests/auto.test.js', 'u2/tests/a11y.test.js', 'u2/tests/contract.test.js'];
     const pages = ['js/rte/tests/index.html']; // suites with a runner page of their own
     const projects = await (await fetch(new URL('u2/projects.json', root))).json();
     const candidates = Object.entries(projects).flatMap(([category, list]) =>

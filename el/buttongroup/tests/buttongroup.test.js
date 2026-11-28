@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../buttongroup.js';
 import '../../menubutton/menubutton.js';
@@ -35,4 +36,10 @@ test('wider again: they come back out of the menu', async () => {
     box.style.width = '1000px';
     await until(() => visible(el).length === 5, () => `all visible (${visible(el)})`);
     truthy(!el.querySelector('u2-menubutton'), 'no menu');
+});
+
+test('accessible, also with the overflow menu', async () => {
+    const el = fixture(`<div style="width:300px"><u2-buttongroup style="display:flex;overflow:hidden">${buttons(6)}</u2-buttongroup></div>`).firstElementChild;
+    await until(() => el.querySelector('u2-menubutton')?.menu);
+    accessible(el);
 });

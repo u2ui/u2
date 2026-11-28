@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../code.js';
 
 const shown = el => el.shadowRoot.getElementById('code');
@@ -64,4 +65,16 @@ test('a value set while the editor has the focus waits for the blur', async () =
     equal(el.value, 'one', 'not while typing');
     editor.blur();
     equal(el.value, 'two');
+});
+
+test('accessible, also editable', async () => {
+    const root = fixture('<u2-code><pre><code>let a</code></pre></u2-code><u2-code><textarea aria-label=code>let b</textarea></u2-code>').parentNode;
+    await until(() => [...root.children].every(c => c.value));
+    accessible(root, { ignore: ['name'] });
+});
+
+todoName('accessible: the editing textarea in the shadow root takes the name of the source', async () => {
+    const el = fixture('<u2-code><textarea aria-label=code>let b</textarea></u2-code>');
+    await until(() => el.value);
+    accessible(el);
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../rating.js';
 
 const stars = el => [...el.shadowRoot.getElementById('stars').children];
@@ -67,4 +68,8 @@ test.todo('changing icon or max keeps the value shown', () => {
     const el = fixture('<u2-rating value=3></u2-rating>');
     el.setAttribute('icon', 'heart');
     equal(shown(el), '11100');
+});
+
+test('accessible', () => {
+    accessible(fixture('<u2-rating value=2></u2-rating>'));
 });

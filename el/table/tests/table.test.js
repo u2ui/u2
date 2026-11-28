@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, tick } from '../../../u2/tests/harness.js';
+import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import { getTableColumns } from '../table.js';
 import { autoFormatTable } from '../ext/autoFormatTable.js';
 
@@ -192,4 +193,15 @@ test.todo('autoformat: sorting uses the value autoformat derived (data-sort vs d
     const [cells] = autoformat(['date', '2024-03-01', '2023-12-24']);
     const table = cells[0].closest('table');
     equal(cells.map(c => c.getAttribute('data-value')).every(Boolean), true, 'the sort listener reads data-value');
+});
+
+test('accessible: check-column, sortable headers, a foot', async () => {
+    const el = fixture(`<u2-table check-column><table><thead><tr><th><button data-sort-handler>n</button></thead>
+        <tbody><tr><td>1</tr><tr><td>2</tr></tbody></table></u2-table>`);
+    el.querySelector('button').click();
+    accessible(el, { ignore: ['name'] });
+});
+
+todoName('accessible: the checkboxes of check-column have a name (select row / select all)', () => {
+    accessible(fixture('<u2-table check-column><table><thead><tr><th>x</thead><tbody><tr><td>1</tr></tbody></table></u2-table>'));
 });

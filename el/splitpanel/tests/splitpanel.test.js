@@ -1,4 +1,5 @@
 import { test, truthy, equal, near, fixture, until, frame } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../splitpanel.js';
 await importCss(new URL('../splitpanel.css', import.meta.url).href);
@@ -56,4 +57,8 @@ test('children added later get their slot', async () => {
     const el = fixture(markup());
     el.append(Object.assign(document.createElement('div'), { textContent: 'd' }));
     await until(() => el.shadowRoot.querySelectorAll('slot').length === 4);
+});
+
+test('accessible', () => {
+    accessible(fixture(markup()));
 });

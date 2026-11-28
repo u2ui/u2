@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../video.js';
 
 const $ = (el, id) => el.shadowRoot.getElementById(id);
@@ -99,4 +100,8 @@ test.todo('moved in the document: one listener per key, not two', () => {
     el.remove(); box.append(el);
     key(el, 'm'); // toggled twice by two listeners
     truthy(el._video.muted);
+});
+
+test('accessible: every control has a name', () => {
+    accessible(fixture('<u2-video controls></u2-video>'));
 });

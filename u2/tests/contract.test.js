@@ -128,33 +128,3 @@ for (const [category, list] of Object.entries(projects)) {
     }
 }
 
-
-// a theme must keep text readable: --color-text on --color-bg (WCAG AA, 4.5:1), light and dark
-const UNREADABLE = { tech: ['dark'], brutalist: ['dark'], luxury: ['dark'] }; // a fixed dark --color-text, no light-dark()
-const rgb = (() => {
-    const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-    return color => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = color; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); }; // any css color, also oklch
-})();
-const luminance = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
-const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
-
-/** --color-text and --color-bg of a theme in a frame of its own (a theme styles the whole document). */
-async function themeColors(name, scheme) {
-    const frame = document.body.appendChild(Object.assign(document.createElement('iframe'), { style: 'width:400px;height:200px' }));
-    try {
-        const css = path => `<link rel=stylesheet href="${new URL(path, root)}">`;
-        frame.srcdoc = `<!doctype html><style>html{color-scheme:${scheme}}</style>${css('css/classless/variables.css')}${css('css/classless/classless.css')}${css(`theme/${name}/theme.css`)}<p id=p style="color:var(--color-text);background:var(--color-bg)">text</p>`;
-        await new Promise(r => frame.onload = r);
-        const p = frame.contentDocument.getElementById('p'), style = frame.contentWindow.getComputedStyle(p);
-        return [rgb(style.color), rgb(style.backgroundColor)];
-    } finally { frame.remove(); }
-}
-for (const name of Object.keys(projects.theme)) {
-    for (const scheme of ['light', 'dark']) {
-        (UNREADABLE[name]?.includes(scheme) ? test.todo : test)(`theme/${name}: readable text in ${scheme} mode`, async () => {
-            const [text, bg] = await themeColors(name, scheme);
-            const ratio = contrast(text, bg);
-            truthy(ratio >= 4.5, `contrast ${ratio.toFixed(2)}:1 of rgb(${text}) on rgb(${bg})`);
-        });
-    }
-}

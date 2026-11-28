@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key, after } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { Tour } from '../Tour.js';
 
 const steps = () => fixture('<button id=t1>first</button><p id=t2>second</p><div id=t3>third</div>').parentNode;
@@ -91,4 +92,11 @@ test('the texts follow the language of the page', async () => {
     await t.start();
     equal(info().querySelector('.u2TourNext').textContent, 'Weiter');
     equal(info().ariaLabel, 'Schritt 1 von 2');
+});
+
+test('accessible', async () => {
+    steps();
+    const t = tour([{ target: '#t1', content: 'a' }, { target: '#t2', content: 'b' }]);
+    await t.start();
+    accessible(info());
 });

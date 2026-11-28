@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../../carousel/carousel.js';
 import '../carouselnav.js';
 
@@ -46,4 +47,12 @@ test.todo('sync-group: the nav controls the carousels of its group (carousel use
     const root = fixture('<u2-carousel sync=g><div>1</div><div>2</div></u2-carousel><div><u2-carouselnav sync-group=g></u2-carouselnav></div>').parentNode;
     const nav = root.querySelector('u2-carouselnav');
     await until(() => nav.children.length === 2);
+});
+
+test.todo('accessible: the dots are buttons with a name', async () => {
+    const box = fixture(markup);
+    await until(() => box.lastElementChild.children.length === 3);
+    const dot = box.lastElementChild.firstElementChild;
+    truthy(dot.localName === 'button' || dot.role === 'button', 'a button');
+    accessible(box);
 });

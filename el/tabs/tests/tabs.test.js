@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../tabs.js';
 
 const markup = `<u2-tabs>
@@ -84,4 +85,14 @@ test('a tab added later becomes a tab', async () => {
 test.todo('the selected attribute on the host is the initial selection', async () => {
     const tabs = fixture(markup.replace('<u2-tabs>', '<u2-tabs selected=1>'));
     equal(tabs.selected, 1);
+});
+
+test('accessible', () => {
+    accessible(fixture(markup));
+});
+
+test.todo('accessible: tabs and panels reference each other (aria-controls / aria-labelledby)', () => {
+    const tabs = fixture(markup);
+    truthy(tabs.tabs[0].getAttribute('aria-controls'), 'the tab names its panel');
+    truthy(tabs.panels[0].getAttribute('aria-labelledby') || tabs.panels[0].ariaLabelledByElements?.length, 'the panel is named by its tab');
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, tick, after, watchConsole } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { register } from '../behavior.js';
 
 const states = el => Object.fromEntries(['active', 'inactive', 'success', 'error'].map(s => [s, !el.querySelector('.-' + s)?.hidden]));
@@ -116,4 +117,10 @@ test('scroll: hidden near the top', async () => {
     const el = fixture('<button u2-behavior=scroll>top</button>');
     scrollTo(0, 0);
     await until(() => el.hidden);
+});
+
+test('accessible: the default behaviors as buttons', async () => {
+    const root = fixture(['close', 'share', 'print', 'fullscreen.toggle', 'darkmode.toggle'].map(b => `<button u2-behavior=${b}></button>`).join('')).parentNode;
+    await until(() => [...root.children].every(b => b.textContent));
+    accessible(root);
 });

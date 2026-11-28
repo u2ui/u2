@@ -1,0 +1,79 @@
+/* auto.js: the prototyping entry. Global css, then whatever the markup of the document uses is
+   loaded (elements into window.customElements, css as <link>), and what was needed is recorded
+   (u2.needed, localStorage "u2-needed") for the export of ctrl+F12. */
+import { test, truthy, equal, fixture, until, after, key } from './harness.js';
+
+const root = new URL('../../', import.meta.url).href;
+const stored = localStorage.getItem('u2-needed');
+after(() => stored == null ? localStorage.removeItem('u2-needed') : localStorage.setItem('u2-needed', stored));
+const { addShadowRoot } = await import('../auto.js');
+const linked = path => document.querySelector(`link[href="${root}${path}"]`);
+const load = (fn, message) => until(fn, message, 4000);
+
+test('the global css is linked: norm, base, variables, classless, more', async () => {
+    for (const path of ['css/norm/norm.css', 'css/base/base.css', 'css/classless/variables.css', 'css/classless/classless.css', 'css/classless/more.css']) {
+        await load(() => linked(path), path);
+    }
+    const order = [...document.querySelectorAll('link[href*="/css/"]')].map(l => l.href.replace(root, ''));
+    truthy(order.indexOf('css/norm/norm.css') < order.indexOf('css/classless/classless.css'), 'norm before classless');
+});
+
+test('print and reduced motion styles come a little later, for their media only', async () => {
+    equal((await load(() => linked('css/base/print.css'))).media, 'print');
+    equal((await load(() => linked('css/base/nomotion.css'))).media, '(prefers-reduced-motion)');
+});
+
+test('u2.needed: what was loaded, with its priority (1 = needed at once)', async () => {
+    await load(() => u2.needed.css[root + 'css/base/base.css'] != null);
+    equal(u2.needed.css[root + 'css/base/base.css'], 1, 'loaded at once: critical');
+    equal(u2.needed.css[root + 'css/base/print.css'], 2, 'deferred');
+});
+
+test('an element in the markup: defined globally, its css linked, recorded', async () => {
+    fixture('<u2-bytes value=1000></u2-bytes>');
+    await load(() => customElements.get('u2-bytes'), 'u2-bytes defined');
+    await load(() => linked('el/bytes/bytes.css'), 'bytes.css linked');
+    truthy(u2.needed.js[root + 'el/bytes/bytes.js'] >= 2, 'recorded as not critical (it came later)');
+});
+
+test('an element of a project with several (u2-calendar-item comes with el/calendar)', async () => {
+    fixture('<u2-calendar-item start=2024-01-01>x</u2-calendar-item>');
+    await load(() => customElements.get('u2-calendar-item'), 'defined');
+    truthy(customElements.get('u2-calendar'));
+});
+
+test('a class brings its css, an attribute its js', async () => {
+    fixture('<span class="x u2-badge">1</span><div u2-href="#a">x</div>');
+    await load(() => linked('class/badge/badge.css'), 'badge.css');
+    await load(() => u2.needed.js[root + 'attr/href/href.js'], 'href.js loaded');
+    truthy(!linked('attr/href/href.css'), 'an attribute has no css');
+});
+
+test('addShadowRoot(): a shadow root of the page gets the same, as adopted sheets', async () => {
+    const shadow = fixture('<div></div>').attachShadow({ mode: 'open' });
+    addShadowRoot(shadow);
+    shadow.innerHTML = '<u2-number value=5></u2-number>';
+    await load(() => shadow.adoptedStyleSheets.some(s => [...s.cssRules].some(r => r.cssText.includes('u2-number'))), 'number.css adopted');
+    await load(() => shadow.querySelector('u2-number').shadowRoot, 'upgraded');
+});
+
+test('on leaving the page what was needed is merged into localStorage', async () => {
+    localStorage.setItem('u2-needed', JSON.stringify({ js: { 'old.js': 3 }, css: {} }));
+    dispatchEvent(new PageTransitionEvent('pagehide'));
+    const saved = JSON.parse(localStorage.getItem('u2-needed'));
+    equal(saved.js['old.js'], 3, 'earlier pages are kept');
+    truthy(saved.css[root + 'css/base/base.css'] === 1, 'this page is added');
+});
+
+test('ctrl+F12 opens the configuration window with the html to copy', async () => {
+    const opened = [], open = window.open;
+    const doc = document.implementation.createHTMLDocument();
+    window.open = (...args) => { opened.push(args); return { document: Object.assign(doc, { write() {} }), focus() {}, navigator, localStorage }; };
+    after(() => window.open = open);
+    dispatchEvent(new PageTransitionEvent('pagehide')); // the export lists what pages needed when they were left
+    key(document.body, 'F12', { ctrlKey: true });
+    await load(() => opened.length, 'opened');
+    equal(opened[0][1], 'u2-config');
+    const pre = await until(() => doc.body.querySelector('pre'), 'rendered (uhtml from unpkg: needs the network)', 10000);
+    truthy(pre.textContent.includes('<link href="' + root + 'css/base/base.css"'), 'the critical css as <link>');
+});

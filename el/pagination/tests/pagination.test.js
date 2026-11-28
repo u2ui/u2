@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, frame } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../pagination.js';
 await importCss(new URL('../pagination.css', import.meta.url).href);
@@ -98,4 +99,9 @@ test('the focus stays on the same link while it renders anew', async () => {
     next.focus();
     el.setAttribute('current', '3');
     equal(document.activeElement, el.querySelector('a[rel=next]'));
+});
+
+test('accessible, wide and narrow (with cuts)', async () => {
+    accessible(await pagination('total=5 current=1'));
+    accessible(await pagination('total=50 current=25', 400));
 });

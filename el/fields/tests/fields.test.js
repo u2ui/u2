@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../fields.js';
 
 const pairs = el => [...el.container.querySelectorAll(':scope > label')].map(label => {
@@ -49,4 +50,8 @@ test('fields added later are paired', async () => {
 test('narrow: labels go on top (u2-responsive state forceTop)', async () => {
     const el = fixture('<u2-fields style="display:block;width:120px">A very long label text <input name=a style="width:200px"></u2-fields>');
     await until(() => el.container.matches(':state(forceTop)'), 'forceTop when it overflows');
+});
+
+todoName('accessible: every field has its label (the <label> is in the shadow root, the field in the light dom: it does not reach it)', () => {
+    accessible(fixture('<u2-fields>Name <input name=name> E-Mail <input name=email type=email> <select name=s><option>a</select></u2-fields>'));
 });

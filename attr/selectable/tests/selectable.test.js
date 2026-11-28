@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../selectable.js';
 
 const list = async (attrs = '', items = 4) => {
@@ -98,4 +99,12 @@ test('removing the attribute stops it', async () => {
     await new Promise(r => setTimeout(r));
     click(items[2]);
     equal(selected(items), '0000');
+});
+
+test('accessible, single and multi', async () => {
+    const [single] = await list('aria-label=one');
+    const [multi, items] = await list('aria-multiselectable=true aria-label=many');
+    click(items[1]);
+    accessible(single);
+    accessible(multi);
 });

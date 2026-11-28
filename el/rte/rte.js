@@ -153,6 +153,9 @@ export default class U2Rte extends HTMLElement {
         this.editor.ariaDisabled = this.textarea.disabled ? 'true' : null;
         this.editor.ariaReadOnly = this.textarea.readOnly ? 'true' : null;
         this.editor.dataset.placeholder = this.textarea.placeholder;
+        // the editor is what gets the focus: it is named as the textarea is
+        this.editor.ariaLabelledByElements = [...this.textarea.labels];
+        this.editor.ariaLabel = this.textarea.getAttribute('aria-label');
         for (const name of ['dir', 'lang', 'spellcheck']) {
             const value = this.textarea.getAttribute(name);
             if (value === null) this.editor.removeAttribute(name);

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../accordion.js';
 
 const markup = `<u2-accordion>
@@ -86,4 +87,11 @@ test.todo('find in page: an item the browser reveals is marked expanded', () => 
     wrapper.dispatchEvent(new Event('beforematch', { bubbles: true, composed: true })); // the browser reveals it: hidden goes
     wrapper.hidden = false;
     equal(expanded(acc), '010');
+});
+
+test('accessible, collapsed and expanded', async () => {
+    const acc = fixture(markup);
+    accessible(acc);
+    click(trigger(acc, 1));
+    accessible(acc);
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import * as alerts from '../alert.js';
 
 const icon = el => el.shadowRoot.querySelector('[name=icon] u2-ico')?.getAttribute('icon');
@@ -63,4 +64,9 @@ test('info(), success(), warn(), error(): a toast with the text, removed after h
     el.hide();
     await shown;
     await until(() => !el.isConnected, 'removed', 2000);
+});
+
+test('accessible: every variant, dismissable, with actions', () => {
+    const root = fixture(['info', 'success', 'warning', 'error'].map(v => `<u2-alert variant=${v} dismissable open>text <button slot=action>undo</button></u2-alert>`).join('')).parentNode;
+    accessible(root);
 });

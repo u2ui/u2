@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
+import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../ico.js';
 
 const here = new URL('./', import.meta.url).href;
@@ -78,4 +79,11 @@ test('another icon attribute loads the other icon', async () => {
     await loaded(el);
     el.setAttribute('icon', 'arrow-left');
     await until(() => el.querySelector('path')?.getAttribute('d') === 'M0 0h5v5z', 'the new icon');
+});
+
+todoName('accessible: a loaded svg is hidden, the text it replaces stays its name', async () => {
+    symbols();
+    const el = fixture(`<button><u2-ico icon=star style="--u2-ico-dir:'#ico-{icon}'">star</u2-ico></button>`);
+    await loaded(el.firstElementChild);
+    accessible(el);
 });

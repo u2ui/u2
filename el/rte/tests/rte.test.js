@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, tick, watchConsole } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../rte.js';
 
 const ready = el => until(() => el.hasAttribute('data-ready'), 'editor ready', 4000);
@@ -67,4 +68,19 @@ test('removed: the editor goes, the textarea is as before', async () => {
     el.remove();
     truthy(!el.editor && !el.querySelector('[data-u2-rte-editor]'));
     equal(el.querySelector('textarea').getAttribute('tabindex'), '3');
+});
+
+test('accessible', async () => {
+    const el = fixture(`<label>Body ${markup()}</label>`).querySelector('u2-rte');
+    await ready(el);
+    accessible(el.closest('label'));
+});
+
+test('the editor is named as its textarea: by a <label> or aria-label', async () => {
+    const el = fixture(`<label>Body ${markup()}</label>`).querySelector('u2-rte');
+    await ready(el);
+    if ('computedName' in el.editor) truthy(el.editor.computedName.startsWith('Body'), el.editor.computedName); // plus the embedded textarea's value
+    const other = fixture(markup('<p>x</p>', 'aria-label=Notes'));
+    await ready(other);
+    equal(other.editor.ariaLabel, 'Notes');
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../toc.js';
 
 /** The toc as nested text: "a(b,c),d" */
@@ -54,4 +55,11 @@ test('a missing scope builds nothing', async () => {
     const el = fixture('<u2-toc for=nope></u2-toc>');
     await new Promise(r => requestAnimationFrame(r));
     equal(el.innerHTML, '');
+});
+
+test.todo('accessible: a named navigation (one nav among others needs a name)', async () => {
+    const root = fixture(`<u2-toc for=toc-a11y></u2-toc><div id=toc-a11y><h2>A</h2><h2>B</h2></div>`).parentNode;
+    const nav = await until(() => root.querySelector('u2-toc nav'));
+    accessible(root.firstElementChild);
+    truthy(nav.ariaLabel || nav.getAttribute('aria-labelledby'), 'one nav among others needs a name');
 });

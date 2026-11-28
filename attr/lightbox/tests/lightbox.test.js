@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, tick } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../lightbox.js';
 
 const img = new URL('../../../el/parallaxbg/tests/', import.meta.url).href;
@@ -46,4 +47,11 @@ test('reopening does not stack slides', async () => {
     click(a); await tick(); overlay().hidePopover();
     click(a);
     equal(overlay().querySelectorAll('u2-carousel > img').length, 1);
+});
+
+test('accessible, open', async () => {
+    const a = fixture(`<a u2-lightbox href="${img}bg.jpg">image</a>`);
+    click(a);
+    await until(() => overlay().querySelector('u2-carousel').active);
+    accessible(overlay());
 });

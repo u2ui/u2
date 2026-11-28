@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../input.js';
 
 const shadow = (el, s) => el.shadowRoot.querySelector(s);
@@ -170,4 +171,18 @@ test('registerType(): a type of your own', async () => {
     const el = fixture('<u2-input type=upper></u2-input>');
     await until(() => el.value === 'UP');
     truthy(shadow(el, '#mark'));
+});
+
+test('accessible: every type', async () => {
+    const root = fixture(['text', 'textarea', 'stepper', 'password', 'checkbox', 'select', 'file', 'range', 'date']
+        .map(t => `<label>${t} <u2-input type=${t} name=${t}></u2-input></label>`).join('')).parentNode;
+    await until(() => shadow(root.querySelector('[type=checkbox]'), '#checkbox') && shadow(root.querySelector('[type=file]'), '#browse'));
+    await tick(20);
+    accessible(root, { ignore: ['name'] });
+});
+
+todoName('accessible: a <label> around u2-input names the control inside it, the picker button has a name', async () => {
+    const root = fixture('<label>Name <u2-input type=text></u2-input></label><label>Agree <u2-input type=checkbox></u2-input></label>').parentNode;
+    await until(() => shadow(root.querySelectorAll('u2-input')[1], '#checkbox'));
+    accessible(root);
 });

@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../tooltip.js';
 await importCss(new URL('../tooltip.css', import.meta.url).href);
@@ -58,4 +59,10 @@ test('removed: its label goes too', () => {
 test.todo('an existing aria-labelledby is kept', () => {
     const button = fixture('<button aria-labelledby=other>b<u2-tooltip>help</u2-tooltip></button>');
     truthy(button.getAttribute('aria-labelledby').split(' ').includes('other'));
+});
+
+test('accessible, shown', () => {
+    const button = fixture('<button>b<u2-tooltip>help</u2-tooltip></button>');
+    hover(button);
+    accessible(button);
 });

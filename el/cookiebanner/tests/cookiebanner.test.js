@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../cookiebanner.js';
 
 const NAME = 'u2-cookiebanner';
@@ -94,4 +95,10 @@ it('u2ConsentHandlers: a handler added later still gets the consent', async () =
     const got = [];
     (window.u2ConsentHandlers ??= []).push(c => got.push(c));
     await until(() => got.length, 'called with the consent');
+});
+
+it('accessible, main view and settings', async () => {
+    const el = fixture('<u2-cookiebanner lang=en></u2-cookiebanner>');
+    (await until(() => el.querySelector('button[name=settings]'))).click();
+    accessible(el);
 });

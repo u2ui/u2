@@ -1,4 +1,5 @@
 import { test, truthy, equal, fixture } from '../../../u2/tests/harness.js';
+import { accessible } from '../../../u2/tests/a11y.js';
 import '../drawer.js';
 
 const touchable = 'Touch' in window && (() => { try { new Touch({ identifier: 1, target: document.body }); return true; } catch { return false; } })();
@@ -49,4 +50,10 @@ test.todo('contained: moving it in the document does not break it', () => {
     const el = box.firstElementChild;
     el.remove();
     box.append(el); // attaches a second shadow root
+});
+
+test('accessible, open', () => {
+    const el = fixture('<u2-drawer><nav aria-label=Menu><a href="#a">a</a></nav></u2-drawer>');
+    el.showPopover();
+    accessible(el);
 });
