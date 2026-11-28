@@ -42,4 +42,5 @@ happens while it runs. A `test.todo` that passes is reported, so it can become a
 
 [contract.test.js](contract.test.js) checks what every module promises: its files match
 `projects.json`, every element survives upgrade, `createElement`, connect, disconnect and
-reconnect, has the members of its manifest, and every attribute survives unexpected markup.
+reconnect, has the members of its manifest, every attribute survives unexpected markup, and
+every theme keeps text readable (WCAG contrast 4.5:1) in light and dark mode.
