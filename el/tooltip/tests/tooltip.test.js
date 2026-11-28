@@ -144,3 +144,15 @@ test('position=auto at the right edge of the window: below', async () => {
     await until(() => tip.getAttribute(':position-y'), 'placed');
     equal(tip.getAttribute(':position-y'), 'after', 'no room on the right: below');
 });
+
+test('found by its id where ariaDescribedByElements is missing (the fallback), only if it is a u2-tooltip', () => {
+    const root = fixture('<button aria-describedby=tt-fb>b</button><u2-tooltip id=tt-fb>help</u2-tooltip><button aria-describedby=tt-not>c</button><p id=tt-not>no</p>').parentNode;
+    const [button, other] = root.querySelectorAll('button');
+    const tip = root.querySelector('u2-tooltip');
+    for (const el of [button, other]) Object.defineProperties(el, { ariaLabelledByElements: { value: undefined }, ariaDescribedByElements: { value: undefined } });
+    hover(button);
+    truthy(shown(tip), 'by the attribute');
+    tip.hidePopover();
+    hover(other);
+    truthy(!shown(tip), 'a <p> is not a tooltip');
+});

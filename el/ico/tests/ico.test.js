@@ -103,3 +103,18 @@ test('debug.js: collects the loaded icons of a directory into one sprite', async
     u2IcoDebug.outputAllCombinedSvgs();
     truthy(calls.some(c => c.text.includes('<svg')), 'printed for copying');
 });
+
+test('debug.js skips sprites, icons without a name and icons that did not load', async () => {
+    await import('../debug.js');
+    const before = new Map([...u2IcoDebug.getIconRegistry()].map(([dir, icons]) => [dir, icons.size]));
+    symbols();
+    const sprite = fixture(`<u2-ico icon=star style="--u2-ico-dir:'${here}util-multi.svg#{icon}'"></u2-ico>`);
+    const unnamed = fixture(`<u2-ico style="--u2-ico-dir:'${logos}{icon}.svg'"></u2-ico>`);
+    for (const el of [sprite, unnamed]) el.dispatchEvent(new CustomEvent('u2-ico-loaded', { bubbles: true, composed: true }));
+    const empty = fixture(`<u2-ico icon=nothing style="--u2-ico-dir:'${logos}{icon}.svg'">x</u2-ico>`);
+    empty.dispatchEvent(new CustomEvent('u2-ico-loaded', { bubbles: true, composed: true })); // no svg inside
+    const after_ = new Map([...u2IcoDebug.getIconRegistry()].map(([dir, icons]) => [dir, icons.size]));
+    truthy(![...after_.keys()].some(dir => dir.includes('.svg#')), 'no sprite directory registered');
+    truthy(!u2IcoDebug.getIconRegistry().get(`'${logos}{icon}.svg'`)?.has('nothing'), 'not without an svg');
+    equal(after_.get(`'${logos}{icon}.svg'`) ?? 0, before.get(`'${logos}{icon}.svg'`) ?? 0, 'nothing new for the directory');
+});
