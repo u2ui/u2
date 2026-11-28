@@ -20,7 +20,8 @@ test('no-grouping and decimals of the value', async () => {
     const el = fixture('<u2-counter no-grouping>1234</u2-counter>');
     await until(() => el.textContent === '1234', 'no group separator', 4000);
     el.value = '12.50';
-    await until(() => el.textContent === '12.50', () => `two decimals, as given (is ${el.textContent})`, 4000);
+    const expected = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, useGrouping: false }).format(12.5); // in the browser's language
+    await until(() => el.textContent === expected, () => `two decimals, as given (is ${el.textContent})`, 4000);
 });
 
 test('reserves its final width to avoid layout shifts', () => {

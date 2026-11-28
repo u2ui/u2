@@ -1,0 +1,59 @@
+import { test, truthy, equal, near, fixture, until, frame } from '../../../u2/tests/harness.js';
+import { importCss } from '../../../u2/utils.js';
+import '../splitpanel.js';
+await importCss(new URL('../splitpanel.css', import.meta.url).href);
+
+const dividers = el => [...el.shadowRoot.querySelectorAll('[part=divider]')];
+/** Drags a divider by dx/dy with pointer events. Capturing needs a real, active pointer, so it is stubbed;
+ *  the move comes a frame later, as a real one does. */
+async function drag(divider, dx, dy = 0) {
+    const r = divider.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const fire = (type, cx, cy) => divider.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, pointerId: 1, clientX: cx, clientY: cy }));
+    divider.setPointerCapture = () => {};
+    fire('pointerdown', x, y);
+    await frame();
+    fire('pointermove', x + dx, y + dy);
+    fire('lostpointercapture', x + dx, y + dy);
+    await frame();
+}
+const markup = (attrs = '') => `<u2-splitpanel ${attrs} style="display:flex; width:600px; height:300px"><div>a</div><div>b</div><div>c</div></u2-splitpanel>`;
+
+test('a slot per child and dividers between them', () => {
+    const el = fixture(markup());
+    equal(el.shadowRoot.querySelectorAll('slot').length, 3);
+    equal([...el.children].map(c => c.slot), ['1', '2', '3']);
+    truthy(dividers(el).every(d => d.role === 'separator'));
+});
+
+test('dragging a divider resizes the parts on both sides', async () => {
+    const el = fixture(markup());
+    const [a, b, c] = el.children;
+    const before = [a, b, c].map(p => p.getBoundingClientRect().width);
+    await drag(dividers(el)[1], 60);
+    const after = [a, b, c].map(p => p.getBoundingClientRect().width);
+    truthy(after[0] - before[0] > 30, `the left part grows (${after[0] - before[0]})`);
+    near(after[0] + after[1], before[0] + before[1], 'what one gains the other loses', 2);
+    near(after[2], before[2], 'the others stay', 1);
+});
+
+test('vertical: dividers resize the heights', async () => {
+    const el = fixture(markup('vertical').replace('display:flex', 'display:flex; flex-direction:column'));
+    const [a] = el.children;
+    const before = a.getBoundingClientRect().height;
+    await drag(dividers(el)[1], 0, 40);
+    truthy(a.getBoundingClientRect().height - before > 20, 'taller');
+});
+
+test.todo('the divider follows the pointer exactly (flex-basis is computed from sizes with padding)', async () => {
+    const el = fixture(markup());
+    const [a] = el.children;
+    const before = a.getBoundingClientRect().width;
+    await drag(dividers(el)[1], 60);
+    near(a.getBoundingClientRect().width - before, 60, 'moved by 60px', 2);
+});
+
+test('children added later get their slot', async () => {
+    const el = fixture(markup());
+    el.append(Object.assign(document.createElement('div'), { textContent: 'd' }));
+    await until(() => el.shadowRoot.querySelectorAll('slot').length === 4);
+});

@@ -1,0 +1,70 @@
+import { test, truthy, equal, fixture, until, tick, watchConsole } from '../../../u2/tests/harness.js';
+import '../rte.js';
+
+const ready = el => until(() => el.hasAttribute('data-ready'), 'editor ready', 4000);
+const markup = (value = '<p>hello</p>', attrs = '') => `<u2-rte><textarea name=body ${attrs}>${value.replace(/</g, '&lt;')}</textarea></u2-rte>`;
+
+test('an editor for its textarea, the textarea keeps the value', async () => {
+    const el = fixture(markup());
+    await ready(el);
+    truthy(el.editor.isContentEditable);
+    equal(el.editor.role, 'textbox');
+    equal(el.editor.textContent, 'hello');
+    equal(el.value, '<p>hello</p>');
+    equal(el.textarea.tabIndex, -1, 'the textarea is out of the tab order');
+});
+
+test('it takes part in the form through the textarea', async () => {
+    const form = fixture(`<form>${markup('<p>x</p>')}</form>`);
+    await ready(form.firstElementChild);
+    equal(new FormData(form).get('body'), '<p>x</p>');
+});
+
+test('value: setting it writes the editor', async () => {
+    const el = fixture(markup());
+    await ready(el);
+    el.value = '<p>new <b>text</b></p>';
+    equal(el.editor.querySelector('b')?.textContent, 'text');
+    equal(el.textarea.value, '<p>new <b>text</b></p>');
+});
+
+test('disabled and readonly make the editor read only', async () => {
+    const el = fixture(markup('<p>x</p>', 'readonly'));
+    await ready(el);
+    equal(el.editor.contentEditable, 'false');
+    equal(el.editor.ariaReadOnly, 'true');
+    el.textarea.readOnly = false;
+    el.textarea.disabled = true;
+    await until(() => el.editor.ariaDisabled === 'true', 'follows the textarea');
+});
+
+test('a form reset restores the editor', async () => {
+    const form = fixture(`<form>${markup('<p>start</p>')}</form>`);
+    const el = form.firstElementChild;
+    await ready(el);
+    el.value = '<p>changed</p>';
+    await tick(); // the user resets later, not in the same task
+    form.reset();
+    await until(() => el.editor.textContent === 'start');
+});
+
+test('focusing the textarea (e.g. by validation) focuses the editor', async () => {
+    const el = fixture(markup());
+    await ready(el);
+    el.textarea.focus();
+    truthy(el.editor.contains(document.activeElement) || document.activeElement === el.editor);
+});
+
+test('it needs exactly one textarea', async () => {
+    const calls = watchConsole('error');
+    fixture('<u2-rte><div></div></u2-rte>');
+    truthy(calls.some(c => c.text.includes('exactly one direct textarea')));
+});
+
+test('removed: the editor goes, the textarea is as before', async () => {
+    const el = fixture(markup('<p>x</p>', 'tabindex=3'));
+    await ready(el);
+    el.remove();
+    truthy(!el.editor && !el.querySelector('[data-u2-rte-editor]'));
+    equal(el.querySelector('textarea').getAttribute('tabindex'), '3');
+});

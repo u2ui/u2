@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SKIP = new Set(['.git', 'node_modules', 'vendor', 'old-stuff', 'experiments']);
 const PAGE_TIMEOUT = 90_000;
+const WINDOW = '1280,800'; // layout tests measure: the same viewport in every browser
 const LOCALE = 'en-US'; // the same results on every machine: browser defaults (navigator.language, Intl) are fixed
 
 const args = process.argv.slice(2);
@@ -118,7 +119,7 @@ const RESULT = `document.documentElement.dataset.result ? JSON.stringify({ resul
 async function chrome(bin) {
     const dir = await mkdtemp(join(tmpdir(), 'u2-test-chrome-'));
     const proc = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run',
-        '--no-default-browser-check', '--no-sandbox', '--disable-gpu', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--lang=${LOCALE}`, 'about:blank'],
+        '--no-default-browser-check', '--no-sandbox', '--disable-gpu', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--lang=${LOCALE}`, `--window-size=${WINDOW}`, 'about:blank'],
         { stdio: 'ignore', env: { ...process.env, LANG: LOCALE.replace('-', '_') + '.UTF-8', LANGUAGE: LOCALE, TZ } });
     const portFile = join(dir, 'DevToolsActivePort');
     for (let i = 0; !existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n'); i++) {
@@ -169,6 +170,8 @@ async function firefox(bin) {
         name: 'firefox',
         async open(url) {
             const { context } = await send('browsingContext.create', { type: 'tab' });
+            const [width, height] = WINDOW.split(',').map(Number);
+            await send('browsingContext.setViewport', { context, viewport: { width, height } });
             const exceptions = [];
             const listener = m => {
                 if (m.method === 'log.entryAdded' && m.params.source?.context === context && m.params.type === 'javascript' && m.params.level === 'error') exceptions.push(m.params.text);

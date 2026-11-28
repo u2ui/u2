@@ -14,11 +14,13 @@
     .-todo { --c: #f9a825; opacity: .8; } .-fixed { --c: #1565c0; } .-skip { --c: #aaa; opacity: .6; }
     #files { display: grid; gap: .3rem; }
     #files a { text-decoration: none; }
+    iframe.running { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
     </style>
 </head>
 <body>
 <h1 id=title>u2 tests</h1>
 <div id=summary>running…</div>
+<p id=hint hidden>Without the focus of the window, tests of focus and keyboard behaviour fail here: click into the page. <code>node u2/tools/test.mjs</code> runs them headless, with focus.</p>
 <ol id=report></ol>
 <div id=files></div>
 
@@ -47,22 +49,31 @@ if (path) {
         throw error;
     }
 } else {
-    const core = ['u2/tests/core.test.js', 'u2/tests/contract.test.js'];
+    document.getElementById('hint').hidden = document.hasFocus();
+    const core = ['u2/tests/core.test.js', 'u2/tests/enhance.test.js', 'u2/tests/contract.test.js'];
+    const pages = ['js/rte/tests/index.html']; // suites with a runner page of their own
     const projects = await (await fetch(new URL('u2/projects.json', root))).json();
     const candidates = Object.entries(projects).flatMap(([category, list]) =>
         Object.keys(list).map(name => `${category}/${name}/tests/${name}.test.js`));
     const found = await Promise.all(candidates.map(async file => (await fetch(new URL(file, root), { method: 'HEAD' })).ok && file));
-    const files = [...core, ...found.filter(Boolean)];
+    const files = [...core, ...found.filter(Boolean), ...pages];
     let failed = 0, done = 0;
     summary.textContent = `0 / ${files.length}`;
     const list = document.getElementById('files');
     for (const file of files) { // one after another: parallel frames would fight for focus and frames
-        const a = Object.assign(document.createElement('a'), { href: '?' + file, textContent: '… ' + file });
+        const url = pages.includes(file) ? new URL(file, root).href : '?' + file;
+        const a = Object.assign(document.createElement('a'), { href: url, textContent: '… ' + file });
         list.append(a);
-        const frame = Object.assign(document.createElement('iframe'), { src: '?' + file, hidden: true });
+        // visible and full size: layout, scrolling, intersection and focus need a rendered frame
+        const frame = Object.assign(document.createElement('iframe'), { src: url, className: 'running' });
         document.body.append(frame);
         const r = await new Promise(resolve => {
-            const check = () => frame.contentWindow?.u2TestResult ? resolve(frame.contentWindow.u2TestResult) : setTimeout(check, 100);
+            const check = () => {
+                const win = frame.contentWindow, result = win?.document.documentElement.dataset.result;
+                if (!result) return setTimeout(check, 100);
+                const own = win.u2TestResult ?? win.__rteTests ?? {};
+                resolve({ passed: own.passed ?? 0, failed: own.failed ?? +(result === 'failed'), todo: own.todo ?? 0 });
+            };
             check();
         });
         failed += r.failed;

@@ -16,7 +16,7 @@ geht — auch wenn beide eine andere u2-Version fahren.
 | [`u2/enhance.js`](enhance.js) | scannt einen Root, lädt Elemente/Klassen/Attribute nach, registriert sie in **dessen** Registry. `attachShadow(host, opts)` als Convenience. Ein `MutationObserver` hält es aktuell — dieselbe Mechanik wie `auto.js`, nur ohne globale Nebenwirkungen. |
 | [`u2/Element.js`](Element.js) | Basisklasse. `attachShadow()` belegt `customElementRegistry` vor, `useEl`/`useClass`/`useAttr` holen Kinder samt CSS ins eigene Shadow. Hängt an nichts. |
 | [`u2/auto.js`](auto.js) | unverändert im Verhalten, benutzt intern `enhance` |
-| [`u2/tests/enhance.test.html`](tests/enhance.test.html) | Browser-Test, 35 grün, 1 bekannte Lücke |
+| [`u2/tests/enhance.test.js`](tests/enhance.test.js) | Browser-Test (`node u2/tools/test.mjs enhance`), 1 bekannte Lücke als todo |
 
 `enhance` bindet `css/norm/norm.css` und `css/base/base.css` automatisch ein. Elemente definieren
 sich weiterhin selbst global, aber mit Guard (`customElements.get(tag) || define(...)`) — deshalb

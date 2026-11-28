@@ -1,0 +1,101 @@
+import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { alert, confirm, prompt, form, modal, scope } from '../dialog.js';
+
+const open = () => until(() => document.querySelector('dialog.u2x-modal[open]'), 'dialog open');
+const buttons = d => [...d.querySelectorAll('.-buttons button')];
+const body = d => { const f = d.querySelector('form').cloneNode(true); f.querySelector('.-buttons')?.remove(); return f; };
+
+test('alert: the text, escaped, with line breaks; resolves on OK', async () => {
+    const done = alert('a <b>b</b>\nnext');
+    const d = await open();
+    truthy(d.matches(':modal'), 'modal');
+    const text = body(d);
+    equal(text.querySelector('b'), null, 'text, not markup');
+    equal(text.querySelectorAll('br').length, 1);
+    equal(buttons(d).map(b => b.textContent), ['OK']);
+    buttons(d)[0].click();
+    equal(await done, undefined);
+    truthy(!d.isConnected, 'removed');
+});
+
+test('confirm: true on OK, false on Cancel and on Escape', async () => {
+    let answer = confirm('sure?');
+    buttons(await open())[0].click();
+    equal(await answer, true);
+    answer = confirm('sure?');
+    buttons(await open())[1].click();
+    equal(await answer, false);
+    answer = confirm('sure?');
+    (await open()).close(); // what Escape does
+    equal(await answer, false);
+});
+
+test('prompt: the input value, the initial value, null on Cancel', async () => {
+    let answer = prompt('name?', 'Ann');
+    let d = await open();
+    const input = d.querySelector('input');
+    equal(input.value, 'Ann');
+    input.value = 'Bob';
+    buttons(d)[0].click();
+    equal(await answer, 'Bob');
+    answer = prompt('name?');
+    buttons(await open())[1].click();
+    equal(await answer, null);
+});
+
+test('form: the fields as an object; invalid fields keep it open; Cancel resolves without', async () => {
+    let answer = form('<input name=a value=1><input name=b required>');
+    const d = await open();
+    buttons(d)[0].click();
+    await new Promise(r => setTimeout(r, 30));
+    truthy(d.open, 'b is required: still open');
+    d.querySelector('[name=b]').value = '2';
+    buttons(d)[0].click();
+    equal(await answer, { a: '1', b: '2' });
+    answer = form('<input name=a>');
+    buttons(await open())[1].click();
+    equal(await answer, undefined);
+});
+
+test('modal: own buttons with values', async () => {
+    const answer = modal({ body: 'pick', buttons: [{ title: 'A', value: 'a' }, { title: 'B', value: 'b' }] });
+    buttons(await open())[1].click();
+    equal(await answer, 'b');
+});
+
+test('the language of the buttons', async () => {
+    const answer = confirm({ body: 'sicher?', lang: 'de' });
+    const d = await open();
+    equal(buttons(d).map(b => b.textContent), ['OK', 'Abbrechen']);
+    buttons(d)[1].click();
+    await answer;
+});
+
+test('scope: dialogs in a shadow root, with its styles', async () => {
+    const host = fixture('<div></div>');
+    const root = host.attachShadow({ mode: 'open' });
+    const dialogs = scope({ root, lang: 'fr' });
+    const answer = dialogs.confirm('ok?');
+    const d = await until(() => root.querySelector('dialog[open]'), 'in the shadow root');
+    truthy(root.adoptedStyleSheets.length, 'styles adopted there');
+    equal(buttons(d)[1].textContent, 'Annuler');
+    buttons(d)[1].click();
+    equal(await answer, false);
+});
+
+test('backdropClose: a click outside closes it', async () => {
+    const answer = modal({ body: 'x', init: el => el.classList.add('backdropClose') });
+    const d = await open();
+    const r = d.getBoundingClientRect();
+    d.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left - 5, clientY: r.top - 5 }));
+    await answer;
+    truthy(!d.isConnected);
+});
+
+test('the first button gets the focus', async () => {
+    const answer = confirm('focus?');
+    const d = await open();
+    await until(() => document.activeElement === buttons(d)[0]);
+    buttons(d)[1].click();
+    await answer;
+});

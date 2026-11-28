@@ -143,3 +143,113 @@ test('draggable: moving an item into another one', async () => {
 });
 
 async function U2TreeDnd(tree) { await customElements.get('u2-tree').dnd; }
+
+
+/* tristate (ext/tristate.js): an item's checkbox stands for everything below it */
+
+const TRISTATE = `<u2-tree tristate aria-expanded=true><label><input type=checkbox> a</label>
+    <u2-tree aria-expanded=true><label><input type=checkbox> a1</label>
+        <u2-tree><label><input type=checkbox> a1x</label></u2-tree>
+        <u2-tree><label><input type=checkbox> a1y</label></u2-tree>
+    </u2-tree>
+    <u2-tree><label><input type=checkbox> a2</label></u2-tree>
+    <u2-tree>no checkbox</u2-tree>
+</u2-tree>`;
+/** A tristate tree; its boxes by their label and their state as on / off / mixed. */
+async function tristate(attr = true) {
+    const tree = fixture(attr ? TRISTATE : TRISTATE.replace(' tristate', ''));
+    await tree._tristate;
+    const boxes = Object.fromEntries([...tree.querySelectorAll('label')].map(l => [l.textContent.trim(), l.firstElementChild]));
+    const state = (...names) => names.map(n => boxes[n].indeterminate ? 'mixed' : boxes[n].checked ? 'on' : 'off');
+    return { tree, boxes, state };
+}
+const addItem = async (parent, label, checked = false) => {
+    parent.insertAdjacentHTML('beforeend', `<u2-tree><label><input type=checkbox ${checked ? 'checked' : ''}> ${label}</label></u2-tree>`);
+    await tick();
+};
+
+test('tristate: checking an item checks everything below it', async () => {
+    const t = await tristate();
+    t.boxes.a.click();
+    equal(t.state('a', 'a1', 'a1x', 'a1y', 'a2'), ['on', 'on', 'on', 'on', 'on'], 'checked');
+    t.boxes.a.click();
+    equal(t.state('a', 'a1', 'a1x', 'a1y', 'a2'), ['off', 'off', 'off', 'off', 'off'], 'unchecked');
+});
+
+test('tristate: some children checked, the ancestors are indeterminate up to the root', async () => {
+    const t = await tristate();
+    t.boxes.a1x.click();
+    equal(t.state('a1x', 'a1', 'a'), ['on', 'mixed', 'mixed']);
+});
+
+test('tristate: all children checked, the item is checked', async () => {
+    const t = await tristate();
+    t.boxes.a1x.click();
+    t.boxes.a1y.click();
+    equal(t.state('a1', 'a'), ['on', 'mixed'], 'a1 complete');
+    t.boxes.a2.click();
+    equal(t.state('a'), ['on'], 'a complete');
+    t.boxes.a1y.click();
+    equal(t.state('a1', 'a'), ['mixed', 'mixed'], 'one off again');
+});
+
+test('tristate: a checked indeterminate item checks all below it', async () => {
+    const t = await tristate();
+    t.boxes.a1x.click();
+    t.boxes.a.click();
+    equal(t.state('a', 'a1', 'a1x', 'a1y', 'a2'), ['on', 'on', 'on', 'on', 'on']);
+});
+
+test('tristate: initial state, a checked item checks all below, partial ones are indeterminate', async () => {
+    const tree = fixture(`<u2-tree tristate><label><input type=checkbox value=root> root</label>
+        <u2-tree><label><input type=checkbox value=cms checked> cms</label><u2-tree><label><input type=checkbox value=cms/node> n</label></u2-tree></u2-tree>
+        <u2-tree><label><input type=checkbox value=auth> auth</label>
+            <u2-tree><label><input type=checkbox value=auth/otp checked> otp</label></u2-tree>
+            <u2-tree><label><input type=checkbox value=auth/web> web</label></u2-tree></u2-tree></u2-tree>`);
+    await tree._tristate;
+    const s = v => { const b = tree.querySelector(`[value="${v}"]`); return b.indeterminate ? 'mixed' : b.checked ? 'on' : 'off'; };
+    equal(['cms', 'cms/node'].map(s), ['on', 'on'], 'cms');
+    equal(['auth', 'auth/otp', 'auth/web', 'root'].map(s), ['mixed', 'on', 'off', 'mixed'], 'auth');
+});
+
+test('tristate: items added later are checked under a checked item, else the items above follow', async () => {
+    const t = await tristate();
+    t.boxes.a.click();
+    await addItem(t.boxes.a1.closest('u2-tree'), 'a1z');
+    equal(t.state('a', 'a1'), ['on', 'on'], 'under a checked item');
+    equal(t.boxes.a1.closest('u2-tree').lastElementChild.querySelector('input').checked, true, 'the new one');
+    t.boxes.a.click();
+    await addItem(t.boxes.a2.closest('u2-tree'), 'a2x', true);
+    equal(t.state('a2', 'a'), ['on', 'mixed'], 'a checked one under an unchecked item');
+});
+
+test('tristate: items removed, the items above follow', async () => {
+    const t = await tristate();
+    t.boxes.a1x.click();
+    equal(t.state('a1'), ['mixed']);
+    t.boxes.a1y.closest('u2-tree').remove();
+    await tick();
+    equal(t.state('a1'), ['on'], 'the unchecked one gone');
+});
+
+test('tristate: a large tree stays fast (20 × 20 × 5 items)', async () => {
+    const leaf = i => `<u2-tree><label><input type=checkbox> ${i}</label></u2-tree>`;
+    const level = (n, inner) => Array.from({ length: n }, (_, i) => `<u2-tree><label><input type=checkbox ${i % 3 ? '' : 'checked'}> ${i}</label>${inner}</u2-tree>`).join('');
+    let at = performance.now();
+    const tree = fixture(`<u2-tree tristate><label><input type=checkbox> root</label>${level(20, level(20, Array.from({ length: 5 }, (_, i) => leaf(i)).join('')))}</u2-tree>`);
+    await tree._tristate;
+    const load = performance.now() - at;
+    const root = tree.querySelector('input');
+    at = performance.now();
+    root.click();
+    root.click();
+    tree.querySelector(':scope > u2-tree > u2-tree > u2-tree input').click(); // deep: up to the root
+    const clicks = performance.now() - at;
+    truthy(load < 500 && clicks < 100, `load ${load.toFixed(1)} ms, 3 clicks ${clicks.toFixed(1)} ms`);
+});
+
+test('tristate: without the attribute nothing cascades', async () => {
+    const t = await tristate(false);
+    t.boxes.a.click();
+    equal(t.state('a', 'a1', 'a2'), ['on', 'off', 'off']);
+});

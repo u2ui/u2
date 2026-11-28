@@ -49,7 +49,6 @@ Removing the attribute leaves the element as it is.
 
 [test.html](http://gcdn.li/u2ui/u2@main/attr/disableif/tests/test.html)  
 [minimal.html](http://gcdn.li/u2ui/u2@main/attr/disableif/tests/minimal.html)  
-[disableif.test.html](http://gcdn.li/u2ui/u2@main/attr/disableif/tests/disableif.test.html) (tests)  
 
 ## About
 

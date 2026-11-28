@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until, tick } from '../../../u2/tests/harness.js';
 import { getTableColumns } from '../table.js';
+import { autoFormatTable } from '../ext/autoFormatTable.js';
 
 const text = cells => cells.map(c => c.textContent.trim());
 const body = table => [...table.tBodies[0].rows].map(r => text([...r.cells]).join('|'));
@@ -124,4 +125,71 @@ test('multiselect: shift-click checks the range, column or rectangle', () => {
     click(box(1, 0));
     click(box(2, 0), true);
     equal(state(), '00 11 11 00', 'whole rows');
+});
+
+
+/* autoformat (ext/autoFormatTable.js) */
+
+/** A table with one column per array: [header, ...values]; formatted, returns its body cells per column. */
+function autoformat(...columns) {
+    const table = fixture('<table><thead><tr></tr></thead><tbody></tbody></table>');
+    for (const [head] of columns) table.tHead.rows[0].append(Object.assign(document.createElement('th'), { textContent: head }));
+    for (let r = 1; r < columns[0].length; r++) { // as text: values are data, not markup
+        const tr = table.tBodies[0].insertRow();
+        for (const column of columns) tr.insertCell().textContent = column[r];
+    }
+    autoFormatTable(table);
+    return columns.map((_, i) => [...table.tBodies[0].rows].map(row => row.cells[i]));
+}
+const textsOf = cells => cells.map(c => c.textContent);
+
+test('autoformat: numbers: right class, decimals normalized', () => {
+    const [cells] = autoformat(['n', '1', '2.5', '3.25']);
+    truthy(cells.every(c => c.classList.contains('auto-numeric')));
+    equal(textsOf(cells), ['1.00', '2.50', '3.25']);
+});
+
+test('autoformat: currency and percentages are recognized', () => {
+    const [money, percent] = autoformat(['price', '€ 12', 'CHF 3.50'], ['share', '10%', '2.5%']);
+    truthy(money.every(c => c.classList.contains('auto-currency')));
+    truthy(percent.every(c => c.classList.contains('auto-percentage')));
+});
+
+test('autoformat: booleans become symbols', () => {
+    const [cells] = autoformat(['ok', 'yes', 'no', 'Ja']);
+    equal(textsOf(cells), ['🟢', '⚪', '🟢']);
+});
+
+test('autoformat: emails and urls; a url becomes a link, its text stays text', () => {
+    const [mail, url] = autoformat(['mail', 'a@b.ch', 'x@y.org'], ['url', 'https://example.com/a', 'https://example.com/"><img src=x onerror=alert(1)>']);
+    truthy(mail.every(c => c.classList.contains('auto-email')));
+    const links = url.map(c => c.querySelector('a'));
+    equal(links[0].href, 'https://example.com/a');
+    equal(links[1].textContent, 'https://example.com/"><img src=x onerror=alert(1)>', 'no markup injected');
+    truthy(!url[1].querySelector('img'));
+});
+
+test('autoformat: a mixed column is left alone', () => {
+    const [cells] = autoformat(['mixed', '1', 'two', '3']);
+    truthy(!cells.some(c => c.className));
+    equal(textsOf(cells), ['1', 'two', '3']);
+});
+
+test('autoformat: headers become sortable', () => {
+    const table = fixture('<table><thead><tr><th>a</thead><tbody><tr><td>1</tbody></table>');
+    autoFormatTable(table);
+    truthy(table.querySelector('th').hasAttribute('data-sort-handler'));
+});
+
+test('autoformat: long text and long headers', () => {
+    const [cells] = autoformat(['A header that is quite a bit longer', 'x', 'y'], ['b', 'a'.repeat(60), 'short']);
+    const table = cells[0].closest('table');
+    truthy(table.querySelector('th').classList.contains('auto-vertical'), 'a long header over short content is written vertically');
+    truthy(table.rows[1].cells[1].classList.contains('auto-long-text'));
+});
+
+test.todo('autoformat: sorting uses the value autoformat derived (data-sort vs data-value)', async () => {
+    const [cells] = autoformat(['date', '2024-03-01', '2023-12-24']);
+    const table = cells[0].closest('table');
+    equal(cells.map(c => c.getAttribute('data-value')).every(Boolean), true, 'the sort listener reads data-value');
 });
