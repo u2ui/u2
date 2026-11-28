@@ -9,6 +9,8 @@ after(() => stored == null ? localStorage.removeItem('u2-needed') : localStorage
 const { addShadowRoot } = await import('../auto.js');
 const linked = path => document.querySelector(`link[href="${root}${path}"]`);
 const load = (fn, message) => until(fn, message, 4000);
+// the configuration window renders with uhtml from unpkg: offline it is skipped
+const online = await fetch('https://unpkg.com/uhtml@3.1.0/esm/index.js?module', { method: 'HEAD' }).then(r => r.ok, () => false);
 
 test('the global css is linked: norm, base, variables, classless, more', async () => {
     for (const path of ['css/norm/norm.css', 'css/base/base.css', 'css/classless/variables.css', 'css/classless/classless.css', 'css/classless/more.css']) {
@@ -65,7 +67,7 @@ test('on leaving the page what was needed is merged into localStorage', async ()
     truthy(saved.css[root + 'css/base/base.css'] === 1, 'this page is added');
 });
 
-test('ctrl+F12 opens the configuration window with the html to copy', async () => {
+test.skip(!online, 'ctrl+F12 opens the configuration window with the html to copy', async () => {
     const opened = [], open = window.open;
     const doc = document.implementation.createHTMLDocument();
     window.open = (...args) => { opened.push(args); return { document: Object.assign(doc, { write() {} }), focus() {}, navigator, localStorage }; };

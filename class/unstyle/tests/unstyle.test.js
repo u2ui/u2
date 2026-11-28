@@ -13,3 +13,12 @@ test('stronger than ordinary styles (a class twice is not enough to win)', () =>
     fixture('<style>button.x.y { padding: 9px }</style>');
     equal(getComputedStyle(fixture('<button class="u2-unstyle x y">x</button>')).paddingTop, '0px');
 });
+
+test('also on hover and focus, and for links and inputs', () => {
+    fixture('<style>a:focus { background: red } input { border: 2px solid red; padding: 5px }</style>');
+    const a = fixture('<a href="#x" class=u2-unstyle>x</a>');
+    a.focus();
+    equal(getComputedStyle(a).backgroundColor, 'rgba(0, 0, 0, 0)');
+    const input = getComputedStyle(fixture('<input class=u2-unstyle>'));
+    equal([input.borderTopWidth, input.paddingLeft], ['0px', '0px']);
+});

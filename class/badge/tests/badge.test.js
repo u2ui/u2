@@ -19,3 +19,15 @@ test('colors from the tokens, with system colors as fallback', () => {
     const s = style('<span class=u2-badge>x</span>');
     truthy(s.backgroundColor !== s.color, 'readable');
 });
+
+test('a longer text grows it, the line height stays tight', () => {
+    const [one, many] = fixture('<span class=u2-badge>1</span><span class=u2-badge>1234</span>').parentNode.children;
+    truthy(many.offsetWidth > one.offsetWidth, 'wider');
+    equal(many.offsetHeight, one.offsetHeight, 'not higher');
+    equal(getComputedStyle(one).lineHeight, (parseFloat(getComputedStyle(one).fontSize) * 1.1).toFixed(1).replace(/\.0$/, '') + 'px');
+});
+
+test('it scales with the font size (em)', () => {
+    const [small, big] = fixture('<span class=u2-badge style="font-size:10px">1</span><span class=u2-badge style="font-size:30px">1</span>').parentNode.children;
+    near(big.offsetHeight / small.offsetHeight, 3, 'three times', .3);
+});

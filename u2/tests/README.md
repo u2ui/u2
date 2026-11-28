@@ -47,8 +47,9 @@ await user.drag(item, target);   // test.skip(!user.drops, …): Firefox never d
 ```
 
 Accessibility of rendered markup, through shadow roots (`a11y.js`): roles, aria values, id
-references, duplicate ids, focus inside `aria-hidden`, required context, focusability, and names as
-the browser computes them (Chrome). `accessible(el)` throws with every violation.
+references, duplicate ids, focus inside `aria-hidden`, required context, focusability, and
+accessible names: as Chrome computes them, elsewhere by the accname steps of `accessibleName()`.
+`accessible(el)` throws with every violation.
 
 A test fails when it throws, times out, or when an uncaught error or an unhandled rejection
 happens while it runs. A `test.todo` that passes is reported, so it can become a test.

@@ -2,7 +2,7 @@ import { test } from './harness.js';
 
 /* Accessibility checks of rendered markup, through open shadow roots. Rules of WAI-ARIA 1.2 that
  * can be decided from the DOM; the accessible name comes from the browser (computedName, Chrome
- * with ComputedAccessibilityInfo; elsewhere the name rule is not checked).
+ * with ComputedAccessibilityInfo; elsewhere by the accname steps of accessibleName()).
  *
  *   accessible(el)           throws with every violation
  *   audit(el) → [{rule, el, message}]
@@ -59,6 +59,45 @@ function hidden(el) {
 }
 const focusable = el => el.matches(NATIVE_FOCUSABLE) && !el.disabled && el.tabIndex >= 0 && (!el.checkVisibility || el.checkVisibility());
 
+/* The accessible name, where the browser does not tell it (Firefox): the steps of accname 1.2 that
+   matter for components — aria-labelledby, aria-label, native labels (label, alt, legend, caption,
+   title), the content for roles named from content, across shadow roots for slotted content. */
+const FROM_CONTENT = new Set('button cell checkbox columnheader gridcell heading link menuitem menuitemcheckbox menuitemradio option radio row rowheader switch tab tooltip treeitem'.split(' '));
+const implicitRole = el => ({ a: el.hasAttribute('href') ? 'link' : '', button: 'button', summary: 'button', h1: 'heading', h2: 'heading', h3: 'heading',
+    h4: 'heading', h5: 'heading', h6: 'heading', td: 'cell', th: 'columnheader', img: el.getAttribute('alt') === '' ? 'none' : 'img', select: el.multiple ? 'listbox' : 'combobox',
+    textarea: 'textbox', option: 'option', dialog: 'dialog' })[el.localName] ?? (el.localName === 'input' ? ({ checkbox: 'checkbox', radio: 'radio',
+    range: 'slider', number: 'spinbutton', button: 'button', submit: 'button', reset: 'button', search: 'searchbox' })[el.type] ?? 'textbox' : null);
+const ariaRole = el => el.getAttribute('role')?.split(' ')[0] || implicitRole(el);
+function text(node, seen) { // the text of a subtree, the way a name from content is built
+    if (node.nodeType === 3) return node.data;
+    if (node.nodeType !== 1 || node.getAttribute('aria-hidden') === 'true') return '';
+    if (node.checkVisibility && !node.checkVisibility() && getComputedStyle(node).display !== 'contents') return ''; // a slot is display:contents, not hidden
+    if (node !== seen.root && (node.getAttribute('aria-label') || node.localName === 'img')) return name(node, seen);
+    if (node.localName === 'slot') return (node.assignedNodes().length ? node.assignedNodes() : [...node.childNodes]).map(n => text(n, seen)).join('');
+    const kids = node.shadowRoot ? [...node.shadowRoot.childNodes] : [...node.childNodes];
+    return kids.map(n => text(n, seen)).join('') + (node.localName === 'input' && node !== seen.root ? node.value : '');
+}
+function name(el, seen = { root: el, refs: new Set() }) {
+    const by = el.getAttribute('aria-labelledby');
+    if (by && !seen.refs.has(el)) {
+        seen.refs.add(el);
+        const scope = el.getRootNode();
+        const parts = by.split(/\s+/).map(id => scope.getElementById?.(id)).filter(Boolean).map(r => text(r, { root: r, refs: seen.refs }));
+        if (parts.join('').trim()) return parts.join(' ').trim();
+    }
+    if (el.ariaLabelledByElements?.length) return el.ariaLabelledByElements.map(r => text(r, { root: r, refs: seen.refs })).join(' ').trim();
+    const label = el.getAttribute('aria-label')?.trim();
+    if (label) return label;
+    if (el.labels?.length) return [...el.labels].map(l => text(l, { root: l, refs: seen.refs })).join(' ').trim();
+    if (el.localName === 'img') return el.getAttribute('alt') ?? '';
+    if (el.localName === 'fieldset') return el.querySelector(':scope > legend')?.textContent.trim() ?? '';
+    if (el.localName === 'table') return el.caption?.textContent.trim() ?? '';
+    if (FROM_CONTENT.has(ariaRole(el))) { const t = text(el, seen).replace(/\s+/g, ' ').trim(); if (t) return t; }
+    return el.getAttribute('title')?.trim() ?? el.getAttribute('placeholder')?.trim() ?? '';
+}
+/** The accessible name: the browser's, else the accname steps above. */
+export const accessibleName = el => 'computedName' in el ? el.computedName : name(el);
+
 export function audit(root) {
     const found = [];
     const report = (rule, el, message) => found.push({ rule, el, message: `${rule}: ${message} — ${describe(el)}` });
@@ -88,8 +127,8 @@ export function audit(root) {
             report('prohibited-name', el, 'aria-label on a generic element, which cannot be named (give it a role)');
         }
         if (hidden(el)) continue;
-        const exposed = roleOf(el);
-        if (exposed && NAMED.has(exposed) && 'computedName' in el && !el.computedName?.trim()) report('name', el, `a ${exposed} without an accessible name`);
+        const exposed = el.computedRole || ariaRole(el);
+        if (exposed && NAMED.has(exposed) && el.localName !== 'img' && !accessibleName(el)?.trim()) report('name', el, `a ${exposed} without an accessible name`); // images: the alt rule below
         if (el.localName === 'img' && !el.hasAttribute('alt') && !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby')) report('name', el, 'an image without alt');
         const explicit = el.getAttribute('role');
         if (explicit && CONTEXT[explicit] && ![...ancestors(el)].some(a => CONTEXT[explicit].includes(roleOf(a)))) {
@@ -116,7 +155,5 @@ function describe(el) {
     return host ? `${tag} in <${host.localName}>` : tag;
 }
 
-/** Whether the browser computes accessible names (only then the name rule is checked). */
-export const canName = 'computedName' in Element.prototype;
-/** A known gap of naming: a todo where names are computed, else skipped (it would pass for the wrong reason). */
-export const todoName = (name, run) => canName ? test.todo(name, run) : test.skip(true, name, run);
+/** A known gap of naming (kept as its own name, so the rule may diverge between browsers later). */
+export const todoName = (name, run) => test.todo(name, run);

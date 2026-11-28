@@ -14,3 +14,14 @@ test('--u2-Gap, -Between, -Col', () => {
     const s = getComputedStyle(el);
     equal([s.columnGap, s.justifyContent, s.flexDirection], ['5px', 'space-between', 'column']);
 });
+
+test('the gaps: one for both, or each on its own', () => {
+    const s = getComputedStyle(fixture('<div class=u2-flex style="--u2-Gap:4px; --u2-Col-gap:9px"><p>a</p></div>'));
+    equal([s.columnGap, s.rowGap], ['9px', '4px']);
+});
+
+test('items wrap onto the next line', () => {
+    const el = fixture('<div class=u2-flex style="width:200px"><p style="width:150px">a</p><p style="width:150px">b</p></div>');
+    const [a, b] = el.children;
+    near(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom, 16, 'below, one gap apart', 1);
+});

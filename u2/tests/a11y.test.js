@@ -1,9 +1,8 @@
 /* the accessibility checker of the tests (a11y.js): finds what it should, and nothing else */
 import { test, truthy, equal, fixture } from './harness.js';
-import { audit, accessible } from './a11y.js';
+import { audit, accessible, accessibleName } from './a11y.js';
 
 const rules = html => audit(fixture(html).parentNode).map(f => f.rule);
-const named = 'computedName' in Element.prototype;
 
 test('good markup passes', () => {
     accessible(fixture(`<div><button>ok</button><label for=a11y-i>Name</label><input id=a11y-i>
@@ -62,7 +61,7 @@ test('images need an alt', () => {
     equal(rules('<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=">'), ['name']);
 });
 
-test.skip(!named, 'controls need an accessible name (computed by the browser)', () => {
+test('controls need an accessible name', () => {
     equal(rules('<button></button>'), ['name']);
     equal(rules('<button aria-label="Close"></button>'), []);
     equal(rules('<div role=tablist><span role=tab tabindex=0></span></div>'), ['name']);
@@ -82,4 +81,22 @@ test('accessible() lists all violations', () => {
     let error;
     try { accessible(fixture('<div><div role=x></div><div aria-foo=1></div></div>')); } catch (e) { error = e; }
     truthy(error?.message.includes('2 accessibility violation'));
+});
+
+test('accessibleName(): labelledby, label, native labels, content, title', () => {
+    const root = fixture(`<div><span id=a11y-l1>Hello</span><span id=a11y-l2>World</span>
+        <button id=b1 aria-labelledby="a11y-l1 a11y-l2">x</button><button id=b2 aria-label=" Close ">x</button>
+        <label>Name <input id=i1></label><img id=g1 alt=Logo><button id=b3>Save <span aria-hidden=true>💾</span></button>
+        <div role=tab tabindex=0 id=t1>Tab one</div><input id=i2 title=Search><fieldset id=f1><legend>Group</legend></fieldset></div>`);
+    const n = id => accessibleName(root.querySelector('#' + id)).replace(/\s+/g, ' ').trim();
+    equal(n('b1'), 'Hello World');
+    equal(n('b2'), 'Close');
+    truthy(n('i1').startsWith('Name'), n('i1'));
+    equal([n('g1'), n('b3'), n('t1'), n('i2')], ['Logo', 'Save', 'Tab one', 'Search']);
+});
+
+test('accessibleName(): slotted content counts for a host named from content', () => {
+    const host = fixture('<span role=button tabindex=0>slotted</span>');
+    host.attachShadow({ mode: 'open' }).innerHTML = '<b><slot></slot></b>';
+    equal(accessibleName(host).trim(), 'slotted');
 });
