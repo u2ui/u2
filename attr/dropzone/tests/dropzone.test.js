@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, watchConsole, user } from '../../../u2/tests/harness.js';
 import '../dropzone.js';
 
 /** A drag as the browser fires it: dragstart on the source, dragover/drop at a point, dragend. */
@@ -144,4 +144,44 @@ test('a dropzone selector may not break the page', () => {
     const errors = watchConsole('error');
     dragging(zone.firstElementChild).end(false);
     truthy(errors.length, 'reported');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.drops, 'a real drag and drop reorders', async () => {
+    const zone = list();
+    const [a, b, c] = zone.children;
+    await user.drag(a, c, { steps: 15 });
+    await until(() => texts(zone) !== 'abc', () => `moved (${texts(zone)})`);
+    truthy(['bac', 'bca'].includes(texts(zone)), texts(zone));
+});
+
+test.skip(!user.drops, 'a real drag into another zone, and one that is not allowed', async () => {
+    const root = fixture(`<div u2-dropzone="*" style="min-height:60px"><div draggable=true class=task style="height:30px">a</div></div>
+        <div u2-dropzone=".task" style="min-height:60px;margin-top:20px"><div style="height:30px">x</div></div>
+        <div u2-dropzone=".other" style="min-height:60px;margin-top:20px"></div>`).parentNode;
+    const [from, to, closed] = root.children;
+    const item = from.firstElementChild;
+    await user.drag(item, to);
+    await until(() => item.parentNode === to, 'moved over');
+    await document.activeViewTransition?.finished;
+    await user.drag(item, closed);
+    await new Promise(r => setTimeout(r, 100));
+    equal(item.parentNode, to, 'not into a zone that does not take it');
+});
+
+test.skip(!user.drops, 'the move strategy with a real drag: the element moves along and is dropped there', async () => {
+    const zone = list(' style="--u2-dropzone-strategy:move"');
+    const [a, , c] = zone.children;
+    const r0 = a.getBoundingClientRect(), r1 = c.getBoundingClientRect();
+    const steps = [{ move: [r0.left + 20, r0.top + 10] }, { down: 0 }, { pause: 50 }];
+    for (let i = 1; i <= 6; i++) steps.push({ move: [r0.left + 20, r0.top + 10 + (r1.bottom - 15 - r0.top) * i / 6] }, { pause: 300 }); // each move: a view transition
+    await user.perform([...steps, { up: 0 }]);
+    await until(() => texts(zone) !== 'abc' && texts(zone)[0] !== 'a', () => `moved down (${texts(zone)})`); // where exactly depends on the transitions under way
+});
+
+(user.drops ? test.todo : (n, r) => test.skip(true, n, r))('the move strategy: a drop right after the last move is not lost to its view transition', async () => {
+    const zone = list(' style="--u2-dropzone-strategy:move"');
+    const [a, , c] = zone.children;
+    await user.drag(a, c, { steps: 20, at: [.5, .2] }); // released within the transition of the last move: its overlay takes the drop
+    await until(() => texts(zone) !== 'abc', () => `moved (${texts(zone)})`);
 });

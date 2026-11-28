@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../drawer.js';
 
@@ -56,4 +56,15 @@ test('accessible, open', () => {
     const el = fixture('<u2-drawer><nav aria-label=Menu><a href="#a">a</a></nav></u2-drawer>');
     el.showPopover();
     accessible(el);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'Escape and a click outside close it', async () => {
+    const el = fixture('<u2-drawer><button>in</button></u2-drawer>');
+    el.showPopover();
+    await user.press('Escape');
+    truthy(!el.matches(':popover-open'), 'Escape');
+    el.showPopover();
+    await user.click(document.querySelector('#summary'));
+    truthy(!el.matches(':popover-open'), 'click outside');
 });

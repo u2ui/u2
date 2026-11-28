@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, tick, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../menubutton.js';
 
@@ -86,4 +86,36 @@ test('accessible, closed and open', async () => {
 
 test('accessible: the added button has a name', async () => {
     accessible(await ready('<u2-menubutton><menu><li><button>x</button></menu></u2-menubutton>'));
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'a real click opens, Escape and a click outside close (popover light dismiss)', async () => {
+    const el = await ready(markup);
+    await user.click(el.button);
+    truthy(open(el), 'opened');
+    await user.press('Escape');
+    truthy(!open(el), 'Escape');
+    await user.click(el.button);
+    await user.click(document.querySelector('#summary'));
+    truthy(!open(el), 'click outside');
+});
+
+test.skip(!user.available, 'openby=hover with a real pointer', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    await user.hover(el.button);
+    await until(() => open(el), 'opened on hover');
+    await user.hover(document.querySelector('#summary'));
+    await until(() => !open(el), 'closed when the pointer leaves');
+});
+
+test.skip(!user.available, 'keyboard: ArrowDown opens, arrows move in the menu, Enter clicks', async () => {
+    const el = await ready(markup);
+    let clicked = '';
+    el.menu.addEventListener('click', e => clicked = e.target.textContent);
+    el.button.focus();
+    await user.press('ArrowDown');
+    await user.press('ArrowDown');
+    equal(document.activeElement.textContent, 'Two');
+    await user.press('Enter');
+    equal(clicked, 'Two');
 });

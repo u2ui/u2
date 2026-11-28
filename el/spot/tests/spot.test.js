@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
 import '../spot.js';
 await importCss(new URL('../spot.css', import.meta.url).href);
@@ -56,4 +56,16 @@ test('moved away: its listeners go with it', () => {
     spot.remove();
     nav.children[1].focus();
     equal(spot.currentTarget, null);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'the default: follows the element under the pointer (:hover)', async () => {
+    const nav = fixture('<nav style="position:relative"><u2-spot target=":scope > button"></u2-spot><button>one</button><button style="margin-left:50px">two</button></nav>');
+    const spot = nav.querySelector('u2-spot');
+    await user.hover(nav.children[2]);
+    await until(() => spot.currentTarget === nav.children[2], 'on the hovered one');
+    await user.hover(nav.children[1]);
+    await until(() => spot.currentTarget === nav.children[1], 'moved along');
+    await user.hover(document.querySelector('#summary'));
+    await until(() => spot.style.opacity === '0', 'gone when the pointer leaves');
 });

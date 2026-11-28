@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, after } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, after, user, frame } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { Tour } from '../Tour.js';
 
@@ -99,4 +99,27 @@ test('accessible', async () => {
     const t = tour([{ target: '#t1', content: 'a' }, { target: '#t2', content: 'b' }]);
     await t.start();
     accessible(info());
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real keys and clicks: Next, then Escape', async () => {
+    steps();
+    const t = tour([{ target: '#t1', content: 'a' }, { target: '#t2', content: 'b' }]);
+    await t.start();
+    const next = info().querySelector('.u2TourNext');
+    await until(async () => { const a = next.getBoundingClientRect().top; await frame(); return a === next.getBoundingClientRect().top; }, 'placed');
+    await user.click(next);
+    equal(t.current, 1);
+    await user.press('Escape');
+    truthy(!info(), 'stopped');
+});
+
+test.skip(!user.available, 'the page behind cannot be clicked through the info', async () => {
+    const root = steps();
+    let clicked = 0;
+    root.querySelector('#t1').addEventListener('click', () => clicked++);
+    const t = tour([{ target: '#t1', content: 'a' }]);
+    await t.start();
+    await user.click(info());
+    equal(clicked, 0);
 });

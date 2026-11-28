@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../tooltip.js';
@@ -65,4 +65,21 @@ test('accessible, shown', () => {
     const button = fixture('<button>b<u2-tooltip>help</u2-tooltip></button>');
     hover(button);
     accessible(button);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'a real pointer: shown over its element, hidden when it leaves', async () => {
+    const button = fixture('<button style="margin:60px">b<u2-tooltip>help</u2-tooltip></button>');
+    const tip = button.querySelector('u2-tooltip');
+    await user.hover(button);
+    truthy(shown(tip), 'shown');
+    await user.hover(document.querySelector('#summary'));
+    await until(() => !shown(tip), 'hidden', 1500);
+});
+
+test.skip(!user.available, 'keyboard: shown while its element has the focus', async () => {
+    const root = fixture('<button>before</button><button>b<u2-tooltip>help</u2-tooltip></button>').parentNode;
+    root.firstElementChild.focus();
+    await user.press('Tab');
+    truthy(shown(root.querySelector('u2-tooltip')));
 });

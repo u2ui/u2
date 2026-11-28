@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, tick } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, tick, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../lightbox.js';
 
@@ -54,4 +54,17 @@ test('accessible, open', async () => {
     click(a);
     await until(() => overlay().querySelector('u2-carousel').active);
     accessible(overlay());
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real: a click opens it, the arrow keys go through the group, Escape closes', async () => {
+    const root = fixture(['bg', 'bg1'].map(n => `<a u2-lightbox=real href="${img}${n}.jpg">${n}</a>`).join(' ')).parentNode;
+    await user.click(root.children[0]);
+    truthy(open(), 'opened');
+    const carousel = overlay().querySelector('u2-carousel');
+    await until(() => carousel.activeIndex() === 0 && document.activeElement === carousel, 'the carousel has the focus');
+    await user.press('ArrowRight');
+    equal(carousel.activeIndex(), 1);
+    await user.press('Escape');
+    truthy(!open(), 'closed');
 });

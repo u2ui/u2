@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, tick, watchConsole } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, tick, watchConsole, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../tree.js';
 
@@ -260,4 +260,26 @@ test('accessible, expanded, with selection', () => {
     tree.click();
     nodes(tree).A.click();
     accessible(tree);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.drops, 'a real drag of an item into another', async () => {
+    const tree = fixture(markup.replace('<u2-tree>Root', '<u2-tree draggable=true>Root').replace('<u2-tree>B</u2-tree>', '<u2-tree draggable=true>B</u2-tree>'));
+    await customElements.get('u2-tree').dnd;
+    const n = nodes(tree);
+    tree.click();
+    await user.drag(n.B.row, n.Carrot.row);
+    await until(() => n.B.parentNode === n.Carrot, 'B is in Carrot now');
+});
+
+test.skip(!user.available, 'real keys: arrows walk the tree, Enter selects', async () => {
+    const tree = fixture(markup);
+    const n = nodes(tree);
+    await user.click(tree.row);
+    await user.press('ArrowDown');
+    await user.press('ArrowRight');
+    await user.press('ArrowRight');
+    equal(focused(tree), 'A1');
+    await user.press('Enter');
+    equal(n.A1.ariaSelected, 'true');
 });

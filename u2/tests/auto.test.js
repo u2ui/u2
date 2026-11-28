@@ -72,7 +72,7 @@ test('ctrl+F12 opens the configuration window with the html to copy', async () =
     after(() => window.open = open);
     dispatchEvent(new PageTransitionEvent('pagehide')); // the export lists what pages needed when they were left
     key(document.body, 'F12', { ctrlKey: true });
-    await load(() => opened.length, 'opened');
+    await until(() => opened.length, 'opened (after loading auto.ui.js and uhtml from unpkg)', 10000);
     equal(opened[0][1], 'u2-config');
     const pre = await until(() => doc.body.querySelector('pre'), 'rendered (uhtml from unpkg: needs the network)', 10000);
     truthy(pre.textContent.includes('<link href="' + root + 'css/base/base.css"'), 'the critical css as <link>');

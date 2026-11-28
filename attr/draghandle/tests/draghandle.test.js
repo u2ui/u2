@@ -1,4 +1,4 @@
-import { test, equal, fixture } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import '../draghandle.js';
 
 const move = target => target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, composed: true }));
@@ -33,4 +33,17 @@ test('a handle inside a shadow root', () => {
 
 test('a handle has the grab cursor', () => {
     equal(getComputedStyle(fixture('<div draggable=false><i u2-draghandle>h</i></div>').firstElementChild).cursor, 'grab');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.drops, 'only the handle starts a real drag, also a fast one off a small handle', async () => {
+    const box = fixture('<div><div draggable=false id=item><b u2-draghandle style="display:inline-block;width:20px">⠿</b><span>text to select</span></div><div id=target style="height:50px"></div></div>');
+    const item = box.querySelector('#item'), target = box.querySelector('#target');
+    let started = 0;
+    item.addEventListener('dragstart', () => started++);
+    target.addEventListener('dragover', e => e.preventDefault());
+    await user.drag(item.querySelector('span'), target);
+    equal(started, 0, 'from the text: no drag (it selects)');
+    await user.drag(item.querySelector('b'), target);
+    equal(started, 1, 'from the handle: a drag');
 });

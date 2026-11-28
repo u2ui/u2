@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import { alert, confirm, prompt, form, modal, scope } from '../dialog.js';
 
@@ -115,4 +115,26 @@ todoName('accessible: a dialog has a name (or describes itself by its text)', as
     const answer = confirm('Delete it?');
     const d = await open();
     try { accessible(d); } finally { d.close(); await answer; }
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'keyboard: Enter on the focused OK confirms, Escape cancels', async () => {
+    let answer = confirm('sure?');
+    const d = await open();
+    await until(() => document.activeElement === buttons(d)[0], 'OK has the focus');
+    await user.press('Enter');
+    equal(await answer, true);
+    answer = confirm('sure?');
+    await open();
+    await user.press('Escape');
+    equal(await answer, false);
+});
+
+test.skip(!user.available, 'prompt: typing and Enter', async () => {
+    const answer = prompt('name?');
+    const d = await open();
+    await user.click(d.querySelector('input'));
+    await user.type('Ann');
+    await user.press('Enter');
+    equal(await answer, 'Ann');
 });

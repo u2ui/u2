@@ -133,7 +133,9 @@ async function chrome(bin) {
             const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
             const exceptions = [];
             const ws = await connect(target.webSocketDebuggerUrl);
+            let onBinding;
             const send = rpc(ws, m => {
+                if (m.method === 'Runtime.bindingCalled') onBinding?.(m.params);
                 if (m.method === 'Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
                 if (m.method === 'Page.javascriptDialogOpening') { // a native alert() would block the page: dismiss and report it
                     exceptions.push(`dialog: ${m.params.type} "${m.params.message}"`);
@@ -143,6 +145,15 @@ async function chrome(bin) {
             await send('Runtime.enable');
             await send('Page.enable');
             await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless: focus events as in a focused window
+            await send('Runtime.addBinding', { name: 'u2User' }); // real input, asked for by the page (harness.js: user)
+            const input = chromeInput(send);
+            onBinding = async ({ name, payload }) => {
+                if (name !== 'u2User') return;
+                const { id, steps } = JSON.parse(payload);
+                let error = null;
+                try { for (const step of steps) await input(step); } catch (e) { error = e.message; }
+                await send('Runtime.evaluate', { expression: `globalThis.u2UserDone?.(${id}, ${JSON.stringify(error)})` });
+            };
             await send('Page.navigate', { url });
             return {
                 exceptions,
@@ -165,7 +176,7 @@ async function firefox(bin) {
     const listeners = new Set();
     const send = rpc(ws, m => { for (const l of listeners) l(m); });
     await send('session.new', { capabilities: {} });
-    await send('session.subscribe', { events: ['log.entryAdded', 'browsingContext.userPromptOpened'] });
+    await send('session.subscribe', { events: ['log.entryAdded', 'browsingContext.userPromptOpened', 'script.message'] });
     return {
         name: 'firefox',
         async open(url) {
@@ -181,6 +192,19 @@ async function firefox(bin) {
                 }
             };
             listeners.add(listener);
+            await send('script.addPreloadScript', { // real input, asked for by the page (harness.js: user)
+                functionDeclaration: '(send) => { window.u2User = json => send(json); window.u2UserDrops = false; }',
+                arguments: [{ type: 'channel', value: { channel: 'u2-user' } }], contexts: [context],
+            });
+            const input = firefoxInput(send, context);
+            const user = async m => {
+                if (m.method !== 'script.message' || m.params.channel !== 'u2-user' || m.params.source?.context !== context) return;
+                const { id, steps } = JSON.parse(m.params.data.value);
+                let error = null;
+                try { for (const step of steps) await input(step); } catch (e) { error = e.message; }
+                await send('script.evaluate', { expression: `globalThis.u2UserDone?.(${id}, ${JSON.stringify(error)})`, target: { context }, awaitPromise: false });
+            };
+            listeners.add(user);
             await send('browsingContext.navigate', { context, url, wait: 'complete' });
             return {
                 exceptions,
@@ -188,10 +212,69 @@ async function firefox(bin) {
                     const r = await send('script.evaluate', { expression, target: { context }, awaitPromise: false });
                     return r.result?.value;
                 },
-                close: async () => { listeners.delete(listener); await send('browsingContext.close', { context }); },
+                close: async () => { listeners.delete(listener); listeners.delete(user); await send('browsingContext.close', { context }); },
             };
         },
         async quit() { proc.kill(); await sleep(300); await rm(dir, { recursive: true, force: true }).catch(() => {}); },
+    };
+}
+
+
+/* real input: steps from the page ({move:[x,y]} {down:button} {up:button} {key, down|up} {text} {pause}) as browser input */
+
+const KEYS = { // key: [code, windows key code, webdriver value]
+    Enter: ['Enter', 13, '\uE007'], Tab: ['Tab', 9, '\uE004'], Escape: ['Escape', 27, '\uE00C'], Backspace: ['Backspace', 8, '\uE003'],
+    Delete: ['Delete', 46, '\uE017'], ' ': ['Space', 32, ' '], Home: ['Home', 36, '\uE011'], End: ['End', 35, '\uE010'],
+    PageUp: ['PageUp', 33, '\uE00E'], PageDown: ['PageDown', 34, '\uE00F'], ArrowLeft: ['ArrowLeft', 37, '\uE012'],
+    ArrowUp: ['ArrowUp', 38, '\uE013'], ArrowRight: ['ArrowRight', 39, '\uE014'], ArrowDown: ['ArrowDown', 40, '\uE015'],
+    Shift: ['ShiftLeft', 16, '\uE008'], Control: ['ControlLeft', 17, '\uE009'], Alt: ['AltLeft', 18, '\uE00A'], Meta: ['MetaLeft', 91, '\uE03D'],
+    F12: ['F12', 123, '\uE03C'],
+};
+const MODIFIERS = { Alt: 1, Control: 2, Meta: 4, Shift: 8 };
+const keyInfo = key => KEYS[key] ?? [key.length === 1 ? `Key${key.toUpperCase()}` : key, key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0, key];
+
+function chromeInput(send) {
+    let x = 0, y = 0, buttons = 0, modifiers = 0, last = { time: 0 }, clickCount = 1;
+    const NAMES = ['left', 'middle', 'right'], BITS = [1, 4, 2];
+    return async step => {
+        if (step.pause) return sleep(step.pause);
+        if (step.text) return send('Input.insertText', { text: step.text });
+        if (step.key) {
+            const [code, keyCode] = keyInfo(step.key);
+            const text = step.key === 'Enter' ? '\r' : step.key.length === 1 && !(modifiers & 2) && !(modifiers & 4) ? step.key : undefined; // Enter activates and submits by its text
+            if (step.down && MODIFIERS[step.key]) modifiers |= MODIFIERS[step.key];
+            if (step.up && MODIFIERS[step.key]) modifiers &= ~MODIFIERS[step.key];
+            return send('Input.dispatchKeyEvent', { type: step.down ? 'keyDown' : 'keyUp', key: step.key, code,
+                windowsVirtualKeyCode: keyCode, text, unmodifiedText: text, modifiers });
+        }
+        if (step.move) {
+            [x, y] = step.move;
+            const button = NAMES[BITS.findIndex(b => buttons & b)] ?? 'none';
+            return send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button, buttons, modifiers });
+        }
+        if (step.down != null || step.up != null) {
+            const index = step.down ?? step.up, down = step.down != null;
+            if (down) {
+                const now = Date.now();
+                clickCount = now - last.time < 500 && last.x === x && last.y === y && last.index === index ? clickCount + 1 : 1;
+                last = { time: now, x, y, index };
+                buttons |= BITS[index];
+            } else buttons &= ~BITS[index];
+            return send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x, y, button: NAMES[index], buttons, clickCount, modifiers });
+        }
+    };
+}
+
+function firefoxInput(send, context) {
+    const act = (source, actions) => send('input.performActions', { context, actions: [{ ...source, actions }] });
+    const mouse = { type: 'pointer', id: 'mouse', parameters: { pointerType: 'mouse' } }, keyboard = { type: 'key', id: 'keyboard' };
+    return async step => {
+        if (step.pause) return sleep(step.pause);
+        if (step.text) return act(keyboard, [...step.text].flatMap(value => [{ type: 'keyDown', value }, { type: 'keyUp', value }]));
+        if (step.key) return act(keyboard, [{ type: step.down ? 'keyDown' : 'keyUp', value: keyInfo(step.key)[2] }]);
+        if (step.move) return act(mouse, [{ type: 'pointerMove', x: Math.round(step.move[0]), y: Math.round(step.move[1]), origin: 'viewport' }]);
+        if (step.down != null) return act(mouse, [{ type: 'pointerDown', button: step.down }]);
+        if (step.up != null) return act(mouse, [{ type: 'pointerUp', button: step.up }]);
     };
 }
 

@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../selectable.js';
 
@@ -107,4 +107,14 @@ test('accessible, single and multi', async () => {
     click(items[1]);
     accessible(single);
     accessible(multi);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real: click, shift-click and ctrl-click in a multi list', async () => {
+    const [, items] = await list('aria-multiselectable=true', 5);
+    await user.click(items[0]);
+    await user.click(items[2], { shift: true });
+    equal(selected(items), '11100');
+    await user.click(items[4], { ctrl: true });
+    equal(selected(items), '11101');
 });

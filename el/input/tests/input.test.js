@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, tick, user } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../input.js';
 
@@ -185,4 +185,22 @@ todoName('accessible: a <label> around u2-input names the control inside it, the
     const root = fixture('<label>Name <u2-input type=text></u2-input></label><label>Agree <u2-input type=checkbox></u2-input></label>').parentNode;
     await until(() => shadow(root.querySelectorAll('u2-input')[1], '#checkbox'));
     accessible(root);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real: stepper buttons, typing, the checkbox', async () => {
+    const form = fixture('<form><u2-input type=stepper name=n><input type=number value=1></u2-input><u2-input type=checkbox name=c on=yes off=no></u2-input></form>');
+    const [stepper, check] = form.children;
+    const up = await until(() => shadow(stepper, '.up'));
+    await tick();
+    await user.click(up);
+    equal(stepper.value, '2');
+    await user.click(stepper.realInput);
+    await user.press('End');
+    await user.type('5');
+    equal(stepper.value, '25');
+    const box = await until(() => shadow(check, '#checkbox'));
+    await tick();
+    await user.click(box);
+    equal(new FormData(form).get('c'), 'yes');
 });

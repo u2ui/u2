@@ -15,6 +15,7 @@ document.head.insertAdjacentHTML('afterbegin', `<style>${css}</style>`);
 // under the pointer – in shadow DOM as well.
 let activeDraggable = null;
 document.addEventListener('pointermove', e => {
+    if (e.buttons) return; // pressed: a drag may be starting, and the pointer leaves a small handle before it does
     const handle = e.composedPath()[0]?.closest?.('[u2-draghandle]');
     const draggable = handle?.closest('[draggable]') ?? null;
     if (draggable === activeDraggable) return; // no change -> nothing to do

@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../code.js';
 
@@ -77,4 +77,16 @@ todoName('accessible: the editing textarea in the shadow root takes the name of 
     const el = fixture('<u2-code><textarea aria-label=code>let b</textarea></u2-code>');
     await until(() => el.value);
     accessible(el);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'typing in an editable code: the source follows, the highlight once it is loaded', async () => {
+    const el = fixture('<u2-code language=javascript><textarea>let a</textarea></u2-code>');
+    await ready(el);
+    const editor = el.shadowRoot.querySelector('textarea');
+    await user.click(editor);
+    await user.press('End');
+    await user.type(' = 1');
+    equal(el.querySelector('textarea').value, 'let a = 1');
+    await until(() => shown(el).textContent.startsWith('let a = 1'), 'highlighted');
 });

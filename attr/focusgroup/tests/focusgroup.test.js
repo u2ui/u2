@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, watchConsole } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, watchConsole, user } from '../../../u2/tests/harness.js';
 import '../focusgroup.js';
 
 // keys are dispatched as keydown events on the focused element; the focus moves for real
@@ -120,4 +120,17 @@ test('memory inside a shadow root, and nomemory', () => {
     const off = group(`<div u2-focusgroup=nomemory><button id=a>a</button><button id=b>b</button></div>`);
     press($(off, 'a'), 'ArrowRight');
     truthy(focused() === $(off, 'b') && tabIndexes($(off, 'a'), $(off, 'b')) === ',', 'nomemory: moves, but sets no tabindex');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real keys: arrows move, Tab leaves the group at its remembered item', async () => {
+    const f = group(`<button id=before>before</button><div u2-focusgroup><button id=a>a</button><button id=b>b</button><button id=c>c</button></div><button id=after>after</button>`);
+    $(f, 'a').focus();
+    await user.press('ArrowRight');
+    await user.press('ArrowRight');
+    equal(focused(), $(f, 'c'));
+    await user.press('Tab');
+    equal(focused(), $(f, 'after'), 'one tab stop for the group');
+    await user.press('Tab', { shift: true });
+    equal(focused(), $(f, 'c'), 'back in: the item focused last');
 });

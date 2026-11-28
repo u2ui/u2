@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, tick, watchConsole } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, tick, watchConsole, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../rte.js';
 
@@ -83,4 +83,31 @@ test('the editor is named as its textarea: by a <label> or aria-label', async ()
     const other = fixture(markup('<p>x</p>', 'aria-label=Notes'));
     await ready(other);
     equal(other.editor.ariaLabel, 'Notes');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'typing: the textarea follows, input events, change on leaving', async () => {
+    const el = fixture(markup('<p>hello</p>'));
+    await ready(el);
+    let inputs = 0, changes = 0;
+    el.textarea.addEventListener('input', () => inputs++);
+    el.textarea.addEventListener('change', () => changes++);
+    await user.click(el.editor.querySelector('p'), { at: [.99, .5] });
+    await user.press('End');
+    await user.type(' world');
+    await until(() => el.value === '<p>hello world</p>', () => `synced (${el.value})`);
+    truthy(inputs > 0, 'input events');
+    equal(changes, 0, 'no change while typing');
+    await user.click(document.querySelector('#summary'));
+    await until(() => changes === 1, 'change when it loses the focus');
+});
+
+test.skip(!user.available, 'Enter starts a new paragraph, in the textarea too', async () => {
+    const el = fixture(markup('<p>one</p>'));
+    await ready(el);
+    await user.click(el.editor.querySelector('p'), { at: [.99, .5] });
+    await user.press('End');
+    await user.press('Enter');
+    await user.type('two');
+    await until(() => el.value.replace(/>\s+</g, '><') === '<p>one</p><p>two</p>', () => `two paragraphs (${el.value})`);
 });

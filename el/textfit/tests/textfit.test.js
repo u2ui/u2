@@ -1,4 +1,4 @@
-import { test, truthy, near, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, near, fixture, until, user } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
 import '../textfit.js';
 await importCss(new URL('../textfit.css', import.meta.url).href);
@@ -33,4 +33,14 @@ test('editable: typing refits', async () => {
     el.textContent = 'abcd';
     el.dispatchEvent(new Event('input', { bubbles: true }));
     await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')) < before * .7, 'smaller');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'typing into an editable one refits it', async () => {
+    const el = fixture('<u2-textfit contenteditable style="width:400px">ab</u2-textfit>');
+    const before = await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')));
+    await user.click(el);
+    await user.press('End');
+    await user.type('cdef');
+    await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')) < before * .6, 'smaller');
 });

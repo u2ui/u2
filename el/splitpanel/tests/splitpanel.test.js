@@ -1,4 +1,4 @@
-import { test, truthy, equal, near, fixture, until, frame } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, frame, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../splitpanel.js';
@@ -61,4 +61,17 @@ test('children added later get their slot', async () => {
 
 test('accessible', () => {
     accessible(fixture(markup()));
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'a real drag of a divider, also when the pointer leaves it (pointer capture)', async () => {
+    const el = fixture(markup());
+    const [a] = el.children;
+    const before = a.getBoundingClientRect().width;
+    const divider = dividers(el)[1], r = divider.getBoundingClientRect();
+    await user.drag(divider, [r.left + 80, r.top + 200], { steps: 12 }); // down and right, off the divider
+    truthy(a.getBoundingClientRect().width - before > 40, `wider (${a.getBoundingClientRect().width - before})`);
+    const after = a.getBoundingClientRect().width;
+    await user.hover(el.children[2]);
+    near(a.getBoundingClientRect().width, after, 'released: moving on does not resize', 1);
 });

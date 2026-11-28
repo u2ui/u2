@@ -1,4 +1,4 @@
-import { test, equal, fixture } from '../../../u2/tests/harness.js';
+import { test, equal, fixture, user } from '../../../u2/tests/harness.js';
 import { listen } from '../shortcut.js';
 
 /** Presses the keys one after another, holding them, then releases them in reverse. */
@@ -74,4 +74,16 @@ test('the callback gets the event, this is the target', () => {
     listen('x', function (e) { args = [this, e.key]; }, { target: el });
     press(el, 'x');
     equal(args, [el, 'x']);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real key presses', async () => {
+    const el = fixture('<input>');
+    let n = 0;
+    listen('Control+k', () => n++, { target: el });
+    el.focus();
+    await user.press('k', { ctrl: true });
+    equal(n, 1);
+    await user.press('k');
+    equal(n, 1, 'k alone');
 });

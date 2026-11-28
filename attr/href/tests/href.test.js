@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, after } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, after, user } from '../../../u2/tests/harness.js';
 import '../href.js';
 
 /** window.open recorded instead of opening anything. */
@@ -65,4 +65,15 @@ test('javascript: urls are never followed', () => {
 
 test('the element shows a pointer', () => {
     equal(getComputedStyle(fixture('<div u2-href="#x">x</div>')).cursor, 'pointer');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'a real click follows, selecting text by dragging does not', async () => {
+    resetHash();
+    const row = fixture('<div u2-href="#real-1" style="padding:10px"><span>some text to select here</span></div>');
+    await user.drag(row.querySelector('span'), [row.getBoundingClientRect().left + 150, row.getBoundingClientRect().top + 15], { at: [.05, .5] });
+    equal(location.hash, '', 'a selection is no click');
+    getSelection().removeAllRanges();
+    await user.click(row);
+    equal(location.hash, '#real-1');
 });

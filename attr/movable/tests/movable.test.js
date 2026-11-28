@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, watchConsole } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, watchConsole, user } from '../../../u2/tests/harness.js';
 import '../movable.js';
 
 /** Press at the center of `start`, move by dx/dy, release. */
@@ -77,4 +77,14 @@ test('other mouse buttons do nothing', () => {
     document.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: r.left + 80, clientY: r.top + 5 }));
     document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
     truthy(translate(el)[0] === 0);
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'a real mouse drag moves it', async () => {
+    watchConsole('log');
+    const el = box();
+    const r = el.getBoundingClientRect();
+    await user.drag(el, [r.left + r.width / 2 + 60, r.top + r.height / 2 + 25]);
+    const [x, y] = translate(el);
+    truthy(Math.abs(x - 60) <= 1 && Math.abs(y - 25) <= 1, `moved by 60/25 (${x}/${y})`);
 });

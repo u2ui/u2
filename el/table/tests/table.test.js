@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, tick } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, tick, user } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import { getTableColumns } from '../table.js';
 import { autoFormatTable } from '../ext/autoFormatTable.js';
@@ -204,4 +204,13 @@ test('accessible: check-column, sortable headers, a foot', async () => {
 
 todoName('accessible: the checkboxes of check-column have a name (select row / select all)', () => {
     accessible(fixture('<u2-table check-column><table><thead><tr><th>x</thead><tbody><tr><td>1</tr></tbody></table></u2-table>'));
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real: shift-click selects the range of checkboxes', async () => {
+    const table = fixture(`<u2-table><table aria-multiselectable=true><tbody>${'<tr><td><input type=checkbox></tr>'.repeat(5)}</tbody></table></u2-table>`).querySelector('table');
+    const boxes = [...table.querySelectorAll('input')];
+    await user.click(boxes[0]);
+    await user.click(boxes[3], { shift: true });
+    equal(boxes.map(b => b.checked ? 1 : 0).join(''), '11110');
 });

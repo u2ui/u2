@@ -1,4 +1,4 @@
-import { test, truthy, equal, near, fixture, until, key } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, key, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { add, contextMenu } from '../contextmenu.js';
 
@@ -107,4 +107,24 @@ test('accessible, with a submenu open', () => {
     [...menu.children].find(li => li.textContent.includes('Export')).dispatchEvent(new MouseEvent('mouseenter'));
     accessible(menu);
     menu.hidePopover();
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'a real right click opens it, a click on an item runs it', async () => {
+    const row = fixture('<div class=cm-row id=real style="padding:20px">row</div>');
+    calls.length = 0;
+    await user.click(row, { button: 2 });
+    await until(() => shown(), 'opened by the contextmenu event');
+    const del = [...menu.querySelectorAll('.-item')].find(b => b.textContent.includes('Delete row'));
+    await user.click(del);
+    equal(calls, [['delete', 'real']]);
+    truthy(!shown(), 'closed after');
+});
+
+test.skip(!user.available, 'Escape closes it', async () => {
+    const row = fixture('<div class=cm-row style="padding:20px">row</div>');
+    await user.click(row, { button: 2 });
+    await until(() => shown());
+    await user.press('Escape');
+    truthy(!shown());
 });

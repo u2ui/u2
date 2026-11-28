@@ -85,6 +85,49 @@ const codes = { ' ': 'Space', Enter: 'Enter', Escape: 'Escape', Tab: 'Tab', Home
     ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight',
     PageUp: 'PageUp', PageDown: 'PageDown' };
 
+/** Real input, as a user makes it (trusted events: :hover, native drag and drop, pointer capture, typing):
+ *  the runner (u2/tools/test.mjs) performs it in the browser. In a browser without the runner,
+ *  user.available is false: test.skip(!user.available, …). Coordinates are viewport pixels. */
+let inputs = 0;
+const pendingInputs = new Map();
+globalThis.u2UserDone = (id, error) => { pendingInputs.get(id)?.(error); pendingInputs.delete(id); };
+const perform = steps => new Promise((resolve, reject) => {
+    if (!globalThis.u2User) return reject(new Error('no real input here: run it with node u2/tools/test.mjs'));
+    const id = ++inputs;
+    pendingInputs.set(id, error => error ? reject(new Error(error)) : resolve());
+    globalThis.u2User(JSON.stringify({ id, steps }));
+}).then(frame);
+const inView = el => { const r = el.getBoundingClientRect(); return r.top >= 40 && r.left >= 0 && r.bottom <= innerHeight - 40 && r.right <= innerWidth; };
+/** The middle of the element, scrolled into view; or a point given relative to its box (0..1). */
+function point(el, [fx, fy] = [.5, .5], scroll = true) {
+    if (scroll && !inView(el)) el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); // near an edge, input may miss it
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width * fx, r.top + r.height * fy];
+}
+const held = (modifiers, steps) => {
+    const keys = Object.entries({ Shift: modifiers.shift, Control: modifiers.ctrl, Alt: modifiers.alt, Meta: modifiers.meta }).filter(([, on]) => on).map(([k]) => k);
+    return [...keys.map(key => ({ key, down: true })), ...steps, ...keys.reverse().map(key => ({ key, up: true }))];
+};
+export const user = {
+    get available() { return !!globalThis.u2User; },
+    /** whether a native drag ends with a drop (WebDriver BiDi in Firefox starts the drag, but never drops) */
+    get drops() { return !!globalThis.u2User && globalThis.u2UserDrops !== false; },
+    hover: (el, at) => perform([{ move: point(el, at) }]),
+    click: (el, { button = 0, count = 1, at, ...modifiers } = {}) =>
+        perform(held(modifiers, [{ move: point(el, at) }, ...Array.from({ length: count }, () => [{ down: button }, { up: button }]).flat()])),
+    press: (key, modifiers = {}) => perform(held(modifiers, [{ key, down: true }, { key, up: true }])),
+    type: text => perform([{ text }]),
+    /** press at `from`, move in steps to `to` (an element or [x, y]), release */
+    drag: (from, to, { steps = 10, at, button = 0 } = {}) => {
+        const [x0, y0] = point(from, at), [x1, y1] = Array.isArray(to) ? to : point(to, undefined, false); // scrolling now would move the start
+        return perform([{ move: [x0, y0] }, { down: button }, { pause: 30 },
+            ...Array.from({ length: steps }, (_, i) => ({ move: [x0 + (x1 - x0) * (i + 1) / steps, y0 + (y1 - y0) * (i + 1) / steps] })),
+            { pause: 100 }, { move: [x1, y1 + 1] }, { pause: 100 }, { up: button }]); // a moment over the target, as a hand has: the browser settles the drop target
+    },
+    /** raw steps for anything else */
+    perform,
+};
+
 /** Records console output of the given types until the test ends. */
 export function watchConsole(...types) {
     const calls = [];
@@ -128,7 +171,11 @@ export async function run(output) {
                 await Promise.race([item.run(), timeout]).finally(() => clearTimeout(timer));
                 await frame(); // errors of what the test triggered last
                 if (current.errors.length) throw current.errors[0];
-            } catch (e) { error = e ?? new Error('rejected without a reason'); }
+            } catch (e) {
+                error = e ?? new Error('rejected without a reason');
+                const cause = current.errors.find(x => x !== error); // often the reason a condition was never met
+                if (cause) error = new Error(`${message(error)} — and before: ${message(cause)}`);
+            }
             current = null;
             await cleanup();
             state = item.todo ? (error ? 'todo' : 'fixed') : (error ? 'fail' : 'pass');
@@ -157,6 +204,7 @@ async function cleanup() {
     for (const el of document.querySelectorAll('dialog[open]')) el.close();
     for (const root of roots) root.remove();
     roots.clear();
+    await document.activeViewTransition?.finished.catch(() => {}); // while one runs, its overlay takes every pointer event
     await frame();
 }
 

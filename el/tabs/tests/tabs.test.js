@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../tabs.js';
 
@@ -95,4 +95,15 @@ test.todo('accessible: tabs and panels reference each other (aria-controls / ari
     const tabs = fixture(markup);
     truthy(tabs.tabs[0].getAttribute('aria-controls'), 'the tab names its panel');
     truthy(tabs.panels[0].getAttribute('aria-labelledby') || tabs.panels[0].ariaLabelledByElements?.length, 'the panel is named by its tab');
+});
+
+/* real input (trusted events, by the runner) */
+test.skip(!user.available, 'real: click a tab, arrows move, Tab goes into the panel', async () => {
+    const tabs = fixture(markup.replace('<div>second</div>', '<div><button>in panel</button></div>'));
+    await user.click(tabs.tabs[0]);
+    await user.press('ArrowRight');
+    equal(tabs.selected, 1);
+    equal(document.activeElement, tabs.tabs[1]);
+    await user.press('Tab');
+    truthy(tabs.panels[1].contains(document.activeElement) || document.activeElement === tabs.panels[1], 'into the panel, not the next tab');
 });
