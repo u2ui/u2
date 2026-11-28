@@ -37,6 +37,19 @@ test.skip(!('Touch' in window), 'needs touch events', () => {});
 - `watchConsole(...types)`: records console output during the test
 - `after(fn)`: cleanup after the test, at the top of a file after every test
 
+Real input, as a user makes it (trusted events: `:hover`, native drag and drop, pointer capture,
+typing), performed by the runner; in a browser without it `user.available` is false:
+
+```js
+test.skip(!user.available, 'hover shows it', async () => { await user.hover(el); });
+await user.click(el, { shift: true }); await user.type('text'); await user.press('Enter');
+await user.drag(item, target);   // test.skip(!user.drops, …): Firefox never drops a native drag
+```
+
+Accessibility of rendered markup, through shadow roots (`a11y.js`): roles, aria values, id
+references, duplicate ids, focus inside `aria-hidden`, required context, focusability, and names as
+the browser computes them (Chrome). `accessible(el)` throws with every violation.
+
 A test fails when it throws, times out, or when an uncaught error or an unhandled rejection
 happens while it runs. A `test.todo` that passes is reported, so it can become a test.
 
