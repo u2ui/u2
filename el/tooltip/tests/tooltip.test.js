@@ -128,3 +128,19 @@ test.skip(!user.available, 'a tooltip inside a shadow root shows for its element
     await user.hover(host.shadowRoot.querySelector('button'));
     await until(() => shown(tip), 'shown');
 });
+
+test('u2-show on the tooltip is cancelable as well', () => {
+    const button = fixture('<button>b<u2-tooltip>help</u2-tooltip></button>');
+    const tip = button.querySelector('u2-tooltip');
+    tip.addEventListener('u2-show', e => e.preventDefault());
+    hover(button);
+    truthy(!shown(tip));
+});
+
+test('position=auto at the right edge of the window: below', async () => {
+    const button = fixture('<button style="position:fixed; right:0; top:200px">b<u2-tooltip position=auto>help</u2-tooltip></button>');
+    const tip = button.querySelector('u2-tooltip');
+    hover(button);
+    await until(() => tip.getAttribute(':position-y'), 'placed');
+    equal(tip.getAttribute(':position-y'), 'after', 'no room on the right: below');
+});

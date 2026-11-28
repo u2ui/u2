@@ -34,6 +34,8 @@ export function withFixture(html, run) {
     root.innerHTML = html;
     document.body.append(root);
     const done = () => {
+        // A press a test began and released elsewhere (on window) would make the core refuse the next focus.
+        document.dispatchEvent(new Event('pointercancel'));
         if (root.contains(document.activeElement)) document.activeElement.blur();
         getSelection().removeAllRanges();
         root.remove();

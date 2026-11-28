@@ -110,3 +110,41 @@ test.todo('sw.js tells the page what it served from the cache (onCacheServed lis
     const source = await (await fetch(SCRIPT)).text();
     truthy(source.includes('CACHE_SERVED'), 'no CACHE_SERVED message in sw.js');
 });
+
+test('without service worker support: register() is null, the listeners do nothing', async () => {
+    const proto = Object.getPrototypeOf(navigator), desc = Object.getOwnPropertyDescriptor(proto, 'serviceWorker');
+    delete proto.serviceWorker;
+    after(() => Object.defineProperty(proto, 'serviceWorker', desc));
+    truthy(!('serviceWorker' in navigator));
+    equal(await sw.register(), null);
+    equal([sw.onUpdateAvailable(() => {}), sw.onCacheServed(() => {})], [undefined, undefined]);
+});
+
+test('register() before the load event waits for it; scope / by default; the interval checks for updates', async () => {
+    const { container, registration } = fakeServiceWorker();
+    watchConsole('log');
+    Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'interactive' });
+    after(() => delete document.readyState);
+    const interval = window.setInterval, timers = [];
+    window.setInterval = fn => (timers.push(fn), 0);
+    after(() => window.setInterval = interval);
+    const result = sw.register();
+    await tick();
+    equal(container.registered.length, 0, 'not before load');
+    dispatchEvent(new Event('load'));
+    equal(await result, registration);
+    equal(container.registered[0][1], { scope: '/' });
+    timers[0]();
+    equal(registration.updates, 2, 'at once and by the interval');
+});
+
+test('onUpdateAvailable(): an update without an installing worker, a controller change is logged', async () => {
+    const { container, registration } = fakeServiceWorker();
+    const got = [], logs = watchConsole('log');
+    sw.onUpdateAvailable(worker => got.push(worker));
+    await tick();
+    registration.dispatchEvent(new Event('updatefound'));
+    container.dispatchEvent(new Event('controllerchange'));
+    equal(got, []);
+    truthy(logs.some(c => c.text.includes('Controller changed')));
+});

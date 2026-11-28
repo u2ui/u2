@@ -111,3 +111,42 @@ test.skip(!user.available, 'Enter starts a new paragraph, in the textarea too', 
     await user.type('two');
     await until(() => el.value.replace(/>\s+</g, '><') === '<p>one</p><p>two</p>', () => `two paragraphs (${el.value})`);
 });
+
+test('dir, lang and spellcheck of the textarea go to the editor, and follow it', async () => {
+    const el = fixture(markup('<p>x</p>', 'dir=rtl lang=de spellcheck=false'));
+    await ready(el);
+    equal(['dir', 'lang', 'spellcheck'].map(a => el.editor.getAttribute(a)), ['rtl', 'de', 'false']);
+    el.textarea.removeAttribute('lang');
+    await until(() => !el.editor.hasAttribute('lang'), 'removed with it');
+});
+
+test('an unknown language is an error; value without a textarea is empty', async () => {
+    const calls = watchConsole('error');
+    const el = fixture('<u2-rte language=klingon><textarea>x</textarea></u2-rte>');
+    await until(() => calls.some(c => c.text.includes('Unsupported language: klingon')));
+    truthy(!el.editor, 'no editor');
+    const bare = document.createElement('u2-rte');
+    equal(bare.value, '');
+    bare.value = 'ignored';
+    equal(bare.value, '');
+});
+
+test('removed while it loads: no editor is made', async () => {
+    const el = fixture(markup());
+    el.remove();
+    await tick(50);
+    truthy(!el.editor && !el.hasAttribute('data-ready'));
+});
+
+const markdownOnline = await fetch('https://cdn.jsdelivr.net/npm/marked@16.2.1/+esm', { method: 'HEAD', signal: AbortSignal.timeout(5000) }).then(r => r.ok, () => false);
+
+test.skip(!markdownOnline, 'language=markdown: markdown in the textarea, formatted in the editor, markdown back', async () => {
+    const el = fixture('<u2-rte language=markdown><textarea># Title\n\nsome **bold** text</textarea></u2-rte>');
+    await until(() => el.hasAttribute('data-ready'), 'ready', 10000);
+    equal(el.editor.querySelector('h1')?.textContent, 'Title');
+    equal(el.editor.querySelector('strong')?.textContent, 'bold');
+    el.editor.querySelector('strong').textContent = 'strong';
+    el.editor.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await until(() => el.textarea.value.includes('**strong**'), () => `markdown back (${el.textarea.value})`);
+    truthy(el.textarea.value.startsWith('# Title'), 'atx headings');
+});

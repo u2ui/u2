@@ -89,13 +89,14 @@ const reachable = Object.fromEntries(await Promise.all(Object.entries(ENGINES).m
     [name, await Promise.race([load(url), new Promise(r => setTimeout(r, 15000, false))]).catch(() => false)])));
 
 for (const [engine] of Object.entries(ENGINES)) {
-    test.skip(!reachable[engine], `engine ${engine}: draws the table`, async () => {
+    test.skip(!reachable[engine], `engine ${engine}: draws the table as bar, line, pie and doughnut`, async () => {
         const errors = watchConsole('error');
-        const el = fixture(`<u2-chart engine="${engine}" type=bar style="display:block; width:400px; height:300px">${table}</u2-chart>`);
-        await until(() => el.shadowRoot.querySelector('svg, canvas') || errors.length, () => `drawn (${el.shadowRoot.innerHTML.slice(0, 200)})`, 20000);
-        equal(errors.map(e => e.text), [], 'no error');
-        const drawing = el.shadowRoot.querySelector('svg, canvas');
-        truthy(drawing.getBoundingClientRect().width > 100, 'with a size');
-        el.remove(); // destroy()
+        for (const type of ['bar', 'line', 'pie', 'doughnut']) {
+            const el = fixture(`<u2-chart engine="${engine}" type=${type} style="display:block; width:400px; height:300px">${table}</u2-chart>`);
+            await until(() => el.shadowRoot.querySelector('svg, canvas') || errors.length, () => `${type} drawn (${el.shadowRoot.innerHTML.slice(0, 200)})`, 20000);
+            equal(errors.map(e => e.text), [], `${type}: no error`);
+            truthy(el.shadowRoot.querySelector('svg, canvas').getBoundingClientRect().width > 100, `${type}: with a size`);
+            el.remove(); // destroy()
+        }
     });
 }

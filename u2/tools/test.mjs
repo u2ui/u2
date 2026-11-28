@@ -119,7 +119,7 @@ function rpc(ws, onEvent = () => {}) {
 }
 
 /** The page reports through dataset.result; the harness adds globalThis.u2TestResult. */
-const RESULT = `document.documentElement.dataset.result ? JSON.stringify({ result: document.documentElement.dataset.result, report: globalThis.u2TestResult ?? globalThis.__rteTests ?? null }) : ''`;
+const RESULT = `document.documentElement.dataset.result ? JSON.stringify({ result: document.documentElement.dataset.result, report: globalThis.u2TestResult ?? globalThis.__rteTests ?? null }, (k, v) => v instanceof Error ? v.message : v) : ''`; // an Error would become {}
 
 async function chrome(bin) {
     const dir = await mkdtemp(join(tmpdir(), 'u2-test-chrome-'));
@@ -298,8 +298,8 @@ function addCoverage(scripts) {
     for (const { url, functions } of scripts) {
         const path = url.match(/^http:\/\/127\.0\.0\.1:\d+\/u2\/([^?#]+\.m?js)$/)?.[1];
         if (!path || /(^|\/)(tests|vendor|old-stuff|experiments)\/|^u2\/tools\//.test(path)) continue;
-        let size;
-        try { size = readFileSync(join(ROOT, path)).length; } catch { continue; }
+        let size; // V8 offsets count UTF-16 code units, as JS strings do (not bytes)
+        try { size = readFileSync(join(ROOT, path), 'utf8').length; } catch { continue; }
         const ran = new Uint8Array(size);
         // ranges come outer before inner: a later (nested) range overrides an earlier one
         for (const f of functions) for (const r of f.ranges) ran.fill(r.count > 0 ? 1 : 0, r.startOffset, Math.min(r.endOffset, size));
@@ -312,14 +312,12 @@ function reportCoverage() {
         const source = readFileSync(join(ROOT, path), 'utf8');
         // count only code: not whitespace, not comments (approximately: // … and /* … */)
         const code = new Uint8Array(ran.length);
-        const text = Buffer.from(source);
         const stripped = source.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`\\])\/\/[^\n]*/g, m => m.replace(/[^\n]/g, ' '));
-        const bytes = Buffer.from(stripped);
-        for (let i = 0; i < bytes.length && i < code.length; i++) code[i] = bytes[i] > 32 ? 1 : 0;
+        for (let i = 0; i < stripped.length && i < code.length; i++) code[i] = stripped.charCodeAt(i) > 32 ? 1 : 0;
         let total = 0, hit = 0;
         for (let i = 0; i < code.length; i++) if (code[i]) { total++; if (ran[i]) hit++; }
         const lines = new Set(); // lines with code that never ran
-        for (let i = 0, line = 1; i < code.length; i++) { if (text[i] === 10) line++; else if (code[i] && !ran[i]) lines.add(line); }
+        for (let i = 0, line = 1; i < code.length; i++) { if (source.charCodeAt(i) === 10) line++; else if (code[i] && !ran[i]) lines.add(line); }
         return { path, pct: total ? hit / total * 100 : 100, lines: [...lines] };
     }).sort((a, b) => a.pct - b.pct);
     const ranges = lines => lines.reduce((r, l) => (r.length && r.at(-1)[1] === l - 1 ? r.at(-1)[1] = l : r.push([l, l]), r), []).map(([a, b]) => a === b ? a : `${a}-${b}`).join(' ');

@@ -414,3 +414,26 @@ test('editor client: reaching into the chrome does not end the session', () => w
         }
     }
 ));
+
+test('editor client: a module failing on a new surface leaves that surface without a record, the others intact', () => withFixture(`
+    <div contenteditable id=good>one</div><div contenteditable id=bad>two</div>
+`, root => {
+    const core = new Rte(document, {auto: false});
+    const client = new Editor(core);
+    const good = core.add(root.querySelector('#good'));
+    client.add({name: 'picky', commands: ({surface}) => {
+        if (surface.element.id === 'bad') throw new Error('picky module refuses');
+        return {picky: {run() {}}};
+    }});
+    truthy(client.commands(good).has('picky'));
+    const errors = [];
+    const report = event => { errors.push(event.error?.message); event.preventDefault(); };
+    addEventListener('error', report);
+    let bad;
+    try { bad = core.add(root.querySelector('#bad')); } finally { removeEventListener('error', report); }
+    equal(errors, ['picky module refuses'], 'the failure is reported');
+    equal(client.commands(bad), null, 'rolled back: no half-installed surface');
+    truthy(client.commands(good).has('picky') && client.commands(good).has('enter'), 'the other surface keeps everything');
+    client.dispose();
+    core.dispose();
+}));
