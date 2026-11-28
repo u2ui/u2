@@ -7,6 +7,7 @@ export default class U2Menubutton extends HTMLElement {
         setTimeout(() => {
 
             const menu = this.querySelector('menu');
+            if (!menu) { this._init = false; return; } // nothing to open (yet): try again on the next connect
 
             menu.setAttribute('u2-focusgroup', '');
             menu.setAttribute('popover', 'auto');

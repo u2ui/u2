@@ -23,6 +23,7 @@ const dropzoneHandler = {
         // NEW: prepare the strategy (create placeholder/clone)
         const firstValidZone = document.querySelector('[u2-dropzone].\\:drop-valid');
         currentStrategy = getStrategy(firstValidZone);
+        currentStrategy.prepare?.(dnd.dragged);
     },
     
     dragend: (e) => {

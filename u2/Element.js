@@ -39,7 +39,7 @@ const sheets = new Map();
 /** One parsed CSSStyleSheet per url, shared by every root that adopts it — enhance uses it too. */
 export function sheet(url) {
     if (!sheets.has(url)) {
-        sheets.set(url, fetch(url).then(r => r.text()).then(css => {
+        sheets.set(url, fetch(url).then(r => r.ok ? r.text() : Promise.reject(new Error(`${r.status} ${url}`))).then(css => {
             const s = new CSSStyleSheet();
             s.replaceSync(css); // u2 css has no relative url() and no @import
             return s;

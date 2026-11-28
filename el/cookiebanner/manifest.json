@@ -12,10 +12,6 @@
                 "kind": "field",
                 "description": "The current consent object containing user's cookie preferences",
                 "name": "consent"
-            },{
-                "kind": "field",
-                "description": "Internal flag to track initialization",
-                "name": "__initialized"
             }],
             "events": [{
                 "name": "u2-cookiebanner-consent",

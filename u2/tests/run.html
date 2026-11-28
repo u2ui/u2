@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>u2 tests</title>
+    <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 1.5rem; }
+    h1 { font-size: 1.3rem; margin: 0 0 .5rem; }
+    #summary { font-weight: bold; margin-block: .5rem; }
+    #report { list-style: none; padding: 0; font-family: monospace; white-space: pre-wrap; }
+    #report > li { border-left: .3em solid var(--c, #ccc); padding: .1em .6em; margin-block: 1px; }
+    .-pass { --c: #2e7d32; } .-fail { --c: #c62828; color: #c62828; }
+    .-todo { --c: #f9a825; opacity: .8; } .-fixed { --c: #1565c0; } .-skip { --c: #aaa; opacity: .6; }
+    #files { display: grid; gap: .3rem; }
+    #files a { text-decoration: none; }
+    </style>
+</head>
+<body>
+<h1 id=title>u2 tests</h1>
+<div id=summary>running…</div>
+<ol id=report></ol>
+<div id=files></div>
+
+<script type=module>
+/* ?el/tabs/tests/tabs.test.js runs that file. Without a path: all test files of the modules in
+   projects.json (<category>/<name>/tests/<name>.test.js) plus the core tests, each in its own frame,
+   as modules install global listeners and must not see each other. */
+import { run } from './harness.js';
+
+const root = new URL('../../', import.meta.url);
+const path = decodeURIComponent(location.search.slice(1));
+const summary = document.getElementById('summary');
+
+if (path) {
+    document.getElementById('title').textContent = document.title = path;
+    try {
+        await import(new URL(path, root));
+        const r = await run(document.getElementById('report'));
+        summary.textContent = [`${r.passed} passed`, r.failed && `${r.failed} failed`, r.todo && `${r.todo} todo`,
+            r.fixed.length && `${r.fixed.length} todo fixed`, r.skipped && `${r.skipped} skipped`].filter(Boolean).join(' · ');
+        document.title = `${r.failed ? '✗' : '✓'} ${path}`;
+    } catch (error) { // the file itself failed to load
+        summary.textContent = 'error: ' + error.message;
+        globalThis.u2TestResult = { passed: 0, failed: 1, todo: 0, skipped: 0, fixed: [], failures: [{ name: path, message: error.message }] };
+        document.documentElement.dataset.result = 'failed';
+        throw error;
+    }
+} else {
+    const core = ['u2/tests/core.test.js', 'u2/tests/contract.test.js'];
+    const projects = await (await fetch(new URL('u2/projects.json', root))).json();
+    const candidates = Object.entries(projects).flatMap(([category, list]) =>
+        Object.keys(list).map(name => `${category}/${name}/tests/${name}.test.js`));
+    const found = await Promise.all(candidates.map(async file => (await fetch(new URL(file, root), { method: 'HEAD' })).ok && file));
+    const files = [...core, ...found.filter(Boolean)];
+    let failed = 0, done = 0;
+    summary.textContent = `0 / ${files.length}`;
+    const list = document.getElementById('files');
+    for (const file of files) { // one after another: parallel frames would fight for focus and frames
+        const a = Object.assign(document.createElement('a'), { href: '?' + file, textContent: '… ' + file });
+        list.append(a);
+        const frame = Object.assign(document.createElement('iframe'), { src: '?' + file, hidden: true });
+        document.body.append(frame);
+        const r = await new Promise(resolve => {
+            const check = () => frame.contentWindow?.u2TestResult ? resolve(frame.contentWindow.u2TestResult) : setTimeout(check, 100);
+            check();
+        });
+        failed += r.failed;
+        a.textContent = `${r.failed ? '✗' : '✓'} ${file} — ${r.passed} passed${r.failed ? `, ${r.failed} failed` : ''}${r.todo ? `, ${r.todo} todo` : ''}`;
+        a.className = r.failed ? '-fail' : '-pass';
+        frame.remove();
+        summary.textContent = `${++done} / ${files.length}${failed ? ` · ${failed} failed` : ''}`;
+    }
+    document.documentElement.dataset.result = failed ? 'failed' : 'passed';
+}
+</script>
+</body>
+</html>

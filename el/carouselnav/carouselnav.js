@@ -41,7 +41,9 @@ function refSlideshows(el) {
 export default class U2CarouselNav extends HTMLElement {
 	connectedCallback() {
 		customElements.whenDefined('u2-carousel').then(()=>{
+			if (!this.isConnected) return; // removed meanwhile
 			const SS = refSlideshows(this)[0];
+			if (!SS) return console.warn('u2-carouselnav: no related u2-carousel', this);
 
 			const items = SS._items();
 

@@ -1,0 +1,68 @@
+import { test, truthy, equal, fixture, after } from '../../../u2/tests/harness.js';
+import '../href.js';
+
+/** window.open recorded instead of opening anything. */
+function stubOpen() {
+    const calls = [], open = window.open;
+    window.open = (...args) => { calls.push(args); return null; };
+    after(() => window.open = open);
+    return calls;
+}
+const click = (el, init = {}) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init }));
+const resetHash = () => history.replaceState(null, '', location.pathname + location.search);
+
+test('a click anywhere on the element follows the url', () => {
+    resetHash();
+    const row = fixture('<div u2-href="#row-1"><span>cell</span></div>');
+    click(row.querySelector('span'));
+    equal(location.hash, '#row-1');
+});
+
+test('an empty u2-href takes the url of the first link inside', () => {
+    resetHash();
+    const card = fixture('<article u2-href><h3>title</h3><a href="#card-link">more</a></article>');
+    click(card.querySelector('h3'));
+    equal(location.hash, '#card-link');
+});
+
+test('interactive content inside keeps its own click', () => {
+    resetHash();
+    const row = fixture('<div u2-href="#nope"><button>b</button><input><label>l</label><a href="#own">a</a></div>');
+    for (const el of row.querySelectorAll('button, input, label')) click(el);
+    equal(location.hash, '');
+});
+
+test('not on other buttons, a prevented click, or when text is selected', () => {
+    resetHash();
+    const row = fixture('<div u2-href="#nope"><span>some text</span></div>');
+    const span = row.querySelector('span');
+    click(span, { button: 1 });
+    span.addEventListener('click', e => e.preventDefault(), { once: true });
+    click(span);
+    getSelection().selectAllChildren(span);
+    click(span);
+    getSelection().removeAllRanges();
+    equal(location.hash, '');
+});
+
+test('ctrl/meta-click and u2-href-target open a new window', () => {
+    const calls = stubOpen();
+    const row = fixture('<div u2-href="#new">x</div>');
+    click(row, { ctrlKey: true });
+    equal(calls[0]?.[1], '_blank');
+    row.setAttribute('u2-href-target', 'other');
+    click(row);
+    equal(calls[1]?.slice(1), ['other', 'noopener,noreferrer']);
+});
+
+test('javascript: urls are never followed', () => {
+    const calls = stubOpen();
+    const row = fixture('<div u2-href="javascript:window.u2HrefHacked=1" u2-href-target=_blank>x</div>');
+    click(row);
+    equal(calls.length, 0);
+    truthy(!window.u2HrefHacked);
+});
+
+test('the element shows a pointer', () => {
+    equal(getComputedStyle(fixture('<div u2-href="#x">x</div>')).cursor, 'pointer');
+});

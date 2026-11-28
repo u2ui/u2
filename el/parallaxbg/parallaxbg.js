@@ -9,7 +9,7 @@ const paraxBg = {
         //element.connect();
     },
     remove(element){
-        pool.delete(element);
+        if (!pool.delete(element)) return; // never added (it was not rendered)
         pool.size === 0 && removeListeners();
     },
     positionize(){
@@ -105,6 +105,7 @@ export default class U2ParallaxBg extends HTMLElement {
     }
 	connectedCallback() {
         this.stage = this.offsetParent;
+        if (!this.stage) return; // not rendered (display:none, detached ancestor): nothing to lay out
         if (this.stage.tagName === 'BODY') this.stage.style.position = 'relative'; // what can go wrong?
 
         //scrollHeight = document.documentElement.scrollHeight; // todo: little slow

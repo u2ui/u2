@@ -10,7 +10,7 @@
             "name": "U2Tabs",
             "members": [{
                 "kind": "property",
-                "name": "select",
+                "name": "selected",
                 "description": "Set or get the selected tab by index (0-n)"
             }],
             "events": [{
