@@ -16,7 +16,7 @@ export default class U2Table extends HTMLElement {
         this.mutObs = new MutationObserver(mutations => {
             // console.log('check?', !this._isUpdating)
             if (this._isUpdating) return; // ignore own changes
-            if (!this._watchCells && !mutations.some(m => isSkeleton(m.target))) return;
+            if (!this._watchCells && !mutations.some(m => m.target === this || isSkeleton(m.target))) return; // a table added or replaced, or its skeleton changed
             this.columns?.refresh();
             this.#checkTable();
         });
@@ -183,6 +183,7 @@ function tableSortListener(e) {
             return v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2);
         })
         .forEach(item => tbody.appendChild(item.td.parentNode));
+    columns.refresh(); // the rows moved
 
 }
 

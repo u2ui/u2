@@ -1,0 +1,67 @@
+import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import '../code.js';
+
+const shown = el => el.shadowRoot.getElementById('code');
+const highlighted = el => until(() => shown(el).querySelector('[class^=hljs-]'), 'highlighted');
+const ready = el => until(() => el.value, 'has its value');
+
+test('highlights the code of a <pre><code>', async () => {
+    const el = fixture('<u2-code language=javascript><pre><code>const a = 1;</code></pre></u2-code>');
+    await ready(el);
+    equal(el.value, 'const a = 1;');
+    await highlighted(el);
+    equal(shown(el).querySelector('.hljs-keyword').textContent, 'const');
+});
+
+test('trim: removes the shared indentation and empty first/last lines', async () => {
+    const el = fixture('<u2-code trim><pre><code>\n        if (a) {\n            b();\n        }\n    </code></pre></u2-code>');
+    await ready(el);
+    equal(el.value, 'if (a) {\n    b();\n}');
+});
+
+test('the language follows a <style> or <script> source', async () => {
+    const root = fixture('<u2-code><style>.a { color: red }</style></u2-code><u2-code><script type=module>let x</script></u2-code>').parentNode;
+    const [css, js] = root.children;
+    await ready(css); await ready(js);
+    equal([css.language, js.language], ['css', 'javascript']);
+});
+
+test('markup in the source is shown as text, not rendered', async () => {
+    const el = fixture('<u2-code language=plaintext><pre><code>&lt;img src=x onerror=alert(1)&gt;</code></pre></u2-code>');
+    await ready(el);
+    equal(el.value, '<img src=x onerror=alert(1)>');
+    await until(() => shown(el).textContent.includes('<img'));
+    truthy(!shown(el).querySelector('img'));
+});
+
+test('a textarea source is editable: typing updates the source and the highlight', async () => {
+    const el = fixture('<u2-code language=javascript><textarea>let a</textarea></u2-code>');
+    await ready(el);
+    truthy(el.hasAttribute('editable'));
+    const editor = el.shadowRoot.querySelector('textarea');
+    editor.value = 'let b = 2';
+    editor.dispatchEvent(new Event('input'));
+    equal(el.querySelector('textarea').value, 'let b = 2', 'the source textarea follows');
+    await until(() => shown(el).textContent.startsWith('let b = 2'));
+});
+
+test('element: shows and follows the markup of another element', async () => {
+    const root = fixture('<div id=code-demo><b>bold</b></div><u2-code element=code-demo></u2-code>').parentNode;
+    const el = root.lastElementChild;
+    await ready(el);
+    equal(el.value, '<b>bold</b>');
+    equal(el.language, 'html');
+    root.firstElementChild.innerHTML = '<i>it</i>';
+    await until(() => el.value === '<i>it</i>', 'observed');
+});
+
+test('a value set while the editor has the focus waits for the blur', async () => {
+    const el = fixture('<u2-code><textarea>one</textarea></u2-code>');
+    await ready(el);
+    const editor = el.shadowRoot.querySelector('textarea');
+    editor.focus();
+    el.value = 'two';
+    equal(el.value, 'one', 'not while typing');
+    editor.blur();
+    equal(el.value, 'two');
+});

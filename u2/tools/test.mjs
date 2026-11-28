@@ -130,8 +130,15 @@ async function chrome(bin) {
             const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
             const exceptions = [];
             const ws = await connect(target.webSocketDebuggerUrl);
-            const send = rpc(ws, m => m.method === 'Runtime.exceptionThrown' && exceptions.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text));
+            const send = rpc(ws, m => {
+                if (m.method === 'Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+                if (m.method === 'Page.javascriptDialogOpening') { // a native alert() would block the page: dismiss and report it
+                    exceptions.push(`dialog: ${m.params.type} "${m.params.message}"`);
+                    send('Page.handleJavaScriptDialog', { accept: false }).catch(() => {});
+                }
+            });
             await send('Runtime.enable');
+            await send('Page.enable');
             await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless: focus events as in a focused window
             await send('Page.navigate', { url });
             return {
@@ -155,14 +162,19 @@ async function firefox(bin) {
     const listeners = new Set();
     const send = rpc(ws, m => { for (const l of listeners) l(m); });
     await send('session.new', { capabilities: {} });
-    await send('session.subscribe', { events: ['log.entryAdded'] });
+    await send('session.subscribe', { events: ['log.entryAdded', 'browsingContext.userPromptOpened'] });
     return {
         name: 'firefox',
         async open(url) {
             const { context } = await send('browsingContext.create', { type: 'tab' });
             const exceptions = [];
-            const listener = m => m.method === 'log.entryAdded' && m.params.source?.context === context
-                && m.params.type === 'javascript' && m.params.level === 'error' && exceptions.push(m.params.text);
+            const listener = m => {
+                if (m.method === 'log.entryAdded' && m.params.source?.context === context && m.params.type === 'javascript' && m.params.level === 'error') exceptions.push(m.params.text);
+                if (m.method === 'browsingContext.userPromptOpened' && m.params.context === context) { // see chrome
+                    exceptions.push(`dialog: ${m.params.type} "${m.params.message}"`);
+                    send('browsingContext.handleUserPrompt', { context, accept: false }).catch(() => {}); // may be dismissed already
+                }
+            };
             listeners.add(listener);
             await send('browsingContext.navigate', { context, url, wait: 'complete' });
             return {
@@ -225,7 +237,7 @@ async function main() {
         if (!ok) failed++;
         totals.passed += report?.passed ?? 0;
         totals.todo += report?.todo ?? 0;
-        const counts = report ? [report.passed != null && `${report.passed} passed`, report.failed && `${report.failed} failed`, report.todo && `${report.todo} todo`].filter(Boolean).join(', ') : '';
+        const counts = report ? [report.passed != null && `${report.passed} passed`, report.failed && `${report.failed} failed`, report.todo && `${report.todo} todo`, report.skipped && `${report.skipped} skipped`].filter(Boolean).join(', ') : '';
         console.log(`${ok ? color(GREEN, '✓') : color(RED, '✗')} ${browser.padEnd(7)} ${page.file} ${color(DIM, counts)}`);
         for (const f of report?.failures ?? []) console.log(color(RED, `    ✗ ${f.name}: ${f.message ?? f.error?.message ?? f.error ?? ''}`));
         for (const name of report?.fixed ?? []) console.log(color(YELLOW, `    ! todo passes now: ${name}`));

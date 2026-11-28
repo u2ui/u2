@@ -78,7 +78,7 @@ class SelectHandler extends TypeHandler {
 //        if (this.element.hasAttribute('value') && this.element.querySelector('select')) throw new Error('u2-input: Cannot use both "value" attribute and <select> element. Use either <select> with <option selected> or "value" with "list".');
         let options = [];
 
-        if (this.element.fallbackActive && this.element.getAttribute('value')) {
+        if (this.element.fallbackActive && this.realInput.value) { // the generated select is still empty: no blank option
             options = [{ value: this.realInput.value, label: this.realInput.value }];
         }
 

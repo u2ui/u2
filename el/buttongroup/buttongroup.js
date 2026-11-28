@@ -17,30 +17,24 @@ export default class U2Buttongroup extends HTMLElement {
         this.menuButton.querySelector('menu').prepend(li);
     }
     _build() {
-
-        let hasMore = false;
-
-        if (this.scrollWidth <= this.clientWidth) {
-            const li = this.menuButton.querySelector(':scope > menu > :first-child');
-            if (li) {
-                hasMore = true;
-                const item = li.querySelector('*');
-                li.remove();
-                const last = this.querySelector(':scope > :not(u2-menubutton):last-of-type');
-                last ? last.after(item) : this.prepend(item);
-            }
+        // back out of the menu while there is room; what does not fit then goes back in below
+        let li;
+        while (this.scrollWidth <= this.clientWidth && (li = this.menuButton.querySelector(':scope > menu > :first-child'))) {
+            const item = li.querySelector('*');
+            li.remove();
+            const last = this.querySelector(':scope > :not(u2-menubutton):last-of-type');
+            last ? last.after(item) : this.prepend(item);
         }
-        
+
         const items = [...this.children].filter(item => item.tagName !== 'U2-MENUBUTTON');
-        
+
         while (this.scrollWidth > this.clientWidth) {
             const item = items.pop();
             if (!item) break;
             this.addItemToMenu(item);
-            hasMore = true;
         }
 
-        hasMore ? this.appendChild(this.menuButton) : this.menuButton.remove();
+        this.menuButton.querySelector(':scope > menu > li') ? this.appendChild(this.menuButton) : this.menuButton.remove();
     }
 
     connectedCallback() {

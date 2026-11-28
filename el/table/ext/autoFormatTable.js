@@ -171,7 +171,7 @@ export function autoFormatTable(table) {
             bodyCells.forEach(cell => {
                 cell.classList.add('auto-url');
                 const url = cell.textContent;
-                cell.innerHTML = `<a href="${url}" target="_blank">${url}</a>`;
+                cell.replaceChildren(Object.assign(document.createElement('a'), { href: url, target: '_blank', textContent: url }));
             });
             continue;
         }

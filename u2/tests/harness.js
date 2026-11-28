@@ -48,12 +48,13 @@ export function throws(run, ErrorType = Error, message = `expected ${ErrorType.n
 /* dom */
 
 const roots = new Set();
-/** Markup in the document, removed after the test. Returns its first element; its parent holds all of it. */
+/** Markup in the document, removed after the test. Returns its first element; its parent holds all of it.
+ *  Parsed in place, as on a page: elements are connected when they upgrade. */
 export function fixture(html = '') {
     const root = document.createElement('div');
     root.dataset.u2Fixture = '';
-    root.innerHTML = html;
     document.body.append(root);
+    root.innerHTML = html;
     roots.add(root);
     return root.firstElementChild ?? root;
 }
@@ -101,7 +102,12 @@ export const after = fn => cleanups.push(fn);
 
 /* run */
 
-addEventListener('error', e => current?.errors.push(e.error ?? new Error(e.message)));
+addEventListener('error', e => {
+    // reported when a ResizeObserver callback resizes what it observes (u2-responsive measures, adapts,
+    // measures again): the rest is delivered in the next frame, nothing is lost
+    if (/^ResizeObserver loop/.test(e.message)) return;
+    current?.errors.push(e.error ?? new Error(e.message));
+});
 addEventListener('unhandledrejection', e => current?.errors.push(e.reason));
 
 const TIMEOUT = 8000;

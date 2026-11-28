@@ -1,0 +1,49 @@
+import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
+import '../../carousel/carousel.js';
+import '../carouselnav.js';
+
+const markup = `<div><u2-carousel><div>1</div><div>2</div><div>3</div></u2-carousel><u2-carouselnav></u2-carouselnav></div>`;
+
+test('a dot per slide of the carousel next to it', async () => {
+    const nav = fixture(markup).querySelector('u2-carouselnav');
+    await until(() => nav.children.length === 3, 'three dots');
+    equal([...nav.children].map(d => d.textContent), ['1', '2', '3']);
+});
+
+test('a click on a dot slides there, the active dot follows the carousel', async () => {
+    const box = fixture(markup);
+    const [carousel, nav] = box.children;
+    await until(() => nav.children.length === 3 && carousel.active);
+    nav.children[2].click();
+    equal(carousel.activeIndex(), 2);
+    equal([...nav.children].map(d => d.classList.contains('-active') ? 1 : 0).join(''), '001');
+    carousel.prev();
+    equal([...nav.children].map(d => d.classList.contains('-active') ? 1 : 0).join(''), '010');
+});
+
+test('hidden when there is only one slide', async () => {
+    const nav = fixture('<div><u2-carousel><div>1</div></u2-carousel><u2-carouselnav></u2-carouselnav></div>').lastElementChild;
+    await until(() => nav.style.display === 'none');
+});
+
+test('without a carousel it warns instead of throwing', async () => {
+    const calls = watchConsole('warn');
+    fixture('<div><u2-carouselnav></u2-carouselnav></div>');
+    await until(() => calls.some(c => c.text.includes('no related u2-carousel')));
+});
+
+test.todo('a reconnected nav does not duplicate its dots', async () => {
+    const box = fixture(markup);
+    const nav = box.lastElementChild;
+    await until(() => nav.children.length === 3);
+    nav.remove();
+    box.append(nav);
+    await new Promise(r => setTimeout(r, 50));
+    equal(nav.children.length, 3);
+});
+
+test.todo('sync-group: the nav controls the carousels of its group (carousel uses "sync")', async () => {
+    const root = fixture('<u2-carousel sync=g><div>1</div><div>2</div></u2-carousel><div><u2-carouselnav sync-group=g></u2-carouselnav></div>').parentNode;
+    const nav = root.querySelector('u2-carouselnav');
+    await until(() => nav.children.length === 2);
+});

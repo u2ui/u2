@@ -127,7 +127,6 @@ Stand: 2026-08-31. Zwei statische projektweite Audit-Durchgänge plus wenige Chr
 
 ## Ergänzungen aus dem zweiten Durchgang – P0
 
-- [ ] **Autoformat-URLs ohne `innerHTML` verlinken:** Als Text gelieferte URLs werden ungeescaped zugleich in `href` und Linkinhalt eingesetzt. Ein Wert mit Anführungszeichen kann dadurch Attribute/Markup einschleusen. `URL` validieren und das `a`-Element mit DOM-APIs, `textContent` und `rel=noopener` bauen. [`el/table/ext/autoFormatTable.js`](el/table/ext/autoFormatTable.js#L172)
 - [ ] **Attributwerte nie unquoted in Shadow-HTML interpolieren:** `icon` kann bei Accordion, Alert und Rating aus einem korrekt gesetzten Attribut in neues Markup ausbrechen. Elemente per DOM-API erzeugen oder mindestens quoted/escaped setzen. [`el/accordion/accordion.js`](el/accordion/accordion.js#L88) [`el/alert/alert.js`](el/alert/alert.js#L105) [`el/rating/rating.js`](el/rating/rating.js#L82)
 - [ ] **Skeleton-DSL begrenzen:** `template` wird nahezu direkt zu beliebigen Tags/verschachteltem `innerHTML`. Grammatik und Tag-Allowlist definieren sowie Zeilen-, Spalten- und Knotenzahl begrenzen, damit untrusted Konfiguration weder Markup einschleust noch riesige DOM-Bäume erzeugt. [`el/skeleton/skeleton.js`](el/skeleton/skeleton.js#L30)
 - [ ] **Dialog-HTML-Vertrauensgrenze explizit machen:** Objekt-`body`, Button-Titel und Modaloptionen gehen direkt in `innerHTML`. Eine sichere Text/Node-API als Default anbieten und bewusstes Trusted-HTML separat kennzeichnen. [`js/dialog/dialog.js`](js/dialog/dialog.js#L20)

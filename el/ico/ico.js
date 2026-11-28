@@ -90,7 +90,7 @@ export default class U2Ico extends HTMLElement {
 
             }).catch(err=>{
                 console.error(err, this);
-                this.setAttribute('state','fail');
+                requestAnimationFrame(() => this.setAttribute('state','fail')); // after 'loading', which waits for the frame too
             });
         }
     }

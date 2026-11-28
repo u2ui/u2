@@ -136,9 +136,9 @@ export default class U2Code extends HTMLElement {
         return this.isForeign ? cleanInnerHTML(el.innerHTML) : el.textContent;
     }
     setForeignElement(element){
+        if (!element) return console.error('u2-code: element not found'); // connectedCallback looks again
         this.isForeign = true;
         this.sourceElement = element;
-        if (!element) console.error('u2-code: element not found');
         this.sourceMutationObserver.disconnect();
         this.sourceMutationObserver.observe(element, {subtree:true, characterData:true, attributes:true, childList:true});
         this.value = this.getSourceValue();

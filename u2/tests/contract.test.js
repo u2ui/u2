@@ -64,6 +64,15 @@ for (const name of Object.keys(projects.el)) {
         } finally { box.remove(); }
     });
 
+    test(`el/${name}: parsed in a detached container (templates, innerHTML before insert), then connected`, async () => {
+        const box = document.createElement('div');
+        box.innerHTML = `<${tag}></${tag}>`; // upgrades here, not connected yet
+        truthy(box.firstElementChild instanceof Class, 'upgraded while detached');
+        document.body.append(box);
+        await tick(30);
+        box.remove();
+    });
+
     test(`el/${name}: has the members its manifest documents`, async () => {
         const res = await fetch(new URL(`el/${name}/manifest.json`, root));
         if (!res.ok) return;

@@ -1,0 +1,77 @@
+import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import '../menubutton.js';
+
+const ready = async html => { const el = fixture(html); await until(() => el.menu, 'set up'); return el; };
+const open = el => el.menu.matches(':popover-open');
+const markup = '<u2-menubutton><button>Menu</button><menu><li><button>One</button><li><button>Two</button></menu></u2-menubutton>';
+
+test('the menu is a popover with a focus group, the button says so', async () => {
+    const el = await ready(markup);
+    equal(el.menu.popover, 'auto');
+    truthy(el.menu.hasAttribute('u2-focusgroup'));
+    equal([el.button.type, el.button.ariaHasPopup], ['button', 'menu']);
+});
+
+test('without a button one is added', async () => {
+    const el = await ready('<u2-menubutton><menu><li>x</menu></u2-menubutton>');
+    equal(el.firstElementChild, el.button);
+    equal(el.button.textContent, '⋮');
+});
+
+test('a click toggles the menu, aria-expanded follows', async () => {
+    const el = await ready(markup);
+    el.button.click();
+    truthy(open(el));
+    await until(() => el.button.ariaExpanded === 'true');
+    el.button.click();
+    truthy(!open(el));
+    await until(() => el.button.ariaExpanded === 'false');
+});
+
+test('ArrowDown on the button opens it and focuses the first item', async () => {
+    const el = await ready(markup);
+    el.button.focus();
+    key(el.button, 'ArrowDown');
+    truthy(open(el));
+    equal(document.activeElement.textContent, 'One');
+});
+
+test('the menu is at least as wide as the button', async () => {
+    const el = await ready(markup.replace('<button>Menu</button>', '<button style="width:300px">Menu</button>'));
+    el.open();
+    equal(el.menu.style.minWidth, '300px');
+});
+
+test('focus leaving the element closes the menu', async () => {
+    const root = fixture(markup + '<button id=outside>out</button>').parentNode;
+    const el = root.firstElementChild;
+    await until(() => el.menu);
+    el.button.focus();
+    el.button.click();
+    root.querySelector('#outside').focus();
+    await until(() => !open(el));
+});
+
+test('openby=hover opens on mouseenter, closes on mouseleave', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    el.dispatchEvent(new MouseEvent('mouseenter'));
+    await until(() => open(el), 'opened after a short delay');
+    el.dispatchEvent(new MouseEvent('mouseleave'));
+    truthy(!open(el));
+});
+
+test('openby=focus opens when it gets the focus', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=focus>'));
+    el.button.focus();
+    truthy(open(el));
+});
+
+test('a menu added later is set up on the next connect', async () => {
+    const box = fixture('<div><u2-menubutton><button>m</button></u2-menubutton></div>');
+    const el = box.firstElementChild;
+    await tick(10);
+    el.insertAdjacentHTML('beforeend', '<menu><li>x</menu>');
+    el.remove();
+    box.append(el);
+    await until(() => el.menu, 'set up now');
+});
