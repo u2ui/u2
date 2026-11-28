@@ -95,3 +95,15 @@ test('disabling a control removes its token (back to the default)', async () => 
     toggle.checked = false; toggle.dispatchEvent(new Event('change'));
     equal(box.style.getPropertyValue(name), '', 'removed');
 });
+
+test('demo(): the demo page beside the styler, with a table of contents', async () => {
+    const el = document.body.appendChild(new (customElements.get('u2-system'))());
+    after(() => { el.remove(); document.getElementById('u2SystemHtmlDemo')?.remove(); });
+    el.shadowRoot.getElementById('demoHtml').click();
+    const demo = await until(() => document.getElementById('u2SystemHtmlDemo')?.matches(':popover-open') && document.getElementById('u2SystemHtmlDemo'), 'shown', 4000);
+    truthy(demo.querySelector('u2-toc') && demo.children.length > 3, 'with its content');
+    truthy(el.matches(':popover-open'), 'u2-system stays open');
+    truthy(el.shadowRoot.getElementById('styler').matches(':popover-open'), 'and the styler');
+    el.demo();
+    equal(document.querySelectorAll('#u2SystemHtmlDemo').length, 1, 'shown again, not made twice');
+});

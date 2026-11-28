@@ -110,3 +110,9 @@ test('u2.el() loads css and js of an element, u2.js() a module', async () => {
     const dialog = await u2.js('dialog');
     truthy(typeof dialog.alert === 'function');
 });
+
+test.todo('importCss("./…") resolves against the file that calls it (it reads the wrong stack line: relative to utils.js)', async () => {
+    const { load } = await import('../../class/flex/tests/import-relative.js'); // calls importCss('../flex.css') there
+    await load();
+    truthy(document.querySelector(`link[href="${root}class/flex/flex.css"]`), 'class/flex/flex.css, from the caller\'s place');
+});

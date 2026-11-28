@@ -2,7 +2,7 @@
 const cell = (grid, row, col) => grid.querySelector(`[aria-rowindex="${row}"][aria-colindex="${col}"]`);
 const page = (row, col, grid, fn) => {
     fn();
-    setTimeout(() => (cell(grid, row, col) || grid.querySelector(':scope > :last-child')).focus(), 10);
+    requestAnimationFrame(() => (cell(grid, row, col) || grid.querySelector(':scope > :last-child')).focus()); // after the new month is rendered: its frame was asked for first
 };
 const calendarKeyDownFns = {
     ArrowLeft:  (r, c, g) => cell(g, r, c - 1),

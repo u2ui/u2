@@ -214,3 +214,20 @@ test.skip(!user.available, 'real: shift-click selects the range of checkboxes', 
     await user.click(boxes[3], { shift: true });
     equal(boxes.map(b => b.checked ? 1 : 0).join(''), '11110');
 });
+
+test('drag-column: a handle per body row, the body is a dropzone, a column for it', async () => {
+    const el = fixture('<u2-table drag-column><table><colgroup><col></colgroup><thead><tr><th>h</thead><tbody><tr><td>1</tr><tr><td>2</tr></tbody></table></u2-table>');
+    const table = el.querySelector('table');
+    truthy(table.tBodies[0].hasAttribute('u2-dropzone'), 'the body takes its rows');
+    equal([...table.tBodies[0].rows].map(r => r.cells[0].hasAttribute('u2-draghandle')), [true, true]);
+    equal(table.tHead.rows[0].cells.length, 2, 'an empty head cell above the handles');
+    equal(table.querySelectorAll('col').length, 2, 'a col for it');
+    await tick();
+    equal(table.querySelectorAll('[u2-draghandle]').length, 2, 'not added again');
+});
+
+test('the autoformat attribute formats the table', async () => {
+    const el = fixture('<u2-table autoformat><table><thead><tr><th>n</thead><tbody><tr><td>1</tr><tr><td>2.5</tr></tbody></table></u2-table>');
+    await until(() => el.querySelector('td.auto-numeric'), 'formatted');
+    equal(el.querySelector('td').textContent, '1.0');
+});

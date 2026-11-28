@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../time.js';
 
@@ -66,4 +66,27 @@ test('a disconnected element stops its timer', async () => {
 
 test('accessible', () => {
     accessible(fixture(`<u2-time lang=en datetime="${iso(-2 * HOUR)}"></u2-time>`));
+});
+
+test('an option value that is not allowed warns and takes the default', () => {
+    const calls = watchConsole('warn');
+    const el = fixture('<u2-time lang=en type=date datetime="2024-03-05T10:00" month=huge></u2-time>');
+    truthy(calls.some(c => c.text.includes('huge')));
+    equal(out(el), new Intl.DateTimeFormat('en', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }).format(new Date('2024-03-05T10:00')));
+});
+
+test('seconds imply minutes and hours; none switches a part off', () => {
+    const el = fixture('<u2-time lang=en type=date datetime="2024-03-05T10:20:30" weekday=none year=none month=none day=none second></u2-time>');
+    equal(out(el), new Intl.DateTimeFormat('en', { hour: 'numeric', minute: 'numeric', second: 'numeric' }).format(new Date('2024-03-05T10:20:30')));
+});
+
+test('an invalid language falls back to English', () => {
+    equal(out(fixture(`<u2-time lang="not a language" datetime="${iso(-2 * HOUR)}"></u2-time>`)), '2 hours ago');
+});
+
+test('relative times update themselves', async () => {
+    const el = fixture(`<u2-time lang=en datetime="${new Date(Date.now() - 58500).toISOString()}"></u2-time>`);
+    const before = out(el);
+    await until(() => out(el) !== before, () => `from "${before}" on (now "${out(el)}")`, 3000);
+    equal(out(el), '1 minute ago');
 });

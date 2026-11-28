@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, watchConsole, user } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, watchConsole, user } from '../../../u2/tests/harness.js';
 import '../dropzone.js';
 
 /** A drag as the browser fires it: dragstart on the source, dragover/drop at a point, dragend. */
@@ -184,4 +184,52 @@ test.skip(!user.drops, 'the move strategy with a real drag: the element moves al
     const [a, , c] = zone.children;
     await user.drag(a, c, { steps: 20, at: [.5, .2] }); // released within the transition of the last move: its overlay takes the drop
     await until(() => texts(zone) !== 'abc', () => `moved (${texts(zone)})`);
+});
+
+/* layouts: where it goes, and where the indicator shows */
+const row = (style, n = 3) => fixture(`<div u2-dropzone style="${style}">${[...'abcdef'.slice(0, n)].map(t => `<div draggable=true style="width:60px;height:30px">${t}</div>`).join('')}</div>`);
+function dragAt(zone, item, x, y) {
+    const dataTransfer = new DataTransfer(), fire = (t, type, init = {}) => t.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer, ...init }));
+    fire(item, 'dragstart');
+    fire(zone, 'dragover', { clientX: x, clientY: y });
+    return { drop: () => { fire(zone, 'drop', { clientX: x, clientY: y }); fire(item, 'dragend'); }, end: () => fire(item, 'dragend') };
+}
+
+test('a flex row: the position counts by x, the indicator stands upright between', async () => {
+    const zone = row('display:flex; gap:10px');
+    const [a, b, c] = zone.children, r = b.getBoundingClientRect();
+    const d = dragAt(zone, a, r.right - 5, r.top + 10); // right half of b: after b
+    const indicator = document.getElementById('drop-indicator');
+    equal(indicator.className, 'horizontal', 'an upright line');
+    near(parseFloat(indicator.style.left) + 1, (r.right + c.getBoundingClientRect().left) / 2, 'in the gap between b and c', 2);
+    d.drop();
+    await until(() => texts(zone) === 'bac', () => texts(zone));
+});
+
+test('a wrapping grid: by row first, then by x', async () => {
+    const zone = row('display:grid; grid-template-columns:repeat(3, 60px); gap:0', 6);
+    const [a, , , , e] = zone.children, r = e.getBoundingClientRect(); // e is in the second row
+    const d = dragAt(zone, a, r.left + 5, r.top + 15); // left half of e
+    d.drop();
+    await until(() => texts(zone) === 'bcdaef', () => texts(zone));
+});
+
+test('a vertical list: the indicator lies between the items', async () => {
+    const zone = list();
+    const [a, b] = zone.children;
+    dragAt(zone, a, b.getBoundingClientRect().left + 5, b.getBoundingClientRect().bottom - 3).end();
+    const d = dragAt(zone, a, b.getBoundingClientRect().left + 5, b.getBoundingClientRect().bottom - 3);
+    equal(document.getElementById('drop-indicator').className, 'vertical');
+    d.end();
+});
+
+test('an empty zone: the indicator spans its inside', async () => {
+    const root = fixture('<div u2-dropzone="*"><div draggable=true>a</div></div><div u2-dropzone="*" id=empty style="min-height:50px; padding:5px"></div>').parentNode;
+    const empty = root.querySelector('#empty'), r = empty.getBoundingClientRect();
+    const d = dragAt(empty, root.querySelector('[draggable]'), r.left + 10, r.top + 10);
+    const s = document.getElementById('drop-indicator').style;
+    near(parseFloat(s.top), r.top + 5, 'at the top, inside the padding', 1);
+    near(parseFloat(s.width), r.width - 10, 'as wide as the content box', 1);
+    d.drop();
+    await until(() => empty.children.length === 1);
 });

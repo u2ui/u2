@@ -90,3 +90,43 @@ test.skip(!user.available, 'typing in an editable code: the source follows, the 
     equal(el.querySelector('textarea').value, 'let a = 1');
     await until(() => shown(el).textContent.startsWith('let a = 1'), 'highlighted');
 });
+
+test('the language of a <script> follows its type, a closing tag can be escaped in it', async () => {
+    const root = fixture(`<u2-code><script>let a</script></u2-code><u2-code><script type=text/x-typescript>let b</script></u2-code>
+        <u2-code><script type=module>s = '<\\/script>'</script></u2-code>`).parentNode;
+    const [plain, typed, escaped] = root.querySelectorAll('u2-code');
+    await ready(plain); await ready(typed); await ready(escaped);
+    equal([plain.language, typed.language], ['javascript', 'typescript']);
+    equal(escaped.value, "s = '</script>'", '<\\/script> shows as </script>');
+});
+
+test('editable: typing writes back into the source, a foreign element gets markup', async () => {
+    const root = fixture('<u2-code editable language=javascript><pre><code>a</code></pre></u2-code><div id=code-foreign><b>b</b></div><u2-code element=code-foreign editable></u2-code>').parentNode;
+    const [own, foreign] = root.querySelectorAll('u2-code');
+    await ready(own); await ready(foreign);
+    for (const [el, value] of [[own, '<i>x</i>'], [foreign, '<i>y</i>']]) {
+        const editor = el.shadowRoot.querySelector('textarea');
+        editor.value = value;
+        editor.dispatchEvent(new Event('input'));
+    }
+    equal(own.querySelector('code').textContent, '<i>x</i>', 'as text');
+    equal(root.querySelector('#code-foreign').innerHTML, '<i>y</i>', 'as markup');
+});
+
+test('focus() and setSelectionRange() go to the editor', async () => {
+    const el = fixture('<u2-code editable language=javascript><textarea>abcdef</textarea></u2-code>');
+    await ready(el);
+    el.focus();
+    el.setSelectionRange(1, 3);
+    const editor = el.shadowRoot.querySelector('textarea');
+    equal(el.shadowRoot.activeElement, editor);
+    equal([editor.selectionStart, editor.selectionEnd], [1, 3]);
+});
+
+test('trim set later trims the shown value', async () => {
+    const el = fixture('<u2-code language=plaintext><pre><code>\n    a\n</code></pre></u2-code>');
+    await ready(el);
+    truthy(el.value.startsWith('\n'));
+    el.setAttribute('trim', '');
+    equal(el.value, 'a');
+});

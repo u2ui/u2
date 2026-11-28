@@ -87,3 +87,24 @@ it('u2-activate on an element without an id warns', async () => {
     await tick();
     truthy(calls.some(c => c.text.includes('must have an id')));
 });
+
+/* TargetObserver: the hash target, and in/out for an element that holds it */
+import { TargetObserver } from '../TargetObserver.js';
+
+it('TargetObserver: on/off for the target, in/out for the matching elements around it', async () => {
+    const root = fixture('<section class=to-box id=to-outer><section class=to-box id=to-inner><p id=to-p>p</p></section></section><p id=to-other>o</p>').parentNode;
+    const log = [];
+    const observer = new TargetObserver({ matches: '.to-box', in: el => log.push('in ' + el.id), out: el => log.push('out ' + el.id),
+        on: el => log.push('on ' + el.id), off: el => log.push('off ' + el.id) });
+    after(() => observer.disconnect());
+    location.hash = 'to-p';
+    await until(() => log.length >= 2, () => `in (${log})`);
+    equal(log.sort(), ['in to-inner', 'in to-outer'], 'both boxes hold the target, it is not a box itself');
+    log.length = 0;
+    location.hash = 'to-inner';
+    await until(() => log.includes('on to-inner'), () => `on (${log})`);
+    log.length = 0;
+    location.hash = 'to-other';
+    await until(() => log.includes('out to-outer'), () => `out (${log})`);
+    truthy(log.includes('off to-inner') && log.includes('out to-inner'), log.join());
+});

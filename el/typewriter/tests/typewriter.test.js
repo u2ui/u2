@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
 import '../typewriter.js';
 
 const typed = el => [...el.querySelectorAll('.-Symbol.-Active')].map(s => s.firstChild.textContent).join('');
@@ -47,4 +47,26 @@ test('autoplay: starts when in view', async () => {
 test('characters that look like markup stay text', () => {
     const el = fixture('<u2-typewriter>a&lt;b&amp;</u2-typewriter>');
     equal([...el.querySelectorAll('.-Char')].map(c => c.textContent).join(''), 'a<b& ', 'the last one is the space for the caret');
+});
+
+test('loop: starts over after a pause', async () => {
+    const el = fixture('<u2-typewriter loop style="--u2-typewriter-speed:2">ab</u2-typewriter>');
+    let ends = 0;
+    el.addEventListener('u2-typewriter-end', () => ends++);
+    el.play();
+    await until(() => ends === 1, 'typed once');
+    await until(() => ends === 2, 'after a pause, from the start again', 4000);
+    el.pause();
+});
+
+test('audio: a sound while typing, paused with it', async () => {
+    const el = fixture('<u2-typewriter audio style="--u2-typewriter-speed:30">abcdef</u2-typewriter>');
+    const played = [], play = HTMLMediaElement.prototype.play, pause = HTMLMediaElement.prototype.pause;
+    HTMLMediaElement.prototype.play = function () { played.push(this.src); return Promise.resolve(); };
+    HTMLMediaElement.prototype.pause = function () { played.push('pause'); };
+    after(() => { HTMLMediaElement.prototype.play = play; HTMLMediaElement.prototype.pause = pause; });
+    el.play();
+    truthy(played[0]?.endsWith('typewriter.mp3'), played[0]);
+    el.pause();
+    equal(played.at(-1), 'pause');
 });

@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, tick, user } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, tick, user, after, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import '../input.js';
 
@@ -203,4 +203,124 @@ test.skip(!user.available, 'real: stepper buttons, typing, the checkbox', async 
     await tick();
     await user.click(box);
     equal(new FormData(form).get('c'), 'yes');
+});
+
+
+/* deeper: file drop and paste, type changes, picker life cycle */
+const files = (...names) => { const list = new DataTransfer(); for (const n of names) list.items.add(new File(['x'], n)); return list; };
+
+test('file: dropped files are added to the chosen ones, the drag over it is shown', async () => {
+    const el = fixture('<u2-input type=file></u2-input>');
+    await until(() => shadow(el, '#previewTable'));
+    await tick();
+    el.realInput.files = files('a.txt').files;
+    const over = new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: files('b.txt') });
+    el.dispatchEvent(over);
+    truthy(over.defaultPrevented && el.classList.contains('u2DragOver'), 'it may be dropped here');
+    el.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: files('b.txt', 'c.txt') }));
+    equal([...el.realInput.files].map(f => f.name), ['b.txt', 'c.txt', 'a.txt']);
+    truthy(!el.classList.contains('u2DragOver'));
+    equal(shadow(el, '#num').textContent, '3');
+});
+
+// a synthetic paste carries its files only where the browser takes clipboardData from the init (not Firefox)
+const pastes = new ClipboardEvent('paste', { clipboardData: files('x') }).clipboardData?.files.length === 1;
+test.skip(!pastes, 'file: pasted files are added', async () => {
+    const el = fixture('<u2-input type=file></u2-input>');
+    await until(() => shadow(el, '#previewTable'));
+    await tick();
+    el.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, clipboardData: files('pasted.png') }));
+    equal([...el.realInput.files].map(f => f.name), ['pasted.png']);
+});
+
+test('file: the browse button opens the file chooser of the field', async () => {
+    const el = fixture('<u2-input type=file></u2-input>');
+    const browse = await until(() => shadow(el, '#browse'));
+    await tick();
+    let opened = 0;
+    el.realInput.click = () => opened++;
+    browse.click();
+    equal(opened, 1);
+});
+
+test('a file dragged into the window marks the page (to show the drop targets)', () => {
+    const enter = new DragEvent('dragenter', { bubbles: true, dataTransfer: files('a.txt') });
+    document.body.dispatchEvent(enter);
+    truthy(document.documentElement.classList.contains('u2DraggingFile'));
+    document.body.dispatchEvent(new DragEvent('drop', { bubbles: true }));
+    truthy(!document.documentElement.classList.contains('u2DraggingFile'));
+});
+
+test('another type: the generated field is replaced, the old handler cleaned up', async () => {
+    const el = fixture('<u2-input type=stepper></u2-input>');
+    await until(() => shadow(el, '.up'));
+    el.setAttribute('type', 'password');
+    equal(el.realInput.type, 'password', 'a new field');
+    equal(el.querySelectorAll('input').length, 1, 'the old one is gone');
+    truthy(!shadow(el, '.up'), 'the stepper buttons too');
+    await until(() => shadow(el, 'button[part~=visibility]'));
+});
+
+test('the value attribute is the default of the field; a restored form state is its value', () => {
+    const el = fixture('<u2-input><input></u2-input>');
+    el.setAttribute('value', 'default');
+    equal(el.realInput.defaultValue, 'default');
+    el.formStateRestoreCallback('restored');
+    equal(el.value, 'restored');
+    el.value = 'set';
+    equal(el.realInput.value, 'set');
+});
+
+test('the type follows the field inside when no type is given', () => {
+    const root = fixture('<u2-input><textarea></textarea></u2-input><u2-input><select></select></u2-input><u2-input><input type=email></u2-input>').parentNode;
+    equal([...root.children].map(c => c.type), ['textarea', 'select', 'email']);
+});
+
+test('select: options of a <select> inside, its selected one', async () => {
+    const el = fixture('<u2-input type=select><select><option value=a>A<option value=b selected>B</select></u2-input>');
+    await until(() => el.realInput.options.length === 2);
+    equal(el.value, 'b');
+});
+
+test('select: a remote list that fails falls back to the local options, with a warning', async () => {
+    const calls = watchConsole('warn');
+    fixture('<datalist id=input-fallback><option value=local></datalist>');
+    const el = fixture('<u2-input type=select src="/nowhere.json" list=input-fallback></u2-input>');
+    await until(() => el.realInput.options.length === 1, 'the local option');
+    await until(() => calls.some(c => c.text.includes('Failed to load remote options')), 'warned');
+});
+
+test('password: shown for 20 seconds at most', async () => {
+    const el = fixture('<u2-input type=password><input type=password value=x></u2-input>');
+    const button = await until(() => shadow(el, 'button[part~=visibility]'));
+    await tick();
+    const set = window.setTimeout, timers = [];
+    window.setTimeout = (fn, ms) => (timers.push([fn, ms]), 0);
+    after(() => window.setTimeout = set);
+    button.click();
+    window.setTimeout = set;
+    const [fn, ms] = timers.at(-1);
+    equal(ms, 20000);
+    fn();
+    equal(el.realInput.type, 'password', 'hidden again');
+});
+
+test('setPicker() again replaces the picker; focus leaving the element closes it', async () => {
+    const root = fixture('<u2-input><input></u2-input><button>outside</button>').parentNode;
+    const el = root.firstElementChild;
+    const first = document.createElement('div'), second = document.createElement('div');
+    el.setPicker(first);
+    el.setPicker(second);
+    equal(el.shadowRoot.querySelectorAll('#picker-trigger').length, 1, 'one button');
+    truthy(!first.classList.contains('picker') && first.popover === null, 'the first one is let go');
+    el.realInput.focus();
+    shadow(el, '#picker-trigger').click();
+    await until(() => second.matches(':popover-open'));
+    root.lastElementChild.focus();
+    truthy(!second.matches(':popover-open'), 'closed when the focus leaves');
+});
+
+test('cycle: its own type without a fallback field', () => {
+    const el = fixture('<u2-input type=cycle><button>a</button></u2-input>');
+    equal(el.shadowRoot.querySelector('#input slot').getAttribute('style'), 'display:grid;');
 });

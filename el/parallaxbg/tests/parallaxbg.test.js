@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, after, frame } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, after, frame, watchConsole } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
 import '../parallaxbg.js';
 await importCss(new URL('../parallaxbg.css', import.meta.url).href);
@@ -34,4 +34,23 @@ test('not rendered (display:none): nothing to do, no error', () => {
     const el = fixture('<div style="display:none"><u2-parallaxbg></u2-parallaxbg></div>').firstElementChild;
     equal(el.stage, null);
     el.remove();
+});
+
+test('faster than the page (speed > 1) and the other way (speed < 0)', async () => {
+    const fast = stage('--parallaxbg-speed:1.5');
+    await until(() => fast.mover.style.transform, 'positioned');
+    const before = y(fast);
+    scrollTo({ top: 200, behavior: 'instant' });
+    await until(() => y(fast) !== before);
+    truthy((y(fast) - before) < 0, 'moves against the scroll direction relative to the stage');
+    const calls = watchConsole('warn');
+    const reverse = stage('--parallaxbg-speed:-0.5');
+    await until(() => reverse.mover.style.transform);
+    truthy(calls.some(c => c.text.includes('speed < 0')), 'the visible-area adjustment is not there for it');
+});
+
+test('a stage that is the body gets position:relative', () => {
+    const el = document.body.appendChild(document.createElement('u2-parallaxbg'));
+    after(() => { el.remove(); document.body.style.position = ''; });
+    equal(document.body.style.position, 'relative');
 });

@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, tick } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, tick, watchConsole, after } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import '../carousel.js';
@@ -113,4 +113,45 @@ test('sync: carousels with the same sync value follow each other', async () => {
 
 test('accessible', async () => {
     accessible(await ready());
+});
+
+test('mode=scroll: native scrolling with snap, the slide in the middle becomes active', async () => {
+    const c = await ready('mode=scroll');
+    const track = c.shadowRoot.querySelector('slot.body');
+    equal(getComputedStyle(track).scrollSnapType.split(' ')[1], 'mandatory');
+    c.slideTo(2);
+    await until(() => track.scrollLeft > 0, 'scrolled there');
+    track.scrollTo({ left: 0, behavior: 'instant' });
+    track.dispatchEvent(new Event('scroll'));
+    await until(() => c.activeIndex() === 0, () => `scrolled back by hand: the first is active (${c.activeIndex()})`, 2000);
+});
+
+test('changing the mode switches the behaviour', async () => {
+    const c = await ready();
+    c.slideTo(1);
+    c.setAttribute('mode', 'scroll');
+    equal(c.shadowRoot.querySelector('slot.body').style.transform, '', 'no transform in scroll mode');
+    c.setAttribute('mode', 'slide');
+    c.slideTo(2);
+    truthy(c.shadowRoot.querySelector('slot.body').style.transform.includes('translate3d'), 'slide again');
+});
+
+test('play is deprecated but still plays, with a warning', async () => {
+    const calls = watchConsole('warn');
+    const c = await ready('play style="--u2-carousel-slideshow-speed:50ms"');
+    await until(() => c.activeIndex() > 0, 'playing');
+    truthy(calls.some(x => x.text.includes('deprecated')));
+});
+
+test('the slideshow speed in seconds', async () => {
+    const c = await ready('autoplay style="--u2-carousel-slideshow-speed:.06s"');
+    await until(() => c.activeIndex() === 1, 'advanced after 60ms');
+});
+
+test('a link to an element inside a slide (hash) brings its slide', async () => {
+    const c = fixture(markup().replace('<div id=c3 style="width:100%">3</div>', '<div id=c3 style="width:100%"><span id=deep-in-3>x</span></div>'));
+    await until(() => c.active);
+    location.hash = 'deep-in-3';
+    after(() => history.replaceState(null, '', location.pathname + location.search));
+    await until(() => c.activeIndex() === 2, 'slid to it');
 });

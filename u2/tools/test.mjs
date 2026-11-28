@@ -5,6 +5,7 @@
  *   node u2/tools/test.mjs tabs dialog           only files whose path contains "tabs" or "dialog"
  *   node u2/tools/test.mjs --browser=chrome      chrome | firefox | chrome,firefox
  *   node u2/tools/test.mjs --tz=Asia/Tokyo       time zone (default Europe/Zurich)
+ *   node u2/tools/test.mjs --coverage            chrome: executed code per source file (--uncovered: its lines)
  *
  * Test files are <module>/tests/*.test.js (run through u2/tests/run.html) and pages under a tests/
  * folder that report document.documentElement.dataset.result themselves. The repo is served by a
@@ -13,7 +14,7 @@
 
 import { createServer } from 'node:http';
 import { readFile, readdir, stat, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -29,6 +30,7 @@ const args = process.argv.slice(2);
 const option = name => args.find(a => a.startsWith(`--${name}=`))?.split('=')[1];
 const filters = args.filter(a => !a.startsWith('--'));
 const verbose = args.includes('--verbose');
+const COVERAGE = args.includes('--coverage'); // chrome: which code the tests ran, per source file
 const TZ = option('tz') ?? 'Europe/Zurich'; // likewise the time zone; --tz=America/New_York checks dates west of UTC
 
 
@@ -145,6 +147,10 @@ async function chrome(bin) {
             await send('Runtime.enable');
             await send('Page.enable');
             await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless: focus events as in a focused window
+            if (COVERAGE) {
+                await send('Profiler.enable');
+                await send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+            }
             await send('Runtime.addBinding', { name: 'u2User' }); // real input, asked for by the page (harness.js: user)
             const input = chromeInput(send);
             onBinding = async ({ name, payload }) => {
@@ -158,7 +164,10 @@ async function chrome(bin) {
             return {
                 exceptions,
                 evaluate: async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value,
-                close: async () => { ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`); },
+                close: async () => {
+                    if (COVERAGE) addCoverage((await send('Profiler.takePreciseCoverage')).result);
+                    ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`);
+                },
             };
         },
         async quit() { proc.kill(); await sleep(200); await rm(dir, { recursive: true, force: true }).catch(() => {}); },
@@ -279,6 +288,51 @@ function firefoxInput(send, context) {
 }
 
 
+/* coverage: per source file, every byte the tests ran in any page (V8 block coverage) */
+
+const covered = new Map(); // repo path: Uint8Array, 1 = ran
+function addCoverage(scripts) {
+    for (const { url, functions } of scripts) {
+        const path = url.match(/^http:\/\/127\.0\.0\.1:\d+\/u2\/([^?#]+\.m?js)$/)?.[1];
+        if (!path || /(^|\/)(tests|vendor|old-stuff|experiments)\/|^u2\/tools\//.test(path)) continue;
+        let size;
+        try { size = readFileSync(join(ROOT, path)).length; } catch { continue; }
+        const ran = new Uint8Array(size);
+        // ranges come outer before inner: a later (nested) range overrides an earlier one
+        for (const f of functions) for (const r of f.ranges) ran.fill(r.count > 0 ? 1 : 0, r.startOffset, Math.min(r.endOffset, size));
+        const all = covered.get(path);
+        if (all) for (let i = 0; i < size; i++) all[i] |= ran[i]; else covered.set(path, ran);
+    }
+}
+function reportCoverage() {
+    const rows = [...covered].map(([path, ran]) => {
+        const source = readFileSync(join(ROOT, path), 'utf8');
+        // count only code: not whitespace, not comments (approximately: // … and /* … */)
+        const code = new Uint8Array(ran.length);
+        const text = Buffer.from(source);
+        const stripped = source.replace(/\/\*[\s\S]*?\*\/|(^|[^:'"`\\])\/\/[^\n]*/g, m => m.replace(/[^\n]/g, ' '));
+        const bytes = Buffer.from(stripped);
+        for (let i = 0; i < bytes.length && i < code.length; i++) code[i] = bytes[i] > 32 ? 1 : 0;
+        let total = 0, hit = 0;
+        for (let i = 0; i < code.length; i++) if (code[i]) { total++; if (ran[i]) hit++; }
+        const lines = new Set(); // lines with code that never ran
+        for (let i = 0, line = 1; i < code.length; i++) { if (text[i] === 10) line++; else if (code[i] && !ran[i]) lines.add(line); }
+        return { path, pct: total ? hit / total * 100 : 100, lines: [...lines] };
+    }).sort((a, b) => a.pct - b.pct);
+    const ranges = lines => lines.reduce((r, l) => (r.length && r.at(-1)[1] === l - 1 ? r.at(-1)[1] = l : r.push([l, l]), r), []).map(([a, b]) => a === b ? a : `${a}-${b}`).join(' ');
+    console.log('\ncoverage (chrome, executed code per file):');
+    for (const { path, pct, lines } of rows) console.log(`  ${pct.toFixed(0).padStart(3)}%  ${path}${args.includes('--uncovered') && pct < 95 ? color(DIM, '  lines ' + ranges(lines)) : ''}`);
+    const files = new Set(rows.map(r => r.path));
+    const never = [];
+    (function scan(dir) { for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+        const rel = dir ? `${dir}/${e.name}` : e.name;
+        if (SKIP.has(e.name) || e.name === 'tests' || rel.startsWith('u2/tools')) continue;
+        if (e.isDirectory()) scan(rel); else if (/\.m?js$/.test(e.name) && !files.has(rel)) never.push(rel);
+    } })('');
+    if (never.length) console.log(`\nnever loaded by a test:\n  ${never.join('\n  ')}`);
+}
+
+
 /* run */
 
 async function runPage(browser, base, page) {
@@ -331,6 +385,7 @@ async function main() {
         for (const name of report?.fixed ?? []) console.log(color(YELLOW, `    ! todo passes now: ${name}`));
         if (verbose || !ok) for (const e of exceptions ?? []) console.log(color(DIM, `    exception: ${String(e).split('\n')[0]}`));
     }
+    if (COVERAGE) reportCoverage();
     console.log(`\n${failed ? color(RED, `${failed} page run(s) failed`) : color(GREEN, 'all passed')} · ${totals.passed} tests passed · ${totals.todo} todo · ${pages.length} files`);
     return failed ? 1 : 0;
 }

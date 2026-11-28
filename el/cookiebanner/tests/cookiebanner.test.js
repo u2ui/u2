@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, after, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../cookiebanner.js';
 
@@ -101,4 +101,48 @@ it('accessible, main view and settings', async () => {
     const el = fixture('<u2-cookiebanner lang=en></u2-cookiebanner>');
     (await until(() => el.querySelector('button[name=settings]'))).click();
     accessible(el);
+});
+
+it('back from the settings, a second opening shows the stored choice', async () => {
+    const el = fixture('<u2-cookiebanner categories="analytics marketing"></u2-cookiebanner>');
+    (await until(() => el.querySelector('button[name=settings]'))).click();
+    el.querySelector('button[name=back]').click();
+    equal([el.querySelector('.-main').style.display, el.querySelector('.-settings').style.display], ['block', 'none']);
+    el.querySelector('button[name=settings]').click();
+    el.querySelector('[name=marketing]').checked = true;
+    el.querySelector('button[name=save]').click();
+    el.querySelector('button[name=settings]').click();
+    const checked = Object.fromEntries([...el.querySelectorAll('.-categories input')].map(b => [b.name, b.checked]));
+    equal(checked, { analytics: false, marketing: true, necessary: true });
+});
+
+it('a broken cookie counts as no consent', async () => {
+    document.cookie = `${NAME}={broken; path=/; SameSite=Lax; Secure`;
+    const calls = watchConsole('error');
+    const el = fixture('<u2-cookiebanner></u2-cookiebanner>');
+    truthy(el.matches(':popover-open'), 'asks again');
+    truthy(calls.length, 'reported');
+});
+
+it('a waiting script: unknown categories warn, src is kept', async () => {
+    const calls = watchConsole('warn');
+    const root = fixture(`<script type=text/plain data-category=nonsense>window.u2CookieNonsense = 1</script>
+        <script type=text/plain data-category=analytics src="data:text/javascript,window.u2CookieSrc=1"></script>`).parentNode;
+    const el = fixture('<u2-cookiebanner></u2-cookiebanner>');
+    (await until(() => el.querySelector('button[name=accept]'))).click();
+    await until(() => window.u2CookieSrc, 'the src script ran');
+    truthy(calls.some(c => c.text.includes('Unknown category nonsense')));
+    truthy(!window.u2CookieNonsense);
+    root.remove();
+});
+
+it('a failing consent handler is reported, the others still run', async () => {
+    const calls = watchConsole('error');
+    const got = [];
+    window.u2ConsentHandlers.push(() => { throw new Error('handler broke'); });
+    window.u2ConsentHandlers.push(c => got.push(c));
+    const el = fixture('<u2-cookiebanner></u2-cookiebanner>');
+    (await until(() => el.querySelector('button[name=decline]'))).click();
+    await until(() => got.length >= 2, 'the later handler: once added, once on the update');
+    truthy(calls.some(c => String(c.args?.[0] ?? c.text).includes('handler broke')));
 });

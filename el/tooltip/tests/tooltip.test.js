@@ -37,6 +37,7 @@ test('a tooltip elsewhere, linked by aria-describedby', () => {
 test('placed next to its element, the side reported for the arrow', async () => {
     const button = fixture('<button style="margin:100px">b<u2-tooltip position=top>help</u2-tooltip></button>');
     const tip = button.querySelector('u2-tooltip');
+    button.scrollIntoView({ block: 'center', behavior: 'instant' }); // room on every side, else the placer switches sides
     hover(button);
     await until(() => tip.getAttribute(':position-y'), 'placed');
     equal(tip.getAttribute(':position-y'), 'before', 'above');
@@ -82,4 +83,48 @@ test.skip(!user.available, 'keyboard: shown while its element has the focus', as
     root.firstElementChild.focus();
     await user.press('Tab');
     truthy(shown(root.querySelector('u2-tooltip')));
+});
+
+
+/* placement and shadow roots */
+async function placed(position, style = 'margin:150px 300px') {
+    const button = fixture(`<button style="${style}">button<u2-tooltip position=${position}>help</u2-tooltip></button>`);
+    const tip = button.querySelector('u2-tooltip');
+    button.scrollIntoView({ block: 'center', behavior: 'instant' }); // room on every side, else the placer switches sides
+    hover(button);
+    await until(() => tip.getAttribute(':position-y'), 'placed');
+    await new Promise(r => requestAnimationFrame(r));
+    return [tip.getBoundingClientRect(), button.getBoundingClientRect(), tip];
+}
+
+test('position: top, bottom, left, right', async () => {
+    let [t, b] = await placed('top');
+    truthy(t.bottom <= b.top + 1, 'above');
+    [t, b] = await placed('bottom');
+    truthy(t.top >= b.bottom - 1, 'below');
+    [t, b] = await placed('left');
+    truthy(t.right <= b.left + 1, 'left of it');
+    [t, b] = await placed('right');
+    truthy(t.left >= b.right - 1, 'right of it');
+});
+
+test('position=auto: right of its element if there is room, else below', async () => {
+    let [t, b, tip] = await placed('auto');
+    equal(tip.getAttribute(':position-x'), 'after', 'free on the right: beside it');
+    const root = fixture('<div style="display:flex; margin:150px 0"><button>b<u2-tooltip position=auto>help</u2-tooltip></button><button style="margin-left:5px">neighbour</button></div>').parentNode;
+    const button = root.querySelector('button');
+    button.scrollIntoView({ block: 'center', behavior: 'instant' });
+    hover(button);
+    const other = root.querySelector('u2-tooltip');
+    await until(() => other.getAttribute(':position-y'));
+    equal(other.getAttribute(':position-y'), 'after', 'a button right of it: below');
+});
+
+test.skip(!user.available, 'a tooltip inside a shadow root shows for its element there', async () => {
+    const host = fixture('<div></div>');
+    host.attachShadow({ mode: 'open' }).innerHTML = '<button aria-describedby=sh-tip style="margin:40px">in shadow</button><u2-tooltip id=sh-tip>shadow help</u2-tooltip>';
+    const tip = host.shadowRoot.querySelector('u2-tooltip');
+    await user.hover(host);
+    await user.hover(host.shadowRoot.querySelector('button'));
+    await until(() => shown(tip), 'shown');
 });

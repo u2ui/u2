@@ -123,3 +123,53 @@ test.skip(!user.available, 'the page behind cannot be clicked through the info',
     await user.click(info());
     equal(clicked, 0);
 });
+
+test('show() of a step that does not exist does nothing', async () => {
+    steps();
+    const t = tour([{ target: '#t1', content: 'a' }]);
+    await t.start();
+    await t.show(5);
+    equal(info().querySelector('.u2TourContent').textContent, 'a');
+});
+
+test('content can be a promise', async () => {
+    steps();
+    const t = tour([{ target: '#t1', content: new Promise(r => setTimeout(() => r('later'), 20)) }]);
+    await t.start();
+    equal(info().querySelector('.u2TourContent').textContent, 'later');
+});
+
+test('keys other than Escape stay inside the info', async () => {
+    steps();
+    const t = tour([{ target: '#t1', content: 'a' }]);
+    await t.start();
+    let reached = 0;
+    const count = () => reached++;
+    document.addEventListener('keydown', count);
+    after(() => document.removeEventListener('keydown', count));
+    key(info(), 'Enter');
+    truthy(info(), 'still running');
+    equal(reached, 0, 'not passed to the page');
+});
+
+test('the close button stops it; the hole follows a scroll', async () => {
+    steps();
+    const t = tour([{ target: '#t1', content: 'a' }, { target: '#t2', content: 'b' }]);
+    await t.start();
+    info().querySelector('.u2TourNext').click();
+    await until(() => info().querySelector('.u2TourContent').textContent === 'b');
+    info().querySelector('.u2TourBack').click();
+    await until(() => info().querySelector('.u2TourContent').textContent === 'a');
+    dispatchEvent(new Event('scroll'));
+    await frame(); await frame();
+    t.closeButton.click();
+    truthy(!info(), 'gone');
+});
+
+test('an unknown page language: English', async () => {
+    steps();
+    document.documentElement.lang = 'xx';
+    after(() => document.documentElement.lang = 'en');
+    await tour([{ target: '#t1', content: 'x' }]).start();
+    equal(info().querySelector('.u2TourNext').textContent, 'Done');
+});

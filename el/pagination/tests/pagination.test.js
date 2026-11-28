@@ -105,3 +105,36 @@ test('accessible, wide and narrow (with cuts)', async () => {
     accessible(await pagination('total=5 current=1'));
     accessible(await pagination('total=50 current=25', 400));
 });
+
+test('defaults: href ?page={page}, total 1', async () => {
+    const el = fixture('<u2-pagination lang=en></u2-pagination>');
+    await frame();
+    equal([el.href, el.total, el.current], ['?page={page}', 1, 1]);
+    equal(el.querySelector('a[aria-current]').getAttribute('href'), '?page=1');
+});
+
+test('a click beside the links announces nothing', async () => {
+    const el = await pagination('total=5 current=2');
+    let fired = 0;
+    el.addEventListener('u2-pagination-change', () => fired++);
+    el.querySelector('nav').click();
+    equal(fired, 0);
+});
+
+test('fewer pages: surplus items go, a focused number keeps the focus', async () => {
+    const el = await pagination('total=9 current=4');
+    el.querySelector('a[data-page="3"]').focus();
+    el.setAttribute('total', '3');
+    equal(items(el), '< 1 2 [3] >-');
+    equal(document.activeElement, el.querySelector('a[data-page="3"]:not([rel])'));
+    el.setAttribute('total', '2');
+    equal(document.activeElement, el.querySelector('[aria-current]'), 'its page is gone: the current one');
+});
+
+test('an unknown language: English; no is Norwegian Bokmål', async () => {
+    const root = fixture('<div lang=xx><u2-pagination total=2></u2-pagination></div><div lang=no><u2-pagination total=2></u2-pagination></div>').parentNode;
+    await frame();
+    const [xx, no] = root.querySelectorAll('nav');
+    equal(xx.ariaLabel, 'Pagination');
+    truthy(no.ariaLabel && no.ariaLabel !== 'Pagination', no.ariaLabel);
+});

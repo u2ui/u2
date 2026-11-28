@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, user, after } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
 import '../spot.js';
 await importCss(new URL('../spot.css', import.meta.url).href);
@@ -68,4 +68,24 @@ test.skip(!user.available, 'the default: follows the element under the pointer (
     await until(() => spot.currentTarget === nav.children[1], 'moved along');
     await user.hover(document.querySelector('#summary'));
     await until(() => spot.style.opacity === '0', 'gone when the pointer leaves');
+});
+
+test('without css anchor positioning: placed by a transform onto its target', async () => {
+    const supports = CSS.supports;
+    CSS.supports = (prop, ...rest) => prop === 'position-anchor' ? false : supports.call(CSS, prop, ...rest);
+    after(() => CSS.supports = supports);
+    const nav = fixture(markup());
+    const spot = nav.querySelector('u2-spot'), two = nav.children[2];
+    two.focus();
+    const m = new DOMMatrix(spot.style.transform);
+    near(m.m41, two.offsetLeft, 'x', 1);
+    near(parseFloat(spot.style.width), two.getBoundingClientRect().width, 'as wide as the target');
+});
+
+test('an event on the container itself, not on a target, changes nothing', () => {
+    const nav = fixture(markup());
+    const spot = nav.querySelector('u2-spot');
+    nav.children[1].focus();
+    nav.dispatchEvent(new Event('mouseover', { bubbles: true }));
+    equal(spot.currentTarget, nav.children[1]);
 });

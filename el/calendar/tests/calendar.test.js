@@ -113,3 +113,70 @@ test.todo('accessible: a named grid of rows (gridcells need a row; the month cou
     const el = await calendar('lang=de date=2024-03-15');
     accessible(el);
 });
+
+
+/* ext/keyNavigation.js and ext/drag.js */
+const cell = (el, date) => el.shadowRoot.querySelector(`[data-date="${date}"]`);
+
+test('keys: Home and End go to the first and last day of the view, PageUp to the month before', async () => {
+    const el = await calendar('lang=de date=2024-03-15');
+    cell(el, '2024-03-13').focus();
+    key(cell(el, '2024-03-13'), 'End');
+    equal(el.shadowRoot.activeElement.dataset.date, '2024-04-07');
+    key(el.shadowRoot.activeElement, 'Home');
+    equal(el.shadowRoot.activeElement.dataset.date, '2024-02-26');
+    key(el.shadowRoot.activeElement, 'PageUp');
+    await until(() => title(el).startsWith('Februar'), 'previous month');
+    await until(() => el.shadowRoot.activeElement?.ariaRowIndex === '1' && el.shadowRoot.activeElement?.ariaColIndex === '1', 'the same cell position keeps the focus');
+});
+
+test('keys at the edge of the view stay', async () => {
+    const el = await calendar('lang=de date=2024-03-15');
+    const first = cell(el, '2024-02-26');
+    first.focus();
+    const e = key(first, 'ArrowLeft');
+    truthy(!e.defaultPrevented, 'nothing to go to');
+    equal(el.shadowRoot.activeElement, first);
+});
+
+test('the mouse wheel turns the month, a horizontal wheel does not', async () => {
+    const el = await calendar('lang=de date=2024-03-15');
+    const wheel = init => el.shadowRoot.querySelector('.grid > .day').dispatchEvent(new WheelEvent('wheel', { bubbles: true, composed: true, cancelable: true, ...init })); // the days are new each month
+    wheel({ deltaY: 100 });
+    await until(() => title(el).startsWith('April'), 'down: next month');
+    wheel({ deltaY: -100 });
+    await until(() => title(el).startsWith('März'), 'up: back');
+    wheel({ deltaX: 100, deltaY: 10 });
+    await new Promise(r => setTimeout(r, 50));
+    truthy(title(el).startsWith('März'), 'a horizontal wheel scrolls, it does not page');
+});
+
+test('a draggable item moves a day with the arrow keys, keeping its time and length', async () => {
+    const el = fixture('<u2-calendar lang=de date=2024-03-15><u2-calendar-item draggable=true start=2024-03-05T10:00 end=2024-03-05T12:00>x</u2-calendar-item></u2-calendar>');
+    await rendered(el);
+    const item = el.querySelector('u2-calendar-item');
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }));
+    const start = new Date(item.getAttribute('start')), end = new Date(item.getAttribute('end'));
+    equal([start.getDate(), start.getHours(), (end - start) / 36e5], [6, 10, 2]);
+    item.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true }));
+    equal(new Date(item.getAttribute('start')).getDate(), 5);
+});
+
+test('drag and drop of an item onto another day', async () => {
+    const el = fixture('<u2-calendar lang=de date=2024-03-15><u2-calendar-item draggable=true start=2024-03-05T09:30 end=2024-03-05T11:00>x</u2-calendar-item></u2-calendar>');
+    await rendered(el);
+    const item = el.querySelector('u2-calendar-item');
+    await customElements.whenDefined('u2-calendar-item');
+    await new Promise(r => setTimeout(r, 50)); // ext/drag.js is loaded by the item
+    const dataTransfer = new DataTransfer();
+    const fire = (target, type) => target.dispatchEvent(new DragEvent(type, { bubbles: true, composed: true, cancelable: true, dataTransfer }));
+    fire(item, 'dragstart');
+    const target = cell(el, '2024-03-21');
+    fire(target, 'dragover');
+    truthy(target.part.contains('drop-target'), 'the day is marked');
+    fire(target, 'drop');
+    fire(item, 'dragend');
+    const start = new Date(item.getAttribute('start')), end = new Date(item.getAttribute('end'));
+    equal([start.getDate(), start.getHours(), start.getMinutes(), (end - start) / 6e4], [21, 9, 30, 90], 'the day changes, the time and length stay');
+    truthy(!target.part.contains('drop-target'), 'unmarked');
+});

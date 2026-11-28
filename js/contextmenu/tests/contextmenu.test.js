@@ -1,4 +1,4 @@
-import { test, truthy, equal, near, fixture, until, key, user } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, key, user, after } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { add, contextMenu } from '../contextmenu.js';
 
@@ -127,4 +127,63 @@ test.skip(!user.available, 'Escape closes it', async () => {
     await until(() => shown());
     await user.press('Escape');
     truthy(!shown());
+});
+
+/* the object form, onparse, keys into and out of submenus
+   children of a group do not take its selector: they match everywhere, so these items are added per test and taken out again */
+function objects() {
+    const n = contextMenu.children.length;
+    add({ 'Cm objects': {
+        'Cm object item': () => calls.push(['object']),
+        'Cm object group': { 'Cm nested one': () => calls.push(['nested']) },
+    } });
+    after(() => contextMenu.children.splice(n).forEach(item => item.el.remove()));
+}
+
+test('add() with an object: functions are items, objects are submenus', () => {
+    objects();
+    const el = fixture('<p class=cm-obj>x</p>');
+    calls.length = 0;
+    rightClick(el);
+    const sub = [...menu.children].find(li => li.textContent.includes('Cm objects')).querySelector(':scope > menu');
+    const labels = [...sub.children].map(li => li.querySelector(':scope > button .-label')?.textContent);
+    equal(labels, ['Cm object item', 'Cm object group']);
+    const group = sub.children[1];
+    group.querySelector(':scope > button').click();
+    equal(group.getAttribute('aria-expanded'), 'true', 'a click on a group opens it, the menu stays');
+    truthy(shown());
+    group.querySelector(':scope > menu .-item').click();
+    equal(calls, [['nested']]);
+});
+
+test('onparse: an item adapts to the element it is opened for', () => {
+    let seen = null;
+    add([{ label: 'Cm parsed', selector: '.cm-parse', onparse({ target }) { seen = target; this.el.querySelector('.-label').textContent = 'Cm parsed ' + target.id; }, action() {} }]);
+    const el = fixture('<div class=cm-parse id=cm-p1>x</div>');
+    rightClick(el);
+    equal(seen, el);
+    truthy([...menu.querySelectorAll('.-label')].some(l => l.textContent === 'Cm parsed cm-p1'));
+    menu.hidePopover();
+});
+
+test('ArrowRight goes into a submenu, ArrowLeft back out', () => {
+    objects();
+    rightClick(fixture('<p class=cm-obj>x</p>'));
+    const root = menu.getRootNode();
+    const group = [...menu.children].find(li => li.textContent.includes('Cm objects'));
+    group.querySelector(':scope > button').focus();
+    key(root.activeElement, 'ArrowRight');
+    truthy(root.activeElement.textContent.includes('Cm object item'), `into it (${root.activeElement.textContent.trim()})`);
+    key(root.activeElement, 'ArrowLeft');
+    truthy(root.activeElement.textContent.includes('Cm objects'), 'back on the group');
+    menu.hidePopover();
+});
+
+test('the menu stays inside the window at its right and bottom edge', () => {
+    const corner = fixture(`<div class=cm-row style="position:fixed; right:0; bottom:0; width:10px; height:10px"></div>`);
+    rightClick(corner);
+    truthy(shown());
+    const r = menu.getBoundingClientRect();
+    truthy(r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, `inside (${r.right}x${r.bottom})`);
+    menu.hidePopover();
 });

@@ -68,3 +68,28 @@ test('a drag start (native drag and drop) stops it', () => {
     document.dispatchEvent(new DragEvent('dragstart'));
     equal(log, ['start', 'stop']);
 });
+
+/* touch: plain events with touches (TouchEvent cannot be made in every desktop browser) */
+function touch(target, type, points, changed = points) {
+    const e = new Event(type, { bubbles: true, cancelable: true });
+    const list = ps => ps.map(([identifier, x, y]) => ({ identifier, pageX: x, pageY: y, clientX: x - scrollX, clientY: y - scrollY }));
+    Object.defineProperties(e, { touches: { value: list(points) }, changedTouches: { value: list(changed) } });
+    target.dispatchEvent(e);
+}
+
+test('touch: the first finger only, and only with touch enabled', () => {
+    const el = fixture('<div></div>');
+    const [, off] = observer(el, { touch: false });
+    touch(el, 'touchstart', [[1, 0, 0]]);
+    equal(off, [], 'touch: false');
+    const [, log] = observer(el);
+    touch(el, 'touchstart', [[1, 0, 0], [2, 50, 50]]);
+    equal(log, [], 'two fingers at the start: nothing');
+    touch(el, 'touchstart', [[1, 10, 10]]);
+    touch(document, 'touchmove', [[1, 14, 13]]);
+    touch(document, 'touchmove', [[2, 90, 90]]);
+    touch(document, 'touchend', [], [[2, 90, 90]]);
+    equal(log, ['start', ['move', 4, 3, 4]], 'another finger neither moves nor stops it');
+    touch(document, 'touchend', [], [[1, 14, 13]]);
+    equal(log.at(-1), 'stop');
+});

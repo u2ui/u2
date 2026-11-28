@@ -124,3 +124,53 @@ test('accessible: the default behaviors as buttons', async () => {
     await until(() => [...root.children].every(b => b.textContent));
     accessible(root);
 });
+
+test('share: the data of the element, else of the page', async () => {
+    const shared = [], share = navigator.share;
+    navigator.share = async data => { shared.push(data); };
+    after(() => share ? navigator.share = share : delete navigator.share);
+    const el = fixture('<button u2-behavior=share data-title=T data-url="https://example.com/x">s</button>');
+    await tick();
+    el.click();
+    await until(() => shared.length);
+    equal(shared[0], { title: 'T', text: document.title, url: 'https://example.com/x' });
+});
+
+test('fullscreen.toggle: the parent goes full screen and back', async () => {
+    const box = fixture(`<div>${markup('fullscreen.toggle')}</div>`);
+    const el = box.firstElementChild;
+    let asked = 0;
+    box.requestFullscreen = async () => { asked++; };
+    await tick();
+    el.click();
+    await until(() => states(el).active, 'active');
+    equal(asked, 1);
+});
+
+test('wakeLock: keeps the screen on, a second click lets it go', async () => {
+    const released = [];
+    const sentinel = Object.assign(new EventTarget(), { release: async () => { released.push(1); sentinel.dispatchEvent(new Event('release')); } });
+    const lock = navigator.wakeLock;
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async type => (equal(type, 'screen'), sentinel) } });
+    after(() => lock ? Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: lock }) : delete navigator.wakeLock);
+    const el = fixture(markup('wakeLock'));
+    await tick();
+    truthy(!el.disabled, 'enabled where supported');
+    el.click();
+    await until(() => states(el).active, 'locked');
+    await until(() => !el.inert);
+    el.click();
+    await until(() => released.length && states(el).inactive, 'released');
+});
+
+test('webapp.install: shown when the browser offers it, a click asks', async () => {
+    const el = fixture('<button u2-behavior=webapp.install hidden>Install</button>');
+    await tick();
+    let prompted = 0;
+    const offer = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: () => prompted++ });
+    dispatchEvent(offer);
+    truthy(offer.defaultPrevented, 'the browser\'s own prompt is held back');
+    truthy(!el.hidden, 'shown');
+    el.click();
+    equal(prompted, 1);
+});

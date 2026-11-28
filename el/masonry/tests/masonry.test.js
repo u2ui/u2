@@ -1,4 +1,4 @@
-import { test, truthy, equal, near, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
 import '../masonry.js';
 await importCss(new URL('../masonry.css', import.meta.url).href);
@@ -42,4 +42,24 @@ test('hidden items are skipped', async () => {
 
 test('without the script (or before it) a css grid shows the items', () => {
     equal(getComputedStyle(fixture('<u2-masonry></u2-masonry>')).display, 'grid');
+});
+
+test('--u2-Items-width in every unit: px, em, rem, %, vw, vmin, vmax, pt', async () => {
+    const cols = el => new Set([...el.children].map(c => Math.round(c.getBoundingClientRect().left))).size;
+    const parentWidth = 600;
+    for (const [width, px] of [['100px', 100], ['10em', 100], ['6.25rem', 100], ['20%', 120], ['10vw', innerWidth / 10], ['10vmin', Math.min(innerWidth, innerHeight) / 10], ['10vmax', Math.max(innerWidth, innerHeight) / 10], ['75pt', 100]]) {
+        const box = fixture(`<div style="width:${parentWidth}px; font-size:10px">${markup(parentWidth, `--u2-Items-width:${width}; --u2-Gap:0px; font-size:10px`)}</div>`);
+        const el = box.firstElementChild;
+        await until(() => el.style.height, 'laid out');
+        equal(cols(el), Math.min(5, Math.floor(parentWidth / px)), width);
+        box.remove();
+    }
+});
+
+test('an unknown unit is reported and the default width is taken', async () => {
+    const calls = watchConsole('error');
+    const el = fixture(markup(500, '--u2-Items-width:3furlong; --u2-Gap:0px'));
+    await until(() => el.style.height);
+    truthy(calls.some(c => c.text.includes('Unsupported length unit')));
+    equal(new Set([...el.children].map(c => Math.round(c.getBoundingClientRect().left))).size, 2, '200px: two columns of 500px');
 });

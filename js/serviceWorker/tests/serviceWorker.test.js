@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, after, watchConsole } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, after, watchConsole, tick } from '../../../u2/tests/harness.js';
 import * as sw from '../serviceWorker.js';
 
 // sw.js controls a small scope of test pages; everything is unregistered and deleted afterwards
@@ -41,4 +41,72 @@ test('register(): no service worker support or a missing script resolves to null
     const calls = watchConsole('error', 'log');
     equal(await sw.register({ scope: SCOPE }), null, '../sw.js relative to this page does not exist');
     truthy(calls.some(c => c.text.includes('registration failed')));
+});
+
+
+/* the page side (serviceWorker.js) against a stand-in for navigator.serviceWorker:
+   an update cannot be caused on demand with a real one */
+function fakeServiceWorker() {
+    const container = new EventTarget(), registration = new EventTarget(), posted = [];
+    Object.assign(registration, { scope: '/', active: { state: 'activated' }, installing: null, updates: 0,
+        update() { this.updates++; }, navigationPreload: { enabled: false, enable() { this.enabled = true; } } });
+    Object.assign(container, { controller: { postMessage: m => posted.push(m) }, ready: Promise.resolve(registration),
+        registered: [], register(url, options) { this.registered.push([url, options]); return Promise.resolve(registration); } });
+    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, get: () => container });
+    after(() => delete navigator.serviceWorker);
+    return { container, registration, posted };
+}
+
+test('register(): after load, with the scope, navigation preload on, checking for updates', async () => {
+    const { container, registration } = fakeServiceWorker();
+    watchConsole('log');
+    const interval = window.setInterval, timers = [];
+    window.setInterval = (fn, ms) => (timers.push(ms), 0);
+    after(() => window.setInterval = interval);
+    const result = await sw.register({ scope: '/app/' });
+    equal(result, registration);
+    equal(container.registered[0][1], { scope: '/app/' });
+    await tick();
+    truthy(registration.navigationPreload.enabled, 'navigation preload');
+    equal(registration.updates, 1, 'checked for an update at once');
+    equal(timers, [30000], 'and every 30 s');
+});
+
+test('onUpdateAvailable(): called with the new worker once it is installed beside the old one', async () => {
+    const { registration } = fakeServiceWorker();
+    const got = [];
+    sw.onUpdateAvailable(worker => got.push(worker));
+    await tick();
+    const worker = Object.assign(new EventTarget(), { state: 'installing' });
+    registration.installing = worker;
+    registration.dispatchEvent(new Event('updatefound'));
+    worker.dispatchEvent(new Event('statechange'));
+    equal(got.length, 0, 'not while installing');
+    worker.state = 'installed';
+    worker.dispatchEvent(new Event('statechange'));
+    equal(got, [worker]);
+});
+
+test('skipWaiting(): tells the controller; without one it warns', () => {
+    const { container, posted } = fakeServiceWorker();
+    sw.skipWaiting();
+    equal(posted, [{ type: 'SKIP_WAITING' }]);
+    container.controller = null;
+    const calls = watchConsole('warn');
+    sw.skipWaiting();
+    truthy(calls.length, 'warned');
+});
+
+test('onCacheServed(): messages of that type only', () => {
+    const { container } = fakeServiceWorker();
+    const got = [];
+    sw.onCacheServed(data => got.push(data.url));
+    container.dispatchEvent(new MessageEvent('message', { data: { type: 'OTHER' } }));
+    container.dispatchEvent(new MessageEvent('message', { data: { type: 'CACHE_SERVED', url: '/a' } }));
+    equal(got, ['/a']);
+});
+
+test.todo('sw.js tells the page what it served from the cache (onCacheServed listens for it)', async () => {
+    const source = await (await fetch(SCRIPT)).text();
+    truthy(source.includes('CACHE_SERVED'), 'no CACHE_SERVED message in sw.js');
 });

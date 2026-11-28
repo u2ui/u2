@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, user, after } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
 import { alert, confirm, prompt, form, modal, scope } from '../dialog.js';
 
@@ -137,4 +137,46 @@ test.skip(!user.available, 'prompt: typing and Enter', async () => {
     await user.type('Ann');
     await user.press('Enter');
     equal(await answer, 'Ann');
+});
+
+test('audio: a sound with the dialog, its own or the default one', async () => {
+    const played = [], play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { played.push(this.src.split('/').pop()); return Promise.resolve(); };
+    after(() => HTMLMediaElement.prototype.play = play);
+    let answer = modal({ body: 'x', audio: true, buttons: [{ title: 'ok' }] });
+    buttons(await open())[0].click(); await answer;
+    answer = modal({ body: 'x', audio: 'data:audio/wav;base64,AAAA', buttons: [{ title: 'ok' }] });
+    buttons(await open())[0].click(); await answer;
+    equal(played[0], 'notification.mp3');
+    truthy(played[1].startsWith('data:') || played[1].includes('AAAA'));
+});
+
+test('scope(): prompt, form and modal with the bound defaults', async () => {
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' });
+    const d = scope({ root, lang: 'it' });
+    for (const [show, expect] of [[() => d.prompt('p?', 'x'), 'x'], [() => d.form('<input name=a value=1>'), { a: '1' }], [() => d.modal({ body: 'm', buttons: [{ title: 'b', value: 7 }] }), 7]]) {
+        const answer = show();
+        const dialog = await until(() => root.querySelector('dialog[open]'), 'in the shadow root');
+        buttons(dialog)[0].click();
+        equal(await answer, expect);
+    }
+});
+
+test('init(): the dialog element before it is shown', async () => {
+    let got;
+    const answer = modal({ body: 'x', init: el => got = el, buttons: [{ title: 'ok' }] });
+    const d = await open();
+    equal(got, d);
+    buttons(d)[0].click();
+    await answer;
+});
+
+test('backdropClose: a click inside the dialog does not close it', async () => {
+    const answer = modal({ body: 'inside', init: el => el.classList.add('backdropClose'), buttons: [{ title: 'ok' }] });
+    const d = await open();
+    const r = d.getBoundingClientRect();
+    d.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 5, clientY: r.top + 5 }));
+    truthy(d.open, 'still open');
+    buttons(d)[0].click();
+    await answer;
 });
