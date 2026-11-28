@@ -8,7 +8,11 @@ on:
       - package.json
 
 jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+
   release:
+    needs: test # no release with failing tests
     runs-on: ubuntu-latest
     permissions:
       contents: write

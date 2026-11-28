@@ -1,0 +1,22 @@
+name: Test
+
+# the whole suite in headless Chrome and Firefox (node u2/tools/test.mjs); release.yml waits for it
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Browsers
+        run: |
+          google-chrome --version
+          firefox --version
+      - name: Tests
+        run: node u2/tools/test.mjs

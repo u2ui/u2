@@ -53,7 +53,7 @@ async function findTests() {
         const rel = relative(ROOT, path).split(sep).join('/');
         if (!rel.split('/').includes('tests')) continue;
         if (rel.endsWith('.test.js')) usesHarness(path, await readFile(path, 'utf8')) && pages.push({ file: rel, url: `u2/tests/run.html?${rel}` });
-        else if (rel.endsWith('.html') && rel !== 'u2/tests/run.html' && /dataset\.result\s*=/.test(await readFile(path, 'utf8'))) pages.push({ file: rel, url: rel });
+        else if (rel.endsWith('.html') && rel !== 'u2/tests/run.html' && /dataset\.result|data-result/.test(await readFile(path, 'utf8'))) pages.push({ file: rel, url: rel });
     }
     return pages.filter(p => !filters.length || filters.some(f => p.file.includes(f))).sort((a, b) => a.file.localeCompare(b.file));
 }

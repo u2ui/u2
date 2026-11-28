@@ -29,6 +29,10 @@ Just add this script to have all the u2-stuff available on demand, without inclu
 ```
 
 
+## Tests
+
+`npm test` runs the browser tests of all modules, see [u2/tests](u2/tests/README.md).
+
 ## About
 
 - MIT License, Copyright (c) 2022 <u2> (like all repositories in this organization) <br>
