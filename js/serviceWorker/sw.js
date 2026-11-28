@@ -162,10 +162,10 @@ function isCacheExpired(res, assetType) {
   return Date.now() - new Date(cacheTime).getTime() > maxAge;
 }
 
-function getOfflineFallback(req) {
+async function getOfflineFallback(req) {
   const isHtml = req.destination === 'document' || req.headers.get('accept')?.includes('text/html');
   if (isHtml) {
-    return caches.match('/offline.html') || 
+    return (await caches.match('/offline.html')) || // a promise is always truthy: await it first
       new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
   }
   return new Response('Resource unavailable', { status: 503, statusText: 'Service Unavailable' });

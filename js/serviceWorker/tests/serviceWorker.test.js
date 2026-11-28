@@ -148,3 +148,36 @@ test('onUpdateAvailable(): an update without an installing worker, a controller 
     equal(got, []);
     truthy(logs.some(c => c.text.includes('Controller changed')));
 });
+
+/* sw.js itself, in a real worker */
+const LOGO = new URL('../../../u2/tools/logo/u1.svg', import.meta.url).href;
+const OFFLINE = 'http://127.0.0.1:49151/'; // nothing listens there (and not a port browsers block): the network fails
+
+test.skip(!('serviceWorker' in navigator), 'images are cache first: a cached one is served from the cache', async () => {
+    const win = await controlledFrame();
+    equal((await win.fetch(LOGO)).status, 200);
+    await until(async () => (await cachedUrls()).includes('u1.svg'), 'cached');
+    await (await caches.open(CACHE)).put(LOGO, new Response('<svg id=from-cache/>', { headers: { 'content-type': 'image/svg+xml' } }));
+    equal(await (await win.fetch(LOGO)).text(), '<svg id=from-cache/>', 'not from the network');
+});
+
+test.skip(!('serviceWorker' in navigator), 'offline: a cached response, else 503 (an html request gets "Offline")', async () => {
+    const win = await controlledFrame();
+    const data = await win.fetch(OFFLINE + 'data.json', { mode: 'no-cors' });
+    equal([data.status, await data.text()], [503, 'Resource unavailable']);
+    const page = await win.fetch(OFFLINE + 'page', { mode: 'no-cors', headers: { accept: 'text/html' } });
+    equal([page.status, await page.text()], [503, 'Offline']);
+    await (await caches.open(CACHE)).put(OFFLINE + 'kept.json', new Response('{"kept":1}'));
+    equal(await (await win.fetch(OFFLINE + 'kept.json', { mode: 'no-cors' })).text(), '{"kept":1}', 'network first, then the cache');
+});
+
+test.skip(!('serviceWorker' in navigator), 'activate removes old versions of its caches, CLEAR_CACHE all of them', async () => {
+    await caches.open('dynamic-v0.9.0');
+    await caches.open('other-cache');
+    after(() => caches.delete('other-cache'));
+    const win = await controlledFrame();
+    await until(async () => !(await caches.keys()).includes('dynamic-v0.9.0'), 'the old version is gone');
+    truthy((await caches.keys()).includes('other-cache'), 'caches of others stay');
+    win.navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' });
+    await until(async () => !(await caches.keys()).length, () => 'all cleared', 4000);
+});

@@ -96,3 +96,47 @@ test('following stops by itself when the target is gone', async () => {
     document.dispatchEvent(new Event('scroll'));
     equal(placer.following, null);
 });
+
+test('an absolute layer inside a positioned parent: placed relative to that parent', async () => {
+    const root = fixture(`<div style="position:relative; margin:100px 0 0 150px; width:400px; height:300px" id=parent>
+        <div style="position:absolute; left:40px; top:60px; width:80px; height:30px" id=target></div>
+        <div style="position:absolute; width:100px; height:50px" id=layer></div></div>`).parentNode;
+    const [target, layer] = ['#target', '#layer'].map(s => root.querySelector(s));
+    new Placer(layer).toElement(target);
+    await frame();
+    const l = layer.getBoundingClientRect(), t = target.getBoundingClientRect();
+    near(l.top, t.bottom, 'below');
+    near(l.left, t.left, 'left aligned');
+});
+
+test('switching sides: after → before at the right edge, prepend → append at the bottom', async () => {
+    let [l, t, p] = await place({ x: 'after', y: 'center' }, vw() - 90, 200);
+    near(l.right, t.left, 'left of it');
+    equal(p.positionX, 'before');
+    [l, t, p] = await place({ x: 'center', y: 'prepend' }, 200, vh() - 35);
+    near(l.bottom, t.bottom, 'bottom aligned to it');
+    equal(p.positionY, 'append');
+});
+
+test('no room on the left or above: the other side, also without stayInWindow', async () => {
+    let [l, t] = await place({ x: 'before', y: 'center', stayInWindow: false }, 20, 200);
+    near(l.left, t.right, 'right of it instead');
+    [l, t] = await place({ x: 'center', y: 'before', stayInWindow: false }, 200, 10);
+    near(l.top, t.bottom, 'below it instead');
+});
+
+test('followElement(): the same element again is a no-op, null stops following', async () => {
+    const [target, layer] = scene(200, 200);
+    const placer = new Placer(layer);
+    placer.followElement(target);
+    const interval = placer.followInterval;
+    placer.followElement(target);
+    equal(placer.followInterval, interval, 'not restarted');
+    placer.followElement(null);
+    equal(placer.following, null);
+});
+
+test('stays in the window at the bottom right too', async () => {
+    const [l] = await place({ x: 'after', y: 'after', switchSide: false }, vw() - 20, vh() - 10);
+    truthy(l.right <= vw() + 0.5 && l.bottom <= vh() + 0.5, `inside (${l.right}, ${l.bottom})`);
+});
