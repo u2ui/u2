@@ -50,31 +50,29 @@ export default class U2Toc extends HTMLElement {
             headings = headings.filter(h => h.tagName[1] >= from );
         }
 
-        let lastLevel = 0;
-        let currentUl = nav;
-        let currentLi = null;
-
+        // the open lists as [level, ul]: a skipped level (h2 > h4) opens one list, not two
+        const open = [];
         for (let heading of headings) {
             heading.id ||= 'u2-toc-' + heading.textContent.trim().replace(/\s+/g, '-').toLowerCase();
 
             const level = parseInt(heading.tagName[1]);
 
-            if (level > lastLevel) {
+            while (open.at(-1)?.[0] > level) { // close deeper lists; one with nothing between takes this level
+                if (open.length === 1 || open.at(-2)[0] < level) { open.at(-1)[0] = level; break; }
+                open.pop();
+            }
+            if (!open.length || open.at(-1)[0] < level) {
                 const ul = document.createElement('ul');
-                currentLi ? currentLi.append(ul) : currentUl.append(ul);
-                currentUl = ul;
-            } else if (level < lastLevel) {
-                for (let i = level; i < lastLevel; i++) currentUl = currentUl.parentElement.closest('ul') || nav;
+                (open.at(-1)?.[1].lastElementChild ?? nav).append(ul);
+                open.push([level, ul]);
             }
 
-            currentLi = document.createElement('li');
+            const li = document.createElement('li');
             const link = document.createElement('a');
             link.href = '#' + heading.id;
             link.textContent = heading.textContent;
-            currentLi.append(link);
-            currentUl.append(currentLi);
-
-            lastLevel = level;
+            li.append(link);
+            open.at(-1)[1].append(li);
         }
         if (this.innerHTML.trim() === nav.outerHTML) return;
         this.replaceChildren(nav);

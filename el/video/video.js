@@ -238,6 +238,9 @@ export default class U2Video extends HTMLElement {
             videoEl.setAttribute(attr, booleanAttrs.has(attr) || val === '' || val === 'true' ? '' : val);
         });
 
+        // the attribute is only the default once the video exists: muted (e.g. for autoplay) needs the property
+        if (this.hasAttribute('muted')) videoEl.muted = true;
+
         // hide native controls
         videoEl.removeAttribute('controls');
 
@@ -254,6 +257,7 @@ export default class U2Video extends HTMLElement {
         this._video.addEventListener('play', () => this.updatePlayButton());
         this._video.addEventListener('pause', () => this.updatePlayButton());
         this._video.addEventListener('volumechange', () => this.updateVolumeDisplay());
+        this.updateVolumeDisplay(); // the icon of the state it starts with
     }
 
     setupControls() {
@@ -438,9 +442,11 @@ export default class U2Video extends HTMLElement {
             case 'crossorigin':
                 this._video.setAttribute(name, newVal);
                 break;
+            case 'muted':
+                this._video.muted = newVal !== null;
+                // falls through
             case 'autoplay':
             case 'loop':
-            case 'muted':
             case 'playsinline':
                 this._video.toggleAttribute(name, newVal !== null);
                 break;

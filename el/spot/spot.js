@@ -84,8 +84,9 @@ export default class U2Spot extends HTMLElement {
         }
     }
 
-    updatePosition() {
-        if (this.currentTarget) this.moveTo(this.currentTarget);
+    updatePosition() { // reposition only: moveTo() would show a fading spot again and skip the same target
+        const el = this.currentTarget;
+        if (el) this._anchorTo(el) || this._positionTo(el);
     }
 
     disconnectedCallback() {

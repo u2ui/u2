@@ -149,7 +149,7 @@ export default class U2Calendar extends U2Element {
     const dateString = getTimeFormatter(localeTag, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(this._currentDate);
 
     this.shadowRoot.querySelector('.navigation h2').innerHTML = dateString;
-    const dtf = getTimeFormatter(this._locale?.baseName || this.getAttribute('lang') || navigator.language, { weekday: 'short' });
+    const dtf = getTimeFormatter(this._locale?.baseName || this.getAttribute('lang') || navigator.language, { weekday: 'short', timeZone: 'UTC' }); // the reference days are UTC dates
     this.shadowRoot.querySelector('.header').innerHTML = Array.from({ length: 7 }, (_, i) => {
       const ref = new Date(Date.UTC(1970, 0, 4 + (this._weekStart + i) % 7));
       return `<div class="header-day">${dtf.format(ref)}</div>`;

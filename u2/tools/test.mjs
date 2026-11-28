@@ -4,6 +4,7 @@
  *   node u2/tools/test.mjs                       all tests, in every browser found
  *   node u2/tools/test.mjs tabs dialog           only files whose path contains "tabs" or "dialog"
  *   node u2/tools/test.mjs --browser=chrome      chrome | firefox | chrome,firefox
+ *   node u2/tools/test.mjs --tz=Asia/Tokyo       time zone (default Europe/Zurich)
  *
  * Test files are <module>/tests/*.test.js (run through u2/tests/run.html) and pages under a tests/
  * folder that report document.documentElement.dataset.result themselves. The repo is served by a
@@ -27,6 +28,7 @@ const args = process.argv.slice(2);
 const option = name => args.find(a => a.startsWith(`--${name}=`))?.split('=')[1];
 const filters = args.filter(a => !a.startsWith('--'));
 const verbose = args.includes('--verbose');
+const TZ = option('tz') ?? 'Europe/Zurich'; // likewise the time zone; --tz=America/New_York checks dates west of UTC
 
 
 /* files */
@@ -117,7 +119,7 @@ async function chrome(bin) {
     const dir = await mkdtemp(join(tmpdir(), 'u2-test-chrome-'));
     const proc = spawn(bin, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run',
         '--no-default-browser-check', '--no-sandbox', '--disable-gpu', '--mute-audio', '--autoplay-policy=no-user-gesture-required', `--lang=${LOCALE}`, 'about:blank'],
-        { stdio: 'ignore', env: { ...process.env, LANG: LOCALE.replace('-', '_') + '.UTF-8', LANGUAGE: LOCALE } });
+        { stdio: 'ignore', env: { ...process.env, LANG: LOCALE.replace('-', '_') + '.UTF-8', LANGUAGE: LOCALE, TZ } });
     const portFile = join(dir, 'DevToolsActivePort');
     for (let i = 0; !existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n'); i++) {
         if (i > 200) throw new Error('chrome did not start');
@@ -157,7 +159,7 @@ async function firefox(bin) {
     const port = probe.address().port;
     await new Promise(resolve => probe.close(resolve));
     await writeFile(join(dir, 'user.js'), `user_pref("intl.locale.requested", "${LOCALE}");\nuser_pref("intl.accept_languages", "${LOCALE}");\n`);
-    const proc = spawn(bin, ['--headless', '--no-remote', '--profile', dir, `--remote-debugging-port=${port}`], { stdio: 'ignore' });
+    const proc = spawn(bin, ['--headless', '--no-remote', '--profile', dir, `--remote-debugging-port=${port}`], { stdio: 'ignore', env: { ...process.env, TZ } });
     const ws = await connect(`ws://127.0.0.1:${port}/session`, 300);
     const listeners = new Set();
     const send = rpc(ws, m => { for (const l of listeners) l(m); });

@@ -95,9 +95,10 @@ export function watchConsole(...types) {
     }
     return calls;
 }
-const cleanups = [];
-/** Runs fn after the current test, passed or not (restore globals, close popovers …). */
-export const after = fn => cleanups.push(fn);
+const cleanups = [], eachCleanups = [];
+/** Runs fn after the current test, passed or not (restore globals, close popovers …).
+ *  Called at the top of a test file, outside a test: after every test. */
+export const after = fn => (current ? cleanups : eachCleanups).push(fn);
 
 
 /* run */
@@ -150,7 +151,7 @@ export async function run(output) {
 }
 
 async function cleanup() {
-    while (cleanups.length) try { await cleanups.pop()(); } catch (e) { console.error('cleanup', e); }
+    for (const fn of [...cleanups.splice(0).reverse(), ...eachCleanups]) try { await fn(); } catch (e) { console.error('cleanup', e); }
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur?.();
     for (const el of document.querySelectorAll(':popover-open')) el.hidePopover();
     for (const el of document.querySelectorAll('dialog[open]')) el.close();
