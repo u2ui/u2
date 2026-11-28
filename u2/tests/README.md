@@ -14,6 +14,7 @@ node u2/tools/test.mjs --coverage --uncovered tabs   # … with the uncovered li
 
 In a browser: [run.html](run.html) runs all of them, `run.html?el/tabs/tests/tabs.test.js` one file.
 Focus tests need the window to have the focus.
+The runner also serves a sibling item.js checkout (`../nuxodin/item.js`) where it exists, for `u2-out` and `u2-tree` `bindItem()`; without it those tests are skipped. Chart engine tests need their CDNs and are skipped offline.
 
 The runner needs no npm package and no web server: it serves the repo itself and drives
 Chrome over CDP, Firefox over WebDriver BiDi, with a fixed locale (en-US), time zone and viewport.

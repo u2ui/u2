@@ -88,7 +88,7 @@ export async function render(container, data, config) {
         },
         series: series,
         xaxis: xaxis,
-        labels: (chartType === 'pie' || chartType === 'donut') ? labels : undefined,
+        ...(chartType === 'pie' || chartType === 'donut') && { labels }, // an explicit undefined overrides ApexCharts' default and breaks it
         ...sanitizedOptions
     };
 

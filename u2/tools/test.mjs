@@ -46,6 +46,7 @@ async function* walk(dir) {
 }
 /** A .test.js for run.html imports u2/tests/harness.js; others (js/rte) bring their own runner page. */
 const HARNESS = join(ROOT, 'u2/tests/harness.js');
+const ITEMJS = join(ROOT, '../nuxodin/item.js/');
 const usesHarness = (path, source) => [...source.matchAll(/from\s+['"]([^'"]*harness\.js)['"]/g)]
     .some(([, spec]) => join(path, '..', spec) === HARNESS);
 
@@ -70,8 +71,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 function serve() {
     const server = createServer(async (req, res) => {
         const url = new URL(req.url, 'http://x');
-        const path = join(ROOT, decodeURIComponent(url.pathname).replace(/^\/u2\//, '/'));
-        if (!url.pathname.startsWith('/u2/') || !path.startsWith(ROOT)) return res.writeHead(404).end();
+        // el/out loads item.js from a sibling checkout (../nuxodin/item.js), served where it exists
+        const [base, prefix] = url.pathname.startsWith('/nuxodin/item.js/') ? [ITEMJS, /^\/nuxodin\/item\.js\//] : [ROOT, /^\/u2\//];
+        const path = join(base, decodeURIComponent(url.pathname).replace(prefix, '/'));
+        if (!prefix.test(url.pathname) || !path.startsWith(base)) return res.writeHead(404).end();
         try {
             const file = (await stat(path)).isDirectory() ? join(path, 'index.html') : path;
             const body = await readFile(file);

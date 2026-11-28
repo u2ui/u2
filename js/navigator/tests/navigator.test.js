@@ -1,11 +1,11 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, after, tick } from '../../../u2/tests/harness.js';
 import '../url-change-event.js';
 
 // navigator replaces the body of its page: it runs in a frame with two small pages
 const PAGES = new URL('pages/', import.meta.url);
-async function frame() {
+async function frame(search = '') {
     const iframe = fixture('<iframe style="width:600px;height:300px"></iframe>');
-    iframe.src = new URL('page-a.html', PAGES);
+    iframe.src = new URL('page-a.html' + search, PAGES);
     await until(() => iframe.contentDocument?.querySelector('#to-other') && iframe.contentWindow.history.state?.url, 'navigator ready', 4000);
     const win = iframe.contentWindow;
     win.u2Marker = 'same window'; // gone after a real page load
@@ -81,4 +81,83 @@ test('u2-url-change: fired on pushState, with sameDocument for hash changes', as
     history.pushState(null, '', location.pathname + '?other');
     history.replaceState(null, '', start);
     equal(got.slice(0, 3), [true, false, false]);
+});
+
+const B = new URL('page-b.html', PAGES).href;
+const heading = win => win.document.querySelector('h1')?.textContent;
+/** An entry in the persistent cache, as navigator writes it. */
+async function cached(html, time) {
+    const cache = await caches.open('router-cache-v1');
+    await cache.put(B, new Response(html, { headers: { 'Content-Type': 'text/html', 'X-Cached-Time': String(time) } }));
+    after(() => cache.delete(B));
+}
+
+test('a cached page is shown from the cache, an expired one is loaded anew', async () => {
+    await cached('<!doctype html><title>b</title><h1>Cached b</h1>', Date.now());
+    let win = await frame();
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Cached b', () => `from the cache (${heading(win)})`, 4000);
+    await cached('<!doctype html><title>b</title><h1>Stale b</h1>', Date.now() - 4 * 3600e3);
+    win = await frame();
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Page b', () => `from the network (${heading(win)})`, 4000);
+});
+
+test('a link to the page itself: no reload, nothing loaded', async () => {
+    const win = await frame();
+    const self = win.document.body.appendChild(Object.assign(win.document.createElement('a'), { id: 'self', href: win.location.href }));
+    truthy(click(win, 'self').defaultPrevented, 'taken');
+    await tick(100);
+    equal([heading(win), win.u2Marker, self.isConnected], ['Page a', 'same window', true]);
+});
+
+test('popstate without a state or from u2-navigable: nothing loaded', async () => {
+    const win = await frame();
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Page b', 'b', 4000);
+    const logs = [], log = win.console.log;
+    win.console.log = (...a) => logs.push(a.join(' '));
+    after(() => win.console.log = log);
+    win.dispatchEvent(new win.PopStateEvent('popstate', { state: null }));
+    win.dispatchEvent(new win.PopStateEvent('popstate', { state: { source: 'u2-target' } }));
+    await tick(100);
+    equal(heading(win), 'Page b');
+    truthy(logs.some(l => l.includes('u2-navigable')));
+});
+
+test('the new page replaces attributes: those it does not have go', async () => {
+    const win = await frame();
+    win.document.body.setAttribute('data-old', '1');
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Page b', 'b', 4000);
+    truthy(!win.document.body.hasAttribute('data-old'));
+});
+
+test('without the Cache API: localStorage keeps the pages, expired and broken entries go', async () => {
+    const key = 'router:' + B;
+    const old = 'router:' + new URL('old.html', PAGES).href, broken = 'router:' + new URL('broken.html', PAGES).href;
+    localStorage.setItem(old, JSON.stringify({ html: 'x', timestamp: 0 }));
+    localStorage.setItem(broken, '{nope');
+    after(() => [key, old, broken].forEach(k => localStorage.removeItem(k)));
+    localStorage.removeItem(key);
+    const win = await frame('?nocache');
+    truthy(!('caches' in win), 'no Cache API in the frame');
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Page b', 'b', 4000);
+    await until(() => localStorage.getItem(key), 'stored in localStorage');
+    truthy(JSON.parse(localStorage.getItem(key)).html.includes('Page b'));
+    equal([localStorage.getItem(old), localStorage.getItem(broken)], [null, null], 'cleaned up');
+});
+
+test('without the Cache API: a stored page is shown from localStorage, an expired one not', async () => {
+    const key = 'router:' + B;
+    after(() => localStorage.removeItem(key));
+    localStorage.setItem(key, JSON.stringify({ html: '<!doctype html><title>b</title><h1>Stored b</h1>', timestamp: Date.now() }));
+    let win = await frame('?nocache');
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Stored b', () => `from localStorage (${heading(win)})`, 4000);
+    localStorage.setItem(key, JSON.stringify({ html: '<!doctype html><title>b</title><h1>Stale b</h1>', timestamp: 0 }));
+    win = await frame('?nocache');
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Page b', () => `from the network (${heading(win)})`, 4000);
 });

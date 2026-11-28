@@ -146,3 +146,16 @@ it('a failing consent handler is reported, the others still run', async () => {
     await until(() => got.length >= 2, 'the later handler: once added, once on the update');
     truthy(calls.some(c => String(c.args?.[0] ?? c.text).includes('handler broke')));
 });
+
+it('the Google Consent Mode extension: denied by default (necessary granted), updated by the consent', async () => {
+    watchConsole('log');
+    await import('../extensions/googleConsentMode.js');
+    const consent = kind => dataLayer.filter(a => a[0] === 'consent' && a[1] === kind).at(-1)?.[2];
+    equal([consent('default').ad_storage, consent('default').security_storage, consent('default').wait_for_update], ['denied', 'granted', 700]);
+    const el = fixture('<u2-cookiebanner categories="analytics marketing"></u2-cookiebanner>');
+    (await until(() => el.querySelector('button[name=settings]'))).click();
+    el.querySelector('[name=analytics]').checked = true;
+    el.querySelector('button[name=save]').click();
+    await until(() => consent('update')?.analytics_storage === 'granted', 'updated');
+    equal([consent('update').ad_storage, consent('update').functionality_storage], ['denied', 'granted']);
+});

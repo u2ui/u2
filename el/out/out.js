@@ -5,6 +5,7 @@ export default class U2Out extends HTMLElement {
     async render() {
         const item = this._item;
         const {effect} = await import(itemJsRoot+'item.js');
+        item.read(); // async stores (cookie) load on demand
         effect(async ()=>{
             this.innerText = item.value;
         });
@@ -21,10 +22,10 @@ export default class U2Out extends HTMLElement {
         const first = path.shift();
         switch (first) {
             case 'localStorage':
-                item = (await import(itemJsRoot+'drivers/localStorage.js')).getStore();
+                item = (await import(itemJsRoot+'adapter/storage.js')).local;
                 break;
             case 'cookie':
-                item = (await import(itemJsRoot+'drivers/Cookie.js')).cookies();
+                item = (await import(itemJsRoot+'adapter/cookie.js')).cookie;
                 break;
             case 'navigator':
                 item = (await import(itemJsRoot+'drivers/navigator.js')).store();

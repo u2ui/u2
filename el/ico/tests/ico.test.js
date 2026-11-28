@@ -87,3 +87,19 @@ todoName('accessible: a loaded svg is hidden, the text it replaces stays its nam
     await loaded(el.firstElementChild);
     accessible(el);
 });
+
+test('debug.js: collects the loaded icons of a directory into one sprite', async () => {
+    const calls = watchConsole('log');
+    await import('../debug.js');
+    const el = fixture(`<u2-ico icon=u1 style="--u2-ico-dir:'${logos}{icon}.svg'"></u2-ico>`);
+    await loaded(el);
+    const dir = `'${logos}{icon}.svg'`;
+    await until(() => u2IcoDebug.getAllIconSources().includes(dir), () => `registered (${u2IcoDebug.getAllIconSources()})`);
+    const sprite = new DOMParser().parseFromString(u2IcoDebug.generateCombinedSvg(dir, 'x-'), 'image/svg+xml');
+    truthy(sprite.querySelector('svg > svg#x-u1 path'), 'the icon as a nested svg with its (prefixed) id');
+    const warns = watchConsole('warn');
+    equal(u2IcoDebug.generateCombinedSvg('nowhere'), '');
+    truthy(warns.length, 'an unknown directory warns');
+    u2IcoDebug.outputAllCombinedSvgs();
+    truthy(calls.some(c => c.text.includes('<svg')), 'printed for copying');
+});

@@ -75,3 +75,27 @@ test('no data: reported, nothing rendered', async () => {
     fixture(`<u2-chart ${ENGINE}></u2-chart>`);
     await until(() => calls.some(c => c.text.includes('No data')));
 });
+
+/* the engines: each draws a chart (an svg or a canvas) with its library from a CDN; skipped offline */
+const ENGINES = {
+    'chart.js': 'https://cdn.jsdelivr.net/npm/chart.js@4.6.2/+esm', chartist: 'https://cdn.jsdelivr.net/npm/chartist@1.5.0/dist/index.js',
+    echarts: 'https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.esm.min.js', frappe: 'https://cdn.jsdelivr.net/npm/frappe-charts@1.6.2/dist/frappe-charts.min.esm.js',
+    billboard: 'https://esm.sh/billboard.js@3.17.2', apexcharts: 'https://esm.sh/apexcharts@3.49.1',
+    plotly: 'https://esm.sh/plotly.js-dist-min@3.3.0', nvd3: 'https://cdn.jsdelivr.net/npm/nvd3@1.8.6/build/nv.d3.min.js',
+};
+// a module is imported here already (the engine then gets it from the module map), so a CDN hiccup skips instead of failing
+const load = url => url.endsWith('.min.js') && !url.includes('esm') ? fetch(url, { method: 'HEAD' }).then(r => r.ok) : import(url).then(() => true);
+const reachable = Object.fromEntries(await Promise.all(Object.entries(ENGINES).map(async ([name, url]) =>
+    [name, await Promise.race([load(url), new Promise(r => setTimeout(r, 15000, false))]).catch(() => false)])));
+
+for (const [engine] of Object.entries(ENGINES)) {
+    test.skip(!reachable[engine], `engine ${engine}: draws the table`, async () => {
+        const errors = watchConsole('error');
+        const el = fixture(`<u2-chart engine="${engine}" type=bar style="display:block; width:400px; height:300px">${table}</u2-chart>`);
+        await until(() => el.shadowRoot.querySelector('svg, canvas') || errors.length, () => `drawn (${el.shadowRoot.innerHTML.slice(0, 200)})`, 20000);
+        equal(errors.map(e => e.text), [], 'no error');
+        const drawing = el.shadowRoot.querySelector('svg, canvas');
+        truthy(drawing.getBoundingClientRect().width > 100, 'with a size');
+        el.remove(); // destroy()
+    });
+}

@@ -3,6 +3,7 @@
 <head>
     <meta charset=utf-8>
     <title>page a</title>
+    <script>if (location.search.includes('nocache')) delete window.caches; // the localStorage fallback (members of the global object sit on it, not on Window.prototype)</script>
     <script type=module src="../../navigator.js"></script>
 </head>
 <body>

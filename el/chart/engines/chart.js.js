@@ -1,5 +1,5 @@
 export async function render(container, data, config) {
-    const { Chart, registerables } = await import('https://cdn.skypack.dev/chart.js');
+    const { Chart, registerables } = await import('https://cdn.jsdelivr.net/npm/chart.js@4.6.2/+esm'); // skypack is gone (404)
     Chart.register(...registerables);
 
     const canvas = document.createElement('canvas');

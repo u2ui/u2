@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, after } from '../../../u2/tests/harness.js';
 import '../responsive.js';
 
 /** A row that needs `need` px; strategy "small" shrinks it to 150px, "tiny" to 100px (by css, as on a page). */
@@ -70,4 +70,25 @@ test('mutation: content changes are measured too', async () => {
     equal(states(el), []);
     el.querySelector('.content > div').style.width = '600px'; // no resize of the element itself
     await until(() => states(el).length, 'overflow detected without a resize');
+});
+
+test('debug(): a bar above it, a marker per strategy at the width it was needed', async () => {
+    const el = responsive(500, 400);
+    el.style.width = '120px';
+    await until(() => equalStates(el, ['small', 'tiny']), 'both strategies');
+    const timers = [], setInterval_ = globalThis.setInterval;
+    globalThis.setInterval = (...a) => { const id = setInterval_(...a); timers.push(id); return id; };
+    after(() => timers.forEach(clearInterval)); // debug() keeps no handle (TODO.md)
+    const before = document.body.lastElementChild;
+    try { el.debug(); } finally { globalThis.setInterval = setInterval_; }
+    const bar = document.body.lastElementChild;
+    after(() => bar.remove());
+    truthy(bar !== before);
+    await until(() => bar.querySelector('#debugMarker1'), 'markers drawn');
+    near(bar.getBoundingClientRect().width, el.getBoundingClientRect().width, 'as wide as the element', 1);
+    for (const level of [0, 1]) {
+        const marker = bar.querySelector('#debugMarker' + level);
+        truthy(marker.textContent.includes(el.strategies[level]) && marker.textContent.includes(`level: ${level + 1}`));
+        equal(marker.style.left, el.criticalWidths.get(level) + 'px', 'at its critical width');
+    }
 });

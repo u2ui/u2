@@ -283,3 +283,22 @@ test.skip(!user.available, 'real keys: arrows walk the tree, Enter selects', asy
     await user.press('Enter');
     equal(n.A1.ariaSelected, 'true');
 });
+
+/* bindItem(): the tree follows an item.js item (item.js from a sibling checkout, only where it is served) */
+const itemJs = new URL('../../../../nuxodin/item.js/item.js', import.meta.url);
+const hasItemJs = await fetch(itemJs, { method: 'HEAD' }).then(r => r.ok, () => false);
+
+test.skip(!hasItemJs, 'bindItem(): a node per item, added and removed with the items, render() per node', async () => {
+    const { item } = await import(itemJs.href);
+    const data = item({ fruits: { apple: 1, pear: 2 }, veg: { leek: 3 } });
+    const tree = fixture('<u2-tree></u2-tree>');
+    tree.bindItem(data, { render: (node, it) => node.title = it.path.join('.') });
+    const keys = () => [...tree.querySelectorAll('u2-tree')].map(n => n.dataset.key);
+    await until(() => keys().length === 5, () => `built (${keys()})`);
+    equal(keys(), ['fruits', 'apple', 'pear', 'veg', 'leek']);
+    equal(tree.querySelector('[data-key=pear]').title, 'fruits.pear');
+    data.item('fruits').item('plum').value = 4;
+    await until(() => keys().includes('plum'), 'added');
+    data.item('veg').remove();
+    await until(() => !keys().includes('veg') && !keys().includes('leek'), 'removed with its children');
+});

@@ -5,12 +5,39 @@ import '../out.js';
 const itemJs = new URL('../../../../nuxodin/item.js/item.js', import.meta.url);
 const available = await fetch(itemJs, { method: 'HEAD' }).then(r => r.ok, () => false);
 
-// todo: out.js imports item.js drivers/ (localStorage.js, Cookie.js, navigator.js), item.js has adapter/ now
-(available ? test.todo : (name, run) => test.skip(true, name, run))('shows a localStorage value and follows it', async () => {
-    localStorage.setItem('u2-out-test', JSON.stringify('hello'));
+const withItemJs = (name, run) => test.skip(!available, name, run);
+
+withItemJs('shows a localStorage value and follows it', async () => {
+    localStorage.setItem('u2-out-test', 'hello');
     after(() => localStorage.removeItem('u2-out-test'));
     const el = fixture('<u2-out item="localStorage.u2-out-test"></u2-out>');
-    await until(() => el.innerText === 'hello');
+    await until(() => el.innerText === 'hello', () => `shown (${el.innerText})`);
+    const { local } = await import(new URL('adapter/storage.js', itemJs).href);
+    local.item('u2-out-test').value = 'changed';
+    await until(() => el.innerText === 'changed', 'follows a change');
+});
+
+withItemJs('shows a cookie', async () => {
+    await cookieStore.set('u2-out-test', 'crumb');
+    after(() => cookieStore.delete('u2-out-test'));
+    const el = fixture('<u2-out item="cookie.u2-out-test"></u2-out>');
+    await until(() => el.innerText === 'crumb', () => `shown (${el.innerText})`);
+});
+
+withItemJs('a new item attribute shows the other value', async () => {
+    localStorage.setItem('u2-out-a', 'a'); localStorage.setItem('u2-out-b', 'b');
+    after(() => { localStorage.removeItem('u2-out-a'); localStorage.removeItem('u2-out-b'); });
+    const el = fixture('<u2-out item="localStorage.u2-out-a"></u2-out>');
+    await until(() => el.innerText === 'a');
+    el.setAttribute('item', 'localStorage.u2-out-b');
+    await until(() => el.innerText === 'b');
+});
+
+// todo: item.js has no navigator store any more (drivers/navigator.js is gone, there is no adapter for it)
+(available ? test.todo : (name, run) => test.skip(true, name, run))('navigator.* shows a navigator value', async () => {
+    const el = document.createElement('u2-out');
+    await el._setPath('navigator.language');
+    truthy(el._item);
 });
 
 test('an unknown store is an error, not a silent nothing', async () => {
