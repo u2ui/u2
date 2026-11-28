@@ -37,10 +37,33 @@ test('back: the previous page again', async () => {
 
 test('links it leaves alone: hash, other origin, target, modifier keys', async () => {
     const win = await frame();
-    truthy(!click(win, 'hash').defaultPrevented, 'a hash link');
-    truthy(!click(win, 'external').defaultPrevented, 'another origin');
-    truthy(!click(win, 'blank').defaultPrevented, 'target=_blank');
-    truthy(!click(win, 'to-other', { ctrlKey: true }).defaultPrevented, 'ctrl-click');
+    // whether navigator took it, read after it and before the browser follows the link: the test page must not leave or open tabs
+    const taken = (id, init) => new Promise(resolve => {
+        win.addEventListener('click', e => { resolve(e.defaultPrevented); e.preventDefault(); }, { once: true });
+        click(win, id, init);
+    });
+    truthy(!await taken('hash'), 'a hash link');
+    truthy(!await taken('external'), 'another origin');
+    truthy(!await taken('blank'), 'target=_blank');
+    truthy(!await taken('to-other', { ctrlKey: true }), 'ctrl-click');
+});
+
+test('in idle time the internal links are prefetched into the cache', async () => {
+    await (await caches.open('router-cache-v1')).delete(new URL('page-b.html', PAGES).href); // not yet seen
+    const win = await frame();
+    win.dispatchEvent(new win.Event('scroll')); // activity, then idle
+    const cache = await caches.open('router-cache-v1');
+    await until(async () => (await cache.keys()).some(r => r.url.endsWith('page-b.html')), 'page b prefetched', 5000);
+    const missing = (await cache.keys()).some(r => r.url.endsWith('missing.html'));
+    truthy(!missing, 'a page that fails is not cached');
+    const external = (await cache.keys()).some(r => !r.url.startsWith(location.origin));
+    truthy(!external, 'nothing of other origins');
+});
+
+test('the cached page carries its time, so it expires', async () => {
+    const cache = await caches.open('router-cache-v1');
+    const res = await until(async () => (await cache.keys()).length && cache.match((await cache.keys())[0]), 'an entry', 5000);
+    truthy(Number(res.headers.get('X-Cached-Time')) > Date.now() - 600000, 'with X-Cached-Time');
 });
 
 test('a page that cannot be loaded: an ordinary navigation', async () => {

@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, key } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, key } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../video.js';
 
@@ -104,4 +104,71 @@ test.todo('moved in the document: one listener per key, not two', () => {
 
 test('accessible: every control has a name', () => {
     accessible(fixture('<u2-video controls></u2-video>'));
+});
+
+
+/* playback: a 4 second WAV made in the test, as media to play */
+
+function wav(seconds = 4, rate = 8000) {
+    const n = seconds * rate, buffer = new ArrayBuffer(44 + n * 2), v = new DataView(buffer);
+    const text = (at, s) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+    text(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+    v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    text(36, 'data'); v.setUint32(40, n * 2, true);
+    return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+const SRC = wav();
+async function playable() {
+    const el = fixture(`<u2-video controls muted src="${SRC}"></u2-video>`);
+    await until(() => el._video.readyState >= 1, 'metadata loaded');
+    return el;
+}
+
+test('the time display: current / duration', async () => {
+    const el = await playable();
+    await until(() => $(el, 'timeDisplay').textContent === '0:00 / 0:04', () => $(el, 'timeDisplay').textContent);
+});
+
+test('play/pause button: plays, the icon follows, pauses', async () => {
+    const el = await playable();
+    const icon = () => $(el, 'playPause').innerHTML;
+    const paused = icon();
+    $(el, 'playPause').click();
+    await until(() => !el._video.paused, 'playing');
+    await until(() => icon() !== paused, 'the pause icon');
+    $(el, 'playPause').click();
+    await until(() => el._video.paused, 'paused');
+    await until(() => icon() === paused, 'the play icon again');
+});
+
+test('a click on the progress bar seeks there, the bar follows', async () => {
+    const el = await playable();
+    const bar = $(el, 'progressBar'), r = bar.getBoundingClientRect();
+    bar.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width * .75, clientY: r.top + r.height / 2 }));
+    near(el._video.currentTime, 3, 'at 75%', .1);
+    await until(() => Math.abs(parseFloat($(el, 'progressFilled').style.width) - 75) < 2, () => `filled ${$(el, 'progressFilled').style.width}`);
+});
+
+test('keys: arrows skip 10s (clamped), digits jump to that tenth', async () => {
+    const el = await playable();
+    key(el, '5');
+    near(el._video.currentTime, 2, '50%', .1);
+    key(el, 'ArrowLeft');
+    near(el._video.currentTime, 0, 'not below 0', .1);
+    key(el, 'ArrowRight');
+    near(el._video.currentTime, 4, 'not past the end', .1);
+});
+
+test('Space and k toggle playing', async () => {
+    const el = await playable();
+    key(el, ' ');
+    await until(() => !el._video.paused, 'Space plays');
+    key(el, 'k');
+    await until(() => el._video.paused, 'k pauses');
+});
+
+test('the buffered part is shown', async () => {
+    const el = await playable();
+    el._video.dispatchEvent(new Event('progress'));
+    await until(() => parseFloat($(el, 'progressBuffered').style.width) > 0, 'buffered > 0');
 });
