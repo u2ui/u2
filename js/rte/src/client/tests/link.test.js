@@ -550,3 +550,26 @@ test('link editor: a new link is found even when the caret is in the form', () =
         equal(form().hidden, false, 'The form stays on the link it just made');
     }
 ));
+
+test('link editor: plain string entries, mouseover marks, ArrowUp from none takes the last, a submit leaves', () => withLink(
+    async ({client, surface, form}) => {
+        const text = surface.element.querySelector('p').firstChild;
+        getSelection().setBaseAndExtent(text, 0, text, 3);
+        surface.core.sync();
+        client.toolbar.element.querySelector('[data-control=link]').click();
+        type(form(), 'href', 'ab');
+        await new Promise(resolve => setTimeout(resolve, 250));
+        const list = form().querySelector('ul');
+        equal([...list.children].map(li => [li.dataset.value, li.textContent]), [['/a', '/a'], ['/b', 'Bee']], 'a string is its own label');
+        list.children[1].dispatchEvent(new MouseEvent('mouseover', {bubbles: true}));
+        equal(list.children[1].getAttribute('aria-selected'), 'true', 'the pointer marks an entry');
+        for (const li of list.children) li.removeAttribute('aria-selected');
+        key(form(), 'ArrowUp');
+        equal(list.lastElementChild.getAttribute('aria-selected'), 'true', 'nothing marked: ArrowUp starts at the end');
+        type(form(), 'href', '/typed');
+        form().requestSubmit();
+        equal(surface.element.innerHTML, '<p><a href="/typed">one</a> two</p>', 'a submit takes the address');
+        equal(form().hidden, true, 'and leaves the form');
+    },
+    {complete: () => Promise.resolve(['/a', {value: '/b', label: 'Bee'}])}
+));

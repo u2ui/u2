@@ -2,12 +2,16 @@ import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/har
 import { accessible } from '../../../u2/tests/a11y.js';
 import '../drawer.js';
 
-const touchable = 'Touch' in window && (() => { try { new Touch({ identifier: 1, target: document.body }); return true; } catch { return false; } })();
-function swipe(el, dx, dy) {
-    const touch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-    el.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(100, 100)], bubbles: true }));
-    el.dispatchEvent(new TouchEvent('touchmove', { touches: [touch(100 + dx, 100 + dy)], bubbles: true }));
-    el.dispatchEvent(new TouchEvent('touchend', { bubbles: true }));
+/** Touch events as plain events with a touches list: desktop Firefox cannot construct Touch. */
+const touchEvent = (el, type, x, y) => {
+    const e = new Event(type, { bubbles: true });
+    Object.defineProperty(e, 'touches', { value: x == null ? [] : [{ identifier: 1, clientX: x, clientY: y }] });
+    el.dispatchEvent(e);
+};
+function swipe(el, dx, dy, { end = true } = {}) {
+    touchEvent(el, 'touchstart', 100, 100);
+    touchEvent(el, 'touchmove', 100 + dx, 100 + dy);
+    if (end) touchEvent(el, 'touchend');
 }
 
 test('a popover, placed right by default', () => {
@@ -22,7 +26,7 @@ test('a popover value that is set stays', () => {
     equal(fixture('<u2-drawer popover=manual>x</u2-drawer>').popover, 'manual');
 });
 
-test.skip(!touchable, 'a swipe in the closing direction closes it, a short one does not', () => {
+test('a swipe in the closing direction closes it, a short one does not', () => {
     const el = fixture('<u2-drawer placement=left>menu</u2-drawer>');
     el.showPopover();
     swipe(el, -50, 0);
@@ -31,7 +35,7 @@ test.skip(!touchable, 'a swipe in the closing direction closes it, a short one d
     truthy(!el.matches(':popover-open'), 'closed');
 });
 
-test.skip(!touchable, 'a swipe in the other direction does not close it', () => {
+test('a swipe in the other direction does not close it', () => {
     const el = fixture('<u2-drawer placement=right>menu</u2-drawer>');
     el.showPopover();
     swipe(el, -200, 0);
@@ -67,4 +71,29 @@ test.skip(!user.available, 'Escape and a click outside close it', async () => {
     el.showPopover();
     await user.click(document.querySelector('#summary'));
     truthy(!el.matches(':popover-open'), 'click outside');
+});
+
+test('every placement closes in its own direction; while swiping it follows the finger', () => {
+    for (const [placement, dx, dy, transform] of [['right', 150, 0, 'translateX(150px)'], ['left', -150, 0, 'translateX(-150px)'], ['top', 0, -150, 'translateY(-150px)'], ['bottom', 0, 150, 'translateY(150px)']]) {
+        const el = fixture(`<u2-drawer placement=${placement}>menu</u2-drawer>`);
+        el.showPopover();
+        swipe(el, dx, dy, { end: false });
+        equal(el.style.transform, transform, `${placement}: follows`);
+        touchEvent(el, 'touchend');
+        truthy(!el.matches(':popover-open'), `${placement}: closed`);
+    }
+});
+
+test('a short swipe snaps back; a closed drawer and moves without a start are ignored', () => {
+    const el = fixture('<u2-drawer placement=bottom>menu</u2-drawer>');
+    touchEvent(el, 'touchmove', 100, 300);
+    touchEvent(el, 'touchend');
+    equal(el.style.transform, '', 'not dragging: nothing');
+    swipe(el, 0, 200);
+    equal(el.style.transform, '', 'closed: a swipe does nothing');
+    el.showPopover();
+    swipe(el, 0, 50);
+    truthy(el.matches(':popover-open'));
+    equal(el.style.transform, 'translateY(0px)', 'snapped back');
+    equal(el.style.transition, '', 'its transition back');
 });

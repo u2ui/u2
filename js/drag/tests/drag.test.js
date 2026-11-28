@@ -13,6 +13,7 @@ test('dragged: the draggable element of the current drag', async () => {
     truthy(el.classList.contains(':dragging') && !el.classList.contains(':dragging-image'), 'then as dragging');
     fire(el, 'dragend');
     truthy(!el.classList.contains(':dragging'));
+    equal(dnd.dragged, null, 'over: a later drag from outside (a file) is not this element again');
 });
 
 test('dragged inside a shadow root is the real element, not the host', () => {

@@ -302,3 +302,47 @@ test.skip(!hasItemJs, 'bindItem(): a node per item, added and removed with the i
     data.item('veg').remove();
     await until(() => !keys().includes('veg') && !keys().includes('leek'), 'removed with its children');
 });
+
+test('draggable: before and after by the edge of the row, refused by the listener, onto itself nothing', async () => {
+    const tree = fixture(markup.replace('<u2-tree>Root', '<u2-tree draggable=true>Root'));
+    await U2TreeDnd(tree);
+    const n = nodes(tree);
+    n.Root.click();
+    const dt = new DataTransfer();
+    const fire = (el, type, y) => { const e = new DragEvent(type, { bubbles: true, composed: true, cancelable: true, dataTransfer: dt, clientY: y }); el.dispatchEvent(e); return e; };
+    const row = el => el.shadowRoot.querySelector('[part=row]').getBoundingClientRect();
+    truthy(!fire(n.Carrot, 'dragover', row(n.Carrot).top + 1).defaultPrevented, 'nothing dragged: not a drop target');
+    n.B.setAttribute('draggable', 'true');
+    fire(n.B, 'dragstart');
+    let refuse = false;
+    const asked = [];
+    tree.addEventListener('u2-tree-dragover', e => { asked.push([e.detail.region, e.detail.next === e.target]); if (refuse) e.preventDefault(); });
+    truthy(fire(n.Carrot, 'dragover', row(n.Carrot).top + 1).defaultPrevented, 'the top quarter: allowed');
+    equal(asked.at(-1), ['before', true], 'before it');
+    fire(n.Carrot, 'dragover', row(n.Carrot).bottom - 1);
+    equal(asked.at(-1)[0], 'after');
+    fire(n.Carrot, 'drop', row(n.Carrot).bottom - 1);
+    equal(n.B.previousElementSibling, n.Carrot, 'moved after it');
+    fire(n.B, 'dragstart');
+    refuse = true;
+    truthy(!fire(n.A, 'dragover', row(n.A).top + 1).defaultPrevented, 'refused: no drop');
+    fire(n.A, 'drop', row(n.A).top + 1);
+    equal(n.B.previousElementSibling, n.Carrot, 'not moved');
+    truthy(!fire(n.B, 'dragover', row(n.B).top + 1).defaultPrevented, 'onto itself: nothing');
+    fire(n.B, 'dragend');
+});
+
+test('draggable: hovering the middle of a collapsed item opens it after a while', async () => {
+    const tree = fixture(markup.replace('<u2-tree>Root', '<u2-tree draggable=true>Root'));
+    await U2TreeDnd(tree);
+    const n = nodes(tree);
+    n.Root.click();
+    const dt = new DataTransfer();
+    n.B.setAttribute('draggable', 'true');
+    n.B.dispatchEvent(new DragEvent('dragstart', { bubbles: true, composed: true, dataTransfer: dt }));
+    const r = n.A.shadowRoot.querySelector('[part=row]').getBoundingClientRect();
+    equal(n.A.ariaExpanded, 'false');
+    n.A.dispatchEvent(new DragEvent('dragover', { bubbles: true, composed: true, cancelable: true, dataTransfer: dt, clientY: r.top + r.height / 2 }));
+    await until(() => n.A.ariaExpanded === 'true', 'opened', 1500);
+    n.B.dispatchEvent(new DragEvent('dragend', { bubbles: true, composed: true }));
+});

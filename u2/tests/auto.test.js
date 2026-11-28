@@ -79,3 +79,38 @@ test.skip(!online, 'ctrl+F12 opens the configuration window with the html to cop
     const pre = await until(() => doc.body.querySelector('pre'), 'rendered (uhtml from unpkg: needs the network)', 10000);
     truthy(pre.textContent.includes('<link href="' + root + 'css/base/base.css"'), 'the critical css as <link>');
 });
+
+test.skip(!online, 'the configuration window: an open one is replaced, copy and reset, the js of the pages listed', async () => {
+    const { open: openUi } = await import('../auto.ui.js');
+    let closed = 0, copied = null;
+    window['u2-config'] = { closed: false, close() { closed++; } };
+    const doc = document.implementation.createHTMLDocument();
+    const fake = { document: Object.assign(doc, { write() {} }), focus() {}, localStorage,
+        navigator: { clipboard: { writeText: text => copied = text } } };
+    const open = window.open;
+    window.open = () => fake;
+    after(() => { window.open = open; delete window['u2-config']; });
+    localStorage.setItem('u2-needed', JSON.stringify({ js: { [root + 'el/tabs/tabs.js']: 1 }, css: {} }));
+    openUi();
+    equal(closed, 1, 'the open configuration window is closed first');
+    const pre = await until(() => doc.body.querySelector('pre'), 'rendered', 10000);
+    truthy(pre.textContent.includes(`<script src="${root}el/tabs/tabs.js" type=module crossorigin async></script>`), 'the js as module scripts');
+    const [copy, reset] = doc.body.querySelectorAll('button');
+    copy.click();
+    equal(copied, pre.textContent);
+    reset.click();
+    equal(localStorage.getItem('u2-needed'), null, 'reset forgets what was needed');
+});
+
+test.skip(!online, 'the configuration window without anything recorded', async () => {
+    const { open: openUi } = await import('../auto.ui.js');
+    localStorage.removeItem('u2-needed');
+    const doc = document.implementation.createHTMLDocument();
+    const open = window.open;
+    window.open = () => ({ document: Object.assign(doc, { write() {} }), focus() {}, navigator, localStorage });
+    after(() => window.open = open);
+    openUi();
+    const pre = await until(() => doc.body.querySelector('pre'), 'rendered', 10000);
+    truthy(pre.textContent.includes('non critical at the end'), 'an empty export');
+    truthy(!pre.textContent.includes('<script'), 'nothing in it');
+});

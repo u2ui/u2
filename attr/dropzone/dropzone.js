@@ -81,14 +81,15 @@ const dropzoneHandler = {
     drop: (e) => {
         e.preventDefault();
         const dropzone = eventDropzone(e);
-        if (!dropzone || !dnd.dragged) return;
-        if (!canDrop(dropzone, dnd.dragged)) return;
+        const dragged = dnd.dragged; // kept: the drop finishes in a view transition, after dragend
+        if (!dropzone || !dragged) return;
+        if (!canDrop(dropzone, dragged)) return;
         const before = getElementBefore(dropzone, e);
 
-        const missingDropzone = dnd.dragged.closest('[u2-dropzone]');
+        const missingDropzone = dragged.closest('[u2-dropzone]');
         if (missingDropzone) {
             missingDropzone.dispatchEvent(new CustomEvent('u2-dropzone-drop', {
-                detail: { remove: dnd.dragged },
+                detail: { remove: dragged },
                 bubbles: true
             }));
         }
@@ -97,13 +98,13 @@ const dropzoneHandler = {
             // with 'move' and 'ghost' the element is already in place
             // with 'indicate' it has to be moved only now
             if (currentStrategy !== strategies.move && currentStrategy !== strategies.ghost) {
-                dropzone.insertBefore(dnd.dragged, before);
+                dropzone.insertBefore(dragged, before);
             }
             
             // NEW: finalize the strategy (clean up placeholder/clone)
             currentStrategy?.finalize?.();
             dropzone.dispatchEvent(new CustomEvent('u2-dropzone-drop', {
-                detail: { add: dnd.dragged },
+                detail: { add: dragged },
                 bubbles: true
             }));
         };
@@ -147,35 +148,36 @@ export const strategies = {
         originalNext: null,
         
         prepare(dragging) {
+            this.dragging = dragging; // its own: dnd.dragged is empty once the drag ended
             // remember the origin for cancel
             this.originalParent = dragging.parentNode;
             this.originalNext = dragging.nextElementSibling;
         },
         move(zone, position, element) {
-            if (!dnd.dragged) return;
+            const dragging = dnd.dragged; // kept for the transition, which may run after dragend
+            if (!dragging) return;
             const perform = ()=>{
                 const before = position === 'before' ? element : element?.nextElementSibling;
-                zone.insertBefore(dnd.dragged, before);
+                zone.insertBefore(dragging, before);
             }
             startViewTransition(perform);
         },
         finalize() {
             // Cleanup references
-            this.originalParent = null;
-            this.originalNext = null;
+            this.dragging = this.originalParent = this.originalNext = null;
         },
         cancel() {
             // back to the origin
-            if (this.originalParent && dnd.dragged) {
-                this.originalParent.insertBefore(dnd.dragged, this.originalNext);
+            if (this.originalParent && this.dragging) {
+                this.originalParent.insertBefore(this.dragging, this.originalNext);
             }
-            this.originalParent = null;
-            this.originalNext = null;
+            this.dragging = this.originalParent = this.originalNext = null;
         }
     },
     ghost: {
         clone: null,
         prepare(dragging) {
+            this.dragging = dragging; // its own: dnd.dragged is empty once the drag ended
             this.clone = dragging.cloneNode(true); // ghost/preview while dragging
             this.clone.classList.add('drag-clone');
             this.clone.style.opacity = '0.5';
@@ -188,15 +190,15 @@ export const strategies = {
             zone.insertBefore(this.clone, before);
         },
         finalize() {
-            if (this.clone && dnd.dragged) { // the clone becomes the real element
-                this.clone.parentNode.insertBefore(dnd.dragged, this.clone);
+            if (this.clone && this.dragging) { // the clone becomes the real element
+                this.clone.parentNode.insertBefore(this.dragging, this.clone);
             }
             this.clone?.remove();
-            this.clone = null;
+            this.clone = this.dragging = null;
         },
         cancel() {
             this.clone?.remove(); // just remove the clone
-            this.clone = null;
+            this.clone = this.dragging = null;
         }
     },
 };

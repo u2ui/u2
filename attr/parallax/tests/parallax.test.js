@@ -41,3 +41,13 @@ test('a hidden element is skipped', async () => {
     await frame(); await frame();
     equal(el.style.transform, '');
 });
+
+test('a resize measures again: still centered where it should be', async () => {
+    const el = scene();
+    const top = el.getBoundingClientRect().top + scrollY;
+    scrollTo(0, top + 50 - document.documentElement.clientHeight / 2);
+    await until(() => el.style.transform);
+    dispatchEvent(new Event('resize'));
+    await frame(); await frame();
+    truthy(Math.abs(translateY(el)) < 1, `centered after a resize: ${translateY(el)}`);
+});

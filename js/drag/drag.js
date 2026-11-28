@@ -7,16 +7,18 @@ document.addEventListener('dragstart', (e) => {
     // [draggable] in the path (works the same in light and shadow DOM).
     dragged = e.composedPath().find(n => n.nodeType === 1 && n.draggable);
     if (!dragged) return;
-    dragged.classList.add(':dragging-image');
+    const el = dragged;
+    el.classList.add(':dragging-image');
     requestAnimationFrame(() => { // add styles after native dragImage is created
-        dragged.classList.remove(':dragging-image')
-        dragged.classList.add(':dragging');
+        el.classList.remove(':dragging-image');
+        if (dragged === el) el.classList.add(':dragging'); // not for a drag that is over already
     });
 });
 
 document.addEventListener('dragend', () => {
     if (!dragged) return; // just handle elements
     dragged.classList.remove(':dragging');
+    dragged = null; // else a later drag from outside (a file) would count as this element again
 });
 
 
