@@ -10,7 +10,8 @@ const { addShadowRoot } = await import('../auto.js');
 const linked = path => document.querySelector(`link[href="${root}${path}"]`);
 const load = (fn, message) => until(fn, message, 4000);
 // the configuration window renders with uhtml from unpkg: offline it is skipped
-const online = await fetch('https://unpkg.com/uhtml@3.1.0/esm/index.js?module', { method: 'HEAD' }).then(r => r.ok, () => false);
+// auto.ui.js renders with uhtml from unpkg: imported here already (with its own imports), so a slow CDN skips instead of timing out
+const online = await Promise.race([import('https://unpkg.com/uhtml@3.1.0/esm/index.js?module').then(() => true, () => false), new Promise(r => setTimeout(r, 15000, false))]);
 
 test('the global css is linked: norm, base, variables, classless, more', async () => {
     for (const path of ['css/norm/norm.css', 'css/base/base.css', 'css/classless/variables.css', 'css/classless/classless.css', 'css/classless/more.css']) {
