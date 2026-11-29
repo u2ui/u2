@@ -337,3 +337,31 @@ test('point map: split never duplicates an id', () => withFixture(
         equal(container.innerHTML, '<p id="block">one</p><p> two</p>');
     }
 ));
+
+test('point map: misuse is refused before anything changes; a move onto its own place is none', () => withFixture(
+    '<div><p>ab</p><p>cd</p><span>x</span></div>', root => {
+        const host = root.firstElementChild;
+        const [p1, p2] = host.querySelectorAll('p');
+        const other = new Point(p2.firstChild, 1);
+        const map = new PointMap([other]);
+        map.insertText(p1.firstChild, 1, 'Z');
+        equal(map.get(other).offset, 1, 'a point in another text node stays');
+        const before = host.innerHTML;
+        throws(() => map.splitText(document.createTextNode('loose'), 1), RangeError);
+        throws(() => map.wrap([p1.firstChild, p2.firstChild], document.createElement('b')), RangeError);
+        throws(() => map.replace(document.createElement('i'), document.createElement('b')), RangeError);
+        throws(() => map.replaceWrapper(document.createElement('i'), document.createElement('b')), RangeError);
+        const full = document.createElement('b');
+        full.textContent = 'full';
+        throws(() => map.replaceWrapper(p1, full), RangeError, 'a replacement wrapper must be empty');
+        throws(() => map.move(document.createElement('i'), host, 0), RangeError);
+        throws(() => map.move(host, p1, 0), RangeError, 'into itself');
+        throws(() => map.move(p1, {}, 0), TypeError, 'not a node');
+        same(map.move(p1, host, 1), p1, 'already there: nothing to do');
+        throws(() => map.mergeText(p1.firstChild, p2.firstChild), RangeError, 'not adjacent');
+        throws(() => map.insert(host, 0, {}), TypeError);
+        const detachedParent = document.createElement('div');
+        throws(() => map.insert(detachedParent, 0, detachedParent), RangeError, 'into itself');
+        equal(host.innerHTML, before, 'nothing changed');
+    }
+));

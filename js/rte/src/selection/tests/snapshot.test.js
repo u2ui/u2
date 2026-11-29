@@ -123,3 +123,21 @@ test('selection: nested editable hosts are separate boundaries', () => withFixtu
     equal(SelectionSnapshot.capture(selection, outer), null);
     truthy(SelectionSnapshot.capture(selection, inner));
 }));
+
+test('snapshot: restore through addRange, not without a selection or once its nodes are gone', () => withFixture(
+    '<div contenteditable><p>one two</p></div>', root => {
+        const host = root.firstElementChild;
+        const text = host.querySelector('p').firstChild;
+        const range = document.createRange();
+        range.setStart(text, 1);
+        range.setEnd(text, 3);
+        const snapshot = new SelectionSnapshot(host, range);
+        equal(snapshot.root === host, true);
+        const ranges = [];
+        equal(snapshot.restore({removeAllRanges() { ranges.length = 0; }, addRange(r) { ranges.push(r); }}), true);
+        equal([ranges[0].startOffset, ranges[0].endOffset], [1, 3]);
+        equal(snapshot.restore(null), false, 'no selection');
+        host.remove(); // its range moves out with it
+        equal(snapshot.restore(), false, 'no longer inside its root');
+    }
+));

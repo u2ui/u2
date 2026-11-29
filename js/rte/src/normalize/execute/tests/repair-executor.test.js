@@ -117,3 +117,22 @@ test('repair executor: removal maps internal points and touches connected parent
         same(touched[0], host);
     }
 ));
+
+test('repair executor: a wrap plan wraps the child, the parts are exposed, bad plans are refused', () => withFixture(
+    '<div><p>a</p>loose<p>b</p></div>', root => {
+        const host = root.firstElementChild;
+        const map = new PointMap();
+        const touched = [];
+        const transaction = {touch: (...nodes) => touched.push(...nodes)};
+        const executor = new RepairExecutor(host, {map, transaction});
+        equal([executor.root, executor.map, executor.transaction].map((v, i) => v === [host, map, transaction][i]), [true, true, true]);
+        const loose = host.childNodes[1];
+        equal(executor.apply({type: 'wrap', tag: 'p'}, host, loose), true);
+        equal(host.innerHTML, '<p>a</p><p>loose</p><p>b</p>');
+        truthy(touched.length, 'the transaction hears of it');
+        throws(() => executor.wrap([], 'p'), RangeError, 'no content');
+        throws(() => executor.apply({type: 'wrap', tag: ''}, host, host.firstChild), TypeError, 'no tag');
+        throws(() => executor.apply({type: 'lift', target: document.body}, host.firstChild, host.firstChild.firstChild), RangeError, 'a target outside the root');
+        equal(host.innerHTML, '<p>a</p><p>loose</p><p>b</p>', 'unchanged by what was refused');
+    }
+));

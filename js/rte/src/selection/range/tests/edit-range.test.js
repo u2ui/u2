@@ -217,3 +217,29 @@ test('edit range: setters, collapse, and clones keep explicit state', () => with
         throws(() => clone.collapse('middle'), TypeError);
     }
 ));
+
+test('edit range: guards, select through addRange, a collapsed range has no text nodes or roots', () => withFixture(
+    '<div contenteditable><p>one</p><p>two</p></div>', root => {
+        const host = root.firstElementChild;
+        const [one, two] = [...host.querySelectorAll('p')].map(p => p.firstChild);
+        const range = document.createRange();
+        range.setStart(one, 1);
+        range.setEnd(two, 2);
+        throws(() => new EditRange(host, {}), TypeError, 'not a Range');
+        const edit = new EditRange(host, range);
+        same(edit.root, host);
+        same(edit.commonAncestor, host);
+        throws(() => edit.setEnd(new Point(one, 0)), RangeError, 'before the start');
+        throws(() => edit.setEnd({node: one, offset: 0}), TypeError, 'not a point');
+        throws(() => edit.setEnd(new Point(document.body, 0)), RangeError, 'outside the root');
+        const ranges = [];
+        const plain = {removeAllRanges() { ranges.length = 0; }, addRange(r) { ranges.push(r); }};
+        equal(edit.select(plain), true, 'a selection without setBaseAndExtent');
+        equal([ranges.length, ranges[0].startOffset, ranges[0].endOffset], [1, 1, 2]);
+        equal(edit.select(null), false, 'no selection');
+        equal(edit.intersects(document.body), false, 'a node outside the root');
+        const collapsed = new EditRange(host, range).collapse('end');
+        equal([collapsed.textNodes(), collapsed.roots()], [[], []]);
+        same(collapsed.splitTextBoundaries(), collapsed, 'nothing to split');
+    }
+));

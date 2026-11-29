@@ -223,3 +223,43 @@ function changed(element, change) {
     change();
     return mutation;
 }
+
+test('chrome: ctrl+Enter in a dialog takes its last action, unless that is disabled', () => withChrome(chrome => {
+    const dialog = chrome.part('ask', '', 'dialog');
+    dialog.innerHTML = '<input><menu><button>cancel</button><button>ok</button></menu>';
+    let ok = 0;
+    const [, okButton] = dialog.querySelectorAll('button');
+    okButton.addEventListener('click', () => ok++);
+    const press = init => {
+        const event = new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, composed: true, cancelable: true, ...init});
+        dialog.querySelector('input').dispatchEvent(event);
+        return event;
+    };
+    truthy(!press({}).defaultPrevented, 'a plain Enter is the field\'s');
+    truthy(press({ctrlKey: true}).defaultPrevented && ok === 1, 'ctrl+Enter: the last action');
+    press({metaKey: true});
+    equal(ok, 2, 'meta+Enter as well');
+    okButton.disabled = true;
+    truthy(!press({ctrlKey: true}).defaultPrevented, 'a disabled action is not taken');
+    equal(ok, 2);
+}));
+
+test('chrome: follow() takes an element of its root or null; dispose is once, also by using', () => {
+    const chrome = new Chrome(document);
+    throws(() => chrome.follow(document.createTextNode('x')), TypeError);
+    const host = document.body.appendChild(document.createElement('div'));
+    const shadowed = host.attachShadow({mode: 'open'}).appendChild(document.createElement('p'));
+    try {
+        throws(() => chrome.follow(shadowed), RangeError, 'an element of another root');
+        chrome.follow(host);
+        same(chrome.target, host);
+        chrome.follow(null);
+        same(chrome.target, null);
+        {
+            using scoped = chrome;
+        }
+        equal(chrome.raise(), false, 'disposed: nothing to raise');
+        equal(chrome.element.isConnected, false, 'its host is gone');
+        chrome.dispose(); // a second time: nothing happens
+    } finally { host.remove(); }
+});

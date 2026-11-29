@@ -237,6 +237,10 @@ function withImages(run) {
     return withFixture(FIXTURE, root => {
         const core = new Rte(document, {auto: false});
         const client = new Editor(core);
+        const done = () => {
+            client.dispose();
+            core.dispose();
+        };
         try {
             client.add(imageTools());
             const host = root.firstElementChild;
@@ -250,10 +254,36 @@ function withImages(run) {
                 surface.capture();
             };
             const frame = () => client.chrome.root.getElementById('images');
-            return run({client, core, frame, host, pick, surface});
-        } finally {
-            client.dispose();
-            core.dispose();
+            const result = run({client, core, frame, host, pick, surface});
+            return result?.then ? result.finally(done) : (done(), result); // an async test keeps its editor until it is done
+        } catch (error) {
+            done();
+            throw error;
         }
     });
 }
+
+test('image frame: follows its image on resize and scroll; a selection with more than the image has none', () => withImages(
+    async ({host, frame, pick, surface}) => {
+        const image = host.querySelector('#a');
+        pick('#a');
+        const corner = () => frame().querySelector('[data-handle=se]').getBoundingClientRect();
+        const rect = () => image.getBoundingClientRect();
+        image.width = 300;
+        dispatchEvent(new Event('resize'));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        truthy(Math.abs(corner().left + corner().width / 2 - rect().right) < 2, 'the corner handle at the new right edge');
+        image.width = 200;
+        host.dispatchEvent(new Event('scroll'));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        truthy(Math.abs(corner().left + corner().width / 2 - rect().right) < 2, 'and again after a scroll');
+        const range = document.createRange();
+        range.setStart(host.querySelector('p').firstChild, 1);
+        range.setEndAfter(image);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        surface.capture();
+        host.dispatchEvent(new Event('input', {bubbles: true}));
+        equal(frame().hidden, true, 'text and image: no image frame');
+    }
+));

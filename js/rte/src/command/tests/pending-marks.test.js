@@ -4,7 +4,7 @@ import {InputPipeline} from '../../input/input-pipeline.js';
 import {MarkAdapter} from '../../mark/dom-adapter.js';
 import {MarkType} from '../../mark/mark.js';
 import {Rte} from '../../core/core.js';
-import {equal, test, throws, truthy, withFixture} from '../../../tests/harness.js';
+import {equal, same, test, throws, truthy, withFixture} from '../../../tests/harness.js';
 
 test('pending marks: toggle at a caret formats the next native text input', () => withPending(
     '<div contenteditable><p>text</p></div>', ({commands, document, host}) => {
@@ -173,11 +173,16 @@ function withPending(html, run) {
             insertText: pending.insertText,
         }});
         const pipeline = new InputPipeline(surface, {commands});
-        try {
-            return run({commands, core, document, host, pending, pipeline, surface});
-        } finally {
+        const done = () => {
             pipeline.dispose();
             core.dispose();
+        };
+        try {
+            const result = run({commands, core, document, host, pending, pipeline, surface});
+            return result?.then ? result.finally(done) : (done(), result); // an async test keeps its editor until it is done
+        } catch (error) {
+            done();
+            throw error;
         }
     });
 }
@@ -218,3 +223,49 @@ function compositionInput(document, type, data) {
         isComposing: true,
     });
 }
+
+test('pending marks: a composition that ends before its start or with a selection formats nothing', () => withPending(
+    '<div contenteditable><p>text</p></div>', ({commands, document, host}) => {
+        const text = host.querySelector('p').firstChild;
+        caret(document, text, 2);
+        commands.run('toggleX');
+        host.dispatchEvent(composition(document, 'compositionstart'));
+        caret(document, text, 1); // the caret went back before the start
+        host.dispatchEvent(composition(document, 'compositionend', 'a'));
+        equal(host.innerHTML, '<p>text</p>');
+        equal(commands.state('toggleX'), false, 'the pending mark is gone');
+        caret(document, text, 2);
+        commands.run('toggleX');
+        host.dispatchEvent(composition(document, 'compositionstart'));
+        document.getSelection().setBaseAndExtent(text, 0, text, 3); // a selection, not a caret
+        host.dispatchEvent(composition(document, 'compositionend', 'a'));
+        equal(host.innerHTML, '<p>text</p>');
+        equal(commands.state('toggleX'), false);
+    }
+));
+
+test('pending marks: a composition without pending marks is left alone', () => withPending(
+    '<div contenteditable><p>text</p></div>', ({document, host}) => {
+        const text = host.querySelector('p').firstChild;
+        caret(document, text, 2);
+        host.dispatchEvent(composition(document, 'compositionstart'));
+        text.insertData(2, 'あ');
+        caret(document, text, 3);
+        host.dispatchEvent(composition(document, 'compositionend', 'あ'));
+        equal(host.innerHTML, '<p>teあxt</p>');
+    }
+));
+
+test('pending marks: needs a surface; dispose is once, also by using', () => withPending(
+    '<div contenteditable><p>text</p></div>', ({surface}) => {
+        throws(() => new PendingMarks({}), TypeError);
+        throws(() => new PendingMarks(null), TypeError);
+        const extra = new PendingMarks(surface);
+        same(extra.surface, surface);
+        {
+            using scoped = extra;
+        }
+        equal(extra.connected, false);
+        extra.dispose();
+    }
+));

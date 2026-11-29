@@ -116,3 +116,11 @@ test('point: reports native relocation when its node is removed', () => withFixt
         truthy(point.within(one));
     }
 ));
+
+test('point: of a document, no position after a detached node, no comparison across trees', () => {
+    const point = new Point(document, 0);
+    equal(point.node === document, true, 'a point in the document itself');
+    throws(() => Point.after(document.createElement('i')), RangeError);
+    const other = document.implementation.createHTMLDocument('');
+    throws(() => new Point(document.body, 0).compare(new Point(other.body, 0)), RangeError);
+});

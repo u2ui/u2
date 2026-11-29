@@ -84,7 +84,10 @@ const ENGINES = {
     plotly: 'https://esm.sh/plotly.js-dist-min@3.3.0', nvd3: 'https://cdn.jsdelivr.net/npm/nvd3@1.8.6/build/nv.d3.min.js',
 };
 // a module is imported here already (the engine then gets it from the module map), so a CDN hiccup skips instead of failing
-const load = url => url.endsWith('.min.js') && !url.includes('esm') ? fetch(url, { method: 'HEAD' }).then(r => r.ok) : import(url).then(() => true);
+const script = src => new Promise((resolve, reject) => document.head.append(Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject })));
+const load = url => url.endsWith('.min.js') && !url.includes('esm')
+    ? script('https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js').then(() => script(url)).then(() => true) // nvd3: d3 v3 first, as the engine does
+    : import(url).then(() => true);
 const reachable = Object.fromEntries(await Promise.all(Object.entries(ENGINES).map(async ([name, url]) =>
     [name, await Promise.race([load(url), new Promise(r => setTimeout(r, 15000, false))]).catch(() => false)])));
 

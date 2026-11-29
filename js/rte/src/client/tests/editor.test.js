@@ -437,3 +437,68 @@ test('editor client: a module failing on a new surface leaves that surface witho
     client.dispose();
     core.dispose();
 }));
+
+test('editor client: a toolbar menu opens and closes by its button, Escape and a press elsewhere', () => withFixture(
+    '<div contenteditable style="--u2-rte-toolbar:bold, shades, size"><p>onetwo</p></div>', root => {
+        const core = new Rte(document, {auto: false});
+        const client = new Editor(core);
+        const ran = [];
+        client.add({
+            name: 'shades',
+            commands: () => ({shade: {run: value => ran.push(value)}, size: {run: value => ran.push(value)}}),
+            toolbar: [
+                {type: 'menu', name: 'shades', command: 'shade', label: 'Shades', text: 'S',
+                    groups: () => [{label: 'Warm', values: ['red', 'orange']}, {label: '', values: ['grey']}]},
+                {type: 'select', name: 'size', command: 'size', label: 'Size',
+                    options: [{value: 'small', label: 'Small'}, {value: 'large', label: 'Large'}]},
+            ],
+        });
+        const surface = core.add(root.firstElementChild);
+        const text = surface.element.querySelector('p').firstChild;
+        getSelection().setBaseAndExtent(text, 0, text, 3);
+        core.sync();
+        const toolbar = client.chrome.root.getElementById('toolbar');
+        const button = toolbar.querySelector('[data-command-menu=shade]');
+        const panel = toolbar.querySelector('[data-menu=shade]');
+        truthy(button && panel.hidden, 'a closed menu');
+        equal([...panel.querySelectorAll('b')].map(b => b.textContent), ['Warm'], 'a group caption, none for an unnamed group');
+        equal([...panel.querySelectorAll('button')].map(b => b.dataset.value), ['red', 'orange', 'grey']);
+        button.click();
+        equal([panel.hidden, button.getAttribute('aria-expanded')], [false, 'true'], 'opened by its button');
+        truthy(panel.style.insetBlockStart, 'placed beside the toolbar');
+        button.click();
+        truthy(panel.hidden, 'its button closes it again');
+        button.click();
+        document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+        equal([panel.hidden, button.getAttribute('aria-expanded')], [true, 'false'], 'Escape closes it');
+        button.click();
+        panel.querySelector('button').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, composed: true}));
+        truthy(!panel.hidden, 'a press inside keeps it');
+        document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, composed: true}));
+        truthy(panel.hidden, 'a press outside the toolbar closes it');
+        button.click();
+        toolbar.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, composed: true}));
+        truthy(panel.hidden, 'a press elsewhere in the toolbar too');
+        const select = toolbar.querySelector('select[data-command-value=size]');
+        equal([...select.options].map(o => [o.value, o.textContent, o.disabled]), [['', 'Size', true], ['small', 'Small', false], ['large', 'Large', false]], 'a placeholder, then the options');
+        client.dispose();
+        core.dispose();
+    }
+));
+
+test('editor client: toolbar controls are validated', () => {
+    const core = new Rte(document, {auto: false});
+    const client = new Editor(core);
+    const add = control => () => client.add({name: 'checked', commands: () => ({x: {run() {}}}), toolbar: [control]});
+    throws(add(null), TypeError);
+    throws(add({type: 'select', name: 's', command: 'x', label: 'S', options: [null]}), TypeError);
+    throws(add({type: 'select', name: 's', command: 'x', label: 'S', options: [{value: 'a', label: ''}]}), TypeError);
+    throws(add({type: 'menu', name: 'm', command: 'x', label: 'M', text: 'M'}), TypeError, 'a menu without groups');
+    throws(add({type: 'slider', command: 'x', label: 'X', text: 'X'}), TypeError);
+    throws(add({command: 'x', label: 'X', text: 'X', shortcut: ' '}), TypeError);
+    throws(add({command: 'x', label: 'X', text: 'X', name: ''}), TypeError);
+    throws(add({command: 'x', label: 'X', text: 'X', state: 'yes'}), TypeError);
+    client.add({name: 'checked', commands: () => ({x: {run() {}}}), toolbar: [{command: 'x', label: 'X', text: 'X', shortcut: 'Ctrl+K', name: 'xx', state: true}]});
+    client.dispose();
+    core.dispose();
+});

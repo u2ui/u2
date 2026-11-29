@@ -85,3 +85,21 @@ test('highlight: leaves the focused text to the browser', () => withFixture(
         }
     }
 ));
+
+test('highlight: without CSS highlights it paints nothing; dispose is once, also by using', () => withFixture(
+    FIXTURE, () => {
+        const core = new Rte(document, {auto: false});
+        const highlight = new SelectionHighlight(core);
+        try {
+            const saved = Object.getOwnPropertyDescriptor(CSS, 'highlights');
+            Object.defineProperty(CSS, 'highlights', {configurable: true, value: undefined});
+            try { equal(highlight.refresh(), false); } finally { saved ? Object.defineProperty(CSS, 'highlights', saved) : delete CSS.highlights; }
+            equal(highlight.connected, true);
+            {
+                using scoped = highlight;
+            }
+            equal(highlight.connected, false);
+            highlight.dispose();
+        } finally { core.dispose(); }
+    }
+));
