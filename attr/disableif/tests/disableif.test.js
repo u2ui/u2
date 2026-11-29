@@ -260,11 +260,19 @@ test('performance', async () => {
     await tick();
     truthy(built <= 3, `200 conditions added at once: ${built} FormData, not one per condition`);
     truthy([...form.elements].filter(el => el.disabled).length === 200, 'and all of them applied');
-    built = 0;
-    const start = performance.now();
-    for (let i = 0; i < 100; i++) set(form.elements.a, i % 2 ? 'x' : 'y');
-    const ms = performance.now() - start;
-    truthy(ms < 500, `100 inputs that switch 200 conditions: ${ms.toFixed(0)} ms`);
+    // the growth, not the milliseconds (a busy machine slows both): 4 × the conditions should take about 4 × the time, not 16 ×
+    const run = async conditions => {
+        const f = document.createElement('form');
+        f.innerHTML = '<input name=a value=x>' + '<input u2-disableif="a=x">'.repeat(conditions);
+        fixture('').append(f);
+        await tick();
+        const start = performance.now();
+        for (let i = 0; i < 100; i++) set(f.elements.a, i % 2 ? 'x' : 'y');
+        return performance.now() - start;
+    };
+    await run(50); // warm up
+    const small = await run(50), large = await run(200);
+    truthy(large / small < 8, `100 inputs: ${small.toFixed(0)} ms with 50 conditions, ${large.toFixed(0)} ms with 200`);
 });
 
 test('invalid conditions', async () => {

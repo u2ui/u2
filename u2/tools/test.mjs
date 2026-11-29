@@ -319,7 +319,7 @@ function firefoxInput(send, context) {
 const covered = new Map(); // repo path: Uint8Array, 1 = ran
 function addCoverage(scripts) {
     for (const { url, functions } of scripts) {
-        const path = url.match(/^http:\/\/127\.0\.0\.1:\d+\/u2\/([^?#]+\.m?js)$/)?.[1];
+        const path = url.match(/^http:\/\/127\.0\.0\.1:\d+\/u2\/([^?#]+\.m?js)(?:\?[^#]*)?$/)?.[1]; // a query: a fresh copy of the same file
         if (!path || /(^|\/)(tests|vendor|old-stuff|experiments)\/|^u2\/tools\//.test(path)) continue;
         let size; // V8 offsets count UTF-16 code units, as JS strings do (not bytes)
         try { size = readFileSync(join(ROOT, path), 'utf8').length; } catch { continue; }

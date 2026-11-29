@@ -118,3 +118,14 @@ test('debug.js skips sprites, icons without a name and icons that did not load',
     truthy(!u2IcoDebug.getIconRegistry().get(`'${logos}{icon}.svg'`)?.has('nothing'), 'not without an svg');
     equal(after_.get(`'${logos}{icon}.svg'`) ?? 0, before.get(`'${logos}{icon}.svg'`) ?? 0, 'nothing new for the directory');
 });
+
+test('debug.js loaded while the page still parses: prints the sprites once the document is ready', async () => {
+    Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
+    try { await import('../debug.js?while-loading'); } finally { delete document.readyState; }
+    const calls = watchConsole('log');
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    await until(() => calls.some(c => /Combined SVG Sprite|No icons have been loaded/.test(c.text)), 'printed a second after DOMContentLoaded', 3000);
+    calls.length = 0;
+    u2IcoDebug.outputAllCombinedSvgs(); // the fresh copy: nothing registered yet
+    truthy(calls.some(c => c.text.includes('No icons have been loaded yet')), 'says so when there is nothing');
+});

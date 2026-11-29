@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, key, after } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, key, after, watchConsole } from '../../../u2/tests/harness.js';
 import '../system.js';
 
 test('a popover with the styler, toggled by the "s" key', async () => {
@@ -100,7 +100,9 @@ test('demo(): the demo page beside the styler, with a table of contents', async 
     const el = document.body.appendChild(new (customElements.get('u2-system'))());
     after(() => { el.remove(); document.getElementById('u2SystemHtmlDemo')?.remove(); });
     el.shadowRoot.getElementById('demoHtml').click();
-    const demo = await until(() => document.getElementById('u2SystemHtmlDemo')?.matches(':popover-open') && document.getElementById('u2SystemHtmlDemo'), 'shown (it loads and builds a whole demo page)', 7000);
+    const errors = watchConsole('error');
+    const state = () => { const d = document.getElementById('u2SystemHtmlDemo'); return `shown (element: ${!!d}, open: ${d?.matches(':popover-open')}, children: ${d?.children.length}, errors: ${errors.map(e => e.text).join(' | ')})`; };
+    const demo = await until(() => document.getElementById('u2SystemHtmlDemo')?.matches(':popover-open') && document.getElementById('u2SystemHtmlDemo'), state, 7000);
     truthy(demo.querySelector('u2-toc') && demo.children.length > 3, 'with its content');
     truthy(el.matches(':popover-open'), 'u2-system stays open');
     truthy(el.shadowRoot.getElementById('styler').matches(':popover-open'), 'and the styler');

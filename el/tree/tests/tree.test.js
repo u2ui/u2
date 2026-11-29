@@ -233,20 +233,28 @@ test('tristate: items removed, the items above follow', async () => {
     equal(t.state('a1'), ['on'], 'the unchecked one gone');
 });
 
-test('tristate: a large tree stays fast (20 × 20 × 5 items)', async () => {
+test('tristate: a large tree stays fast (the work grows with the items, not faster)', async () => {
     const leaf = i => `<u2-tree><label><input type=checkbox> ${i}</label></u2-tree>`;
     const level = (n, inner) => Array.from({ length: n }, (_, i) => `<u2-tree><label><input type=checkbox ${i % 3 ? '' : 'checked'}> ${i}</label>${inner}</u2-tree>`).join('');
-    let at = performance.now();
-    const tree = fixture(`<u2-tree tristate><label><input type=checkbox> root</label>${level(20, level(20, Array.from({ length: 5 }, (_, i) => leaf(i)).join('')))}</u2-tree>`);
-    await tree._tristate;
-    const load = performance.now() - at;
-    const root = tree.querySelector('input');
-    at = performance.now();
-    root.click();
-    root.click();
-    tree.querySelector(':scope > u2-tree > u2-tree > u2-tree input').click(); // deep: up to the root
-    const clicks = performance.now() - at;
-    truthy(load < 500 && clicks < 100, `load ${load.toFixed(1)} ms, 3 clicks ${clicks.toFixed(1)} ms`);
+    // the growth, not the milliseconds (a busy machine slows both): 4 × the items should take about 4 × the time, not 16 ×
+    const run = async n => {
+        let at = performance.now();
+        const tree = fixture(`<u2-tree tristate><label><input type=checkbox> root</label>${level(n, level(n, Array.from({ length: 5 }, (_, i) => leaf(i)).join('')))}</u2-tree>`);
+        await tree._tristate;
+        const load = performance.now() - at;
+        const root = tree.querySelector('input');
+        at = performance.now();
+        root.click();
+        root.click();
+        tree.querySelector(':scope > u2-tree > u2-tree > u2-tree input').click(); // deep: up to the root
+        const clicks = performance.now() - at;
+        tree.remove();
+        return { load, clicks };
+    };
+    await run(10); // warm up
+    const small = await run(10), large = await run(20); // 500 and 2000 items
+    truthy(large.load / small.load < 8, `load: ${small.load.toFixed(0)} ms for 500 items, ${large.load.toFixed(0)} ms for 2000`);
+    truthy(large.clicks / Math.max(small.clicks, 1) < 8, `3 clicks: ${small.clicks.toFixed(1)} ms, ${large.clicks.toFixed(1)} ms`);
 });
 
 test('tristate: without the attribute nothing cascades', async () => {
