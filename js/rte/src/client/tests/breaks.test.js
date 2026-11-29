@@ -112,3 +112,34 @@ test('visible breaks extension: nested surfaces own only their line breaks', () 
     client.dispose();
     core.dispose();
 }));
+
+test('visible breaks extension: markers follow added and removed breaks and stand at them; a hidden break has a hidden marker', () => withFixture(
+    '<div contenteditable style="--u2-rte-show-breaks:true; --u2-rte-ui:none" data-u2-rte-breaks=keep><p>one<br>two<br>three</p></div>', async root => {
+        const core = new Rte(document, {auto: false});
+        const client = new Editor(core);
+        client.add(breakMarks());
+        const surface = core.add(root.firstElementChild);
+        const host = surface.element;
+        const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const markers = () => [...document.querySelectorAll('[data-u2-rte-break-marker]')];
+        try {
+            equal(markers().length, 2);
+            const br = host.querySelector('br').getBoundingClientRect();
+            const first = markers()[0];
+            truthy(Math.abs(parseFloat(first.style.left) - br.left) < 1 && Math.abs(parseFloat(first.style.top) - br.top) < 1, 'at its break');
+            host.querySelector('br').remove();
+            host.dispatchEvent(new Event('input', {bubbles: true}));
+            await frames();
+            equal(markers().length, 1, 'one break less: one marker less');
+            host.querySelector('p').insertAdjacentHTML('beforeend', '<span style="display:none"><br></span>');
+            dispatchEvent(new Event('resize'));
+            await frames();
+            equal(markers().map(marker => marker.hidden), [false, true], 'the hidden break: its marker hidden');
+        } finally {
+            core.delete(surface);
+            equal(host.getAttribute('data-u2-rte-breaks'), 'keep', 'its own attribute value is given back');
+            client.dispose();
+            core.dispose();
+        }
+    }
+));

@@ -398,7 +398,9 @@ function indicateDrop(container, position, element = null) {
         : element.nextElementSibling;
     const rect = element.getBoundingClientRect();
     const siblingRect = sibling?.getBoundingClientRect();
-    const isHorizontal = siblingRect && Math.abs(rect.top - siblingRect.top) < (rect.height + siblingRect.height) / 4;
+    // at an end there is no sibling on that side: the other one tells the orientation
+    const neighbourRect = siblingRect ?? (position === 'before' ? element.nextElementSibling : element.previousElementSibling)?.getBoundingClientRect();
+    const isHorizontal = neighbourRect && Math.abs(rect.top - neighbourRect.top) < (rect.height + neighbourRect.height) / 4;
 
     if (isHorizontal) {
         // VERTICAL indicator (between horizontally arranged elements)

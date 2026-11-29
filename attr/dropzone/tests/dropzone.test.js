@@ -233,3 +233,73 @@ test('an empty zone: the indicator spans its inside', async () => {
     d.drop();
     await until(() => empty.children.length === 1);
 });
+
+test('layouts by their css: nowrap row, wrapping row, column, one-column grid, inline items, and a heuristic grid', async () => {
+    const indicator = () => document.getElementById('drop-indicator').className;
+    for (const [style, expect] of [
+        ['display:flex; flex-wrap:nowrap', 'horizontal'],
+        ['display:flex; flex-direction:column', 'vertical'],
+        ['display:grid; grid-template-columns:60px', 'vertical'],
+    ]) {
+        const zone = row(style);
+        const [a, b] = zone.children, r = b.getBoundingClientRect();
+        const d = dragAt(zone, a, r.right - 5, r.bottom - 5);
+        equal(indicator(), expect, style);
+        d.end();
+    }
+    const inline = fixture(`<div u2-dropzone>${[...'abc'].map(t => `<span draggable=true style="display:inline-block;width:60px;height:30px">${t}</span>`).join('')}</div>`);
+    const r = inline.children[1].getBoundingClientRect();
+    const d = dragAt(inline, inline.children[0], r.right - 5, r.top + 10);
+    equal(indicator(), 'horizontal', 'side by side without flex or grid');
+    d.drop();
+    await until(() => texts(inline) === 'bac', () => texts(inline));
+    const stair = fixture(`<div u2-dropzone>${[0, 1, 2].map(i => `<div draggable=true style="width:60px;height:30px;margin-left:${i * 70}px">${'abc'[i]}</div>`).join('')}</div>`);
+    const s = stair.children[2].getBoundingClientRect();
+    const e = dragAt(stair, stair.children[0], s.left + 5, s.top + 5);
+    equal(indicator(), 'vertical', 'neither row nor column: treated as a grid, ordered by rows');
+    e.end();
+});
+
+test('after the last item of a row: the indicator at its edge; an unknown strategy is indicate', async () => {
+    const zone = row('display:flex; gap:10px; --u2-dropzone-strategy:nonsense');
+    const [a, , c] = zone.children, r = c.getBoundingClientRect();
+    const d = dragAt(zone, a, r.right - 3, r.top + 10);
+    const s = document.getElementById('drop-indicator').style;
+    near(parseFloat(s.left) + 1, r.right, 'at the right edge of the last item', 2);
+    d.drop();
+    await until(() => texts(zone) === 'bca', () => texts(zone));
+});
+
+test('dragging from an indicate zone over a move zone switches the strategy', async () => {
+    const root = fixture(`<div u2-dropzone="*" id=plain><div draggable=true style="height:30px">a</div><div draggable=true style="height:30px">b</div></div>
+        <div u2-dropzone="*" id=moving style="--u2-dropzone-strategy:move"><div style="height:30px">x</div><div style="height:30px">y</div></div>`).parentNode;
+    const [plain, moving] = ['#plain', '#moving'].map(s => root.querySelector(s));
+    const a = plain.firstElementChild, y = moving.lastElementChild.getBoundingClientRect();
+    const d = dragAt(plain, a, y.left + 5, y.bottom - 3);
+    const dataTransfer = new DataTransfer();
+    moving.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer, clientX: y.left + 5, clientY: y.bottom - 3 }));
+    await until(() => a.parentNode === moving, 'moved along by the move strategy');
+    a.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }));
+    d.end();
+});
+
+test('a drop without a dragged element (a file) is not taken', () => {
+    const zone = list();
+    const e = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() });
+    zone.dispatchEvent(e);
+    equal(texts(zone), 'abc');
+});
+
+test('at both ends of a row the indicator stands upright at the outer edge', () => {
+    const zone = row('display:flex; gap:10px');
+    const [a, b, c] = zone.children;
+    let d = dragAt(zone, b, c.getBoundingClientRect().right - 3, c.getBoundingClientRect().top + 10);
+    const s = () => document.getElementById('drop-indicator');
+    equal(s().className, 'horizontal', 'after the last: upright');
+    near(parseFloat(s().style.left) + 1, c.getBoundingClientRect().right, 'at its right edge', 2);
+    d.end();
+    d = dragAt(zone, b, a.getBoundingClientRect().left + 3, a.getBoundingClientRect().top + 10);
+    equal(s().className, 'horizontal', 'before the first: upright');
+    near(parseFloat(s().style.left) + 1, a.getBoundingClientRect().left, 'at its left edge', 2);
+    d.end();
+});
