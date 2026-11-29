@@ -140,7 +140,9 @@ async function chrome(bin) {
             const exceptions = [];
             const ws = await connect(target.webSocketDebuggerUrl);
             let onBinding;
+            const registrations = new Map(); // service worker scope → registration id, for push and sync (harness.js: user.push, user.sync)
             const send = rpc(ws, m => {
+                if (m.method === 'ServiceWorker.workerRegistrationUpdated') for (const r of m.params.registrations) r.isDeleted ? registrations.delete(r.scopeURL) : registrations.set(r.scopeURL, r.registrationId);
                 if (m.method === 'Runtime.bindingCalled') onBinding?.(m.params);
                 if (m.method === 'Runtime.exceptionThrown') exceptions.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
                 if (m.method === 'Page.javascriptDialogOpening') { // a native alert() would block the page: dismiss and report it
@@ -162,12 +164,22 @@ async function chrome(bin) {
                 await send('Page.addScriptToEvaluateOnNewDocument', { source: 'globalThis.u2Coverage = true' });
             }
             await send('Runtime.addBinding', { name: 'u2User' }); // real input, asked for by the page (harness.js: user)
+            await send('ServiceWorker.enable');
+            await send('Page.addScriptToEvaluateOnNewDocument', { source: 'globalThis.u2UserWorkerEvents = true' });
             const input = chromeInput(send);
+            /** a push message or a background sync for the service worker of a scope */
+            const workerEvent = async ({ scope, push, sync }) => {
+                for (let i = 0; !registrations.has(scope); i++) { if (i > 50) throw new Error(`no service worker for ${scope}`); await sleep(50); }
+                const origin = new URL(scope).origin, registrationId = registrations.get(scope);
+                // no notification permission on purpose: even headless Chrome hands a shown notification to the desktop
+                if (push !== undefined) return send('ServiceWorker.deliverPushMessage', { origin, registrationId, data: typeof push === 'string' ? push : JSON.stringify(push) });
+                return send('ServiceWorker.dispatchSyncEvent', { origin, registrationId, tag: sync, lastChance: false });
+            };
             onBinding = async ({ name, payload }) => {
                 if (name !== 'u2User') return;
                 const { id, steps } = JSON.parse(payload);
                 let error = null;
-                try { for (const step of steps) await (step.coverage ? measure() : input(step)); } catch (e) { error = e.message; }
+                try { for (const step of steps) await (step.coverage ? measure() : step.worker ? workerEvent(step.worker) : input(step)); } catch (e) { error = e.message; }
                 await send('Runtime.evaluate', { expression: `globalThis.u2UserDone?.(${id}, ${JSON.stringify(error)})` });
             };
             await send('Page.navigate', { url });

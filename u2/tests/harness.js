@@ -112,6 +112,12 @@ export const user = {
     get available() { return !!globalThis.u2User; },
     /** whether a native drag ends with a drop (WebDriver BiDi in Firefox starts the drag, but never drops) */
     get drops() { return !!globalThis.u2User && globalThis.u2UserDrops !== false; },
+    /** whether the runner can send push messages and background syncs to a service worker (Chrome) */
+    get workerEvents() { return !!globalThis.u2User && !!globalThis.u2UserWorkerEvents; },
+    /** a push message (an object is sent as JSON) to the service worker of a scope */
+    push: (scope, data) => perform([{ worker: { scope, push: data } }]),
+    /** a background sync with this tag to the service worker of a scope */
+    sync: (scope, tag) => perform([{ worker: { scope, sync: tag } }]),
     hover: (el, at) => perform([{ move: point(el, at) }]),
     click: (el, { button = 0, count = 1, at, ...modifiers } = {}) =>
         perform(held(modifiers, [{ move: point(el, at) }, ...Array.from({ length: count }, () => [{ down: button }, { up: button }]).flat()])),

@@ -1,4 +1,4 @@
-import { test, truthy, equal, fixture, until, after, watchConsole, tick } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, fixture, until, after, watchConsole, tick, user } from '../../../u2/tests/harness.js';
 import * as sw from '../serviceWorker.js';
 
 // sw.js controls a small scope of test pages; everything is unregistered and deleted afterwards
@@ -219,4 +219,20 @@ test.skip(!('serviceWorker' in navigator), 'an api call is network first (a 404 
     truthy(!(await cachedUrls()).includes('u2-test'));
     const image = await win.fetch(OFFLINE + 'logo.png', { mode: 'no-cors' });
     equal([image.status, await image.text()], [503, 'Resource unavailable']);
+});
+
+// Without notification permission (the runner grants none: even headless Chrome would show it on the desktop)
+// showNotification() is refused; these check that the worker takes the events and keeps serving.
+test.skip(!user.workerEvents, 'a push message, with and without its fields, is taken by the worker', async () => {
+    const win = await controlledFrame();
+    await user.push(SCOPE, { title: 'Hello', body: 'from the test', url: '/somewhere' });
+    await user.push(SCOPE, '{}');
+    equal((await win.fetch('data.json')).status, 200, 'still serving');
+});
+
+test.skip(!user.workerEvents, 'a background sync with its tag is taken, another tag is left alone', async () => {
+    const win = await controlledFrame();
+    await user.sync(SCOPE, 'sync-data');
+    await user.sync(SCOPE, 'something-else');
+    equal((await win.fetch('data.json')).status, 200, 'still serving');
 });
