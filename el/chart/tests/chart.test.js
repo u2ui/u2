@@ -103,3 +103,12 @@ for (const [engine] of Object.entries(ENGINES)) {
         }
     });
 }
+
+test.skip(!reachable.nvd3, 'engine nvd3 loads d3 v3 and nvd3 itself when they are not there', async () => {
+    const saved = { d3: window.d3, nv: window.nv };
+    delete window.d3; delete window.nv;
+    after(() => Object.assign(window, saved));
+    const el = fixture(`<u2-chart engine=nvd3 type=bar style="display:block; width:400px; height:300px">${table}</u2-chart>`);
+    await until(() => el.shadowRoot.querySelector('svg .nv-bar, svg rect'), 'drawn', 7000);
+    truthy(window.d3?.version.startsWith('3.') && window.nv, 'both loaded');
+});
