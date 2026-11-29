@@ -88,6 +88,7 @@ async function cacheFirst(req, assetType, preloadRes) {
   const cached = await caches.match(req);
   if (cached && !isCacheExpired(cached, assetType)) return cached;
   
+  // todo x: never runs: a preload exists only for navigations, and those are html = network first
   // 2. Try preload
   const preloaded = await preloadRes;
   if (preloaded) {
@@ -125,6 +126,7 @@ async function networkFirst(req, assetType, preloadRes) {
   }
 }
 
+// todo x: never chosen: every strategy is cache-first or network-first
 async function fetchWithFallback(req) {
   try {
     return await fetch(req);

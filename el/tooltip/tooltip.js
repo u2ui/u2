@@ -107,6 +107,7 @@ function getTooltipForElement(el) {
 
 
 // position "auto"
+// todo x: position=auto only ever asks for 'right'; the left, bottom, top and default branches never run
 function isSpaceOccupied(referenceElement, position) {
     const importantSelector = 'button, p, h1, h2, h3, h4, h5, h6, input, textarea, a, strong, em, li, dt, dd, td, th, label';
     const offset = 30; 
