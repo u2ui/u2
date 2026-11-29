@@ -161,3 +161,57 @@ test('without the Cache API: a stored page is shown from localStorage, an expire
     click(win, 'to-other');
     await until(() => heading(win) === 'Page b', () => `from the network (${heading(win)})`, 4000);
 });
+
+test('the new page has more: the missing nodes are added', async () => {
+    const win = await frame();
+    win.document.querySelector('#section').remove();
+    win.document.querySelector('#blank').remove();
+    click(win, 'to-other');
+    await until(() => heading(win) === 'Page b', 'b', 4000);
+    truthy(win.document.querySelector('#section') && win.document.querySelector('#blank'), 'added from the new page');
+});
+
+test('without the Cache API: an expired entry for a page is not shown, and is removed', async () => {
+    const url = new URL('page-b.html?expired', PAGES).href, key = 'router:' + url;
+    localStorage.setItem(key, JSON.stringify({ html: '<!doctype html><title>b</title><h1>Expired b</h1>', timestamp: 0 }));
+    after(() => localStorage.removeItem(key));
+    const win = await frame('?nocache');
+    win.document.body.append(Object.assign(win.document.createElement('a'), { id: 'expired', href: url }));
+    localStorage.setItem(key, JSON.stringify({ html: '<!doctype html><title>b</title><h1>Expired b</h1>', timestamp: 0 })); // again: the start cleaned it up
+    click(win, 'expired');
+    await until(() => heading(win) === 'Page b', () => `from the network (${heading(win)})`, 4000);
+});
+
+test('a link whose address cannot be parsed is left alone', async () => {
+    const win = await frame();
+    const odd = win.document.body.appendChild(Object.assign(win.document.createElement('a'), { id: 'odd' }));
+    odd.setAttribute('href', 'http://[::1');
+    let taken = null;
+    win.addEventListener('click', ev => { taken = ev.defaultPrevented; ev.preventDefault(); }, { once: true }); // read, then keep the page
+    odd.dispatchEvent(new win.MouseEvent('click', { bubbles: true, cancelable: true }));
+    equal(taken, false, 'not taken');
+});
+
+test('a broken stored entry (localStorage) or an expired one (Cache API) is passed over for the network', async () => {
+    const local = new URL('page-b.html?broken', PAGES).href, cached = new URL('page-b.html?old', PAGES).href;
+    after(() => localStorage.removeItem('router:' + local));
+    after(async () => (await caches.open('router-cache-v1')).delete(cached));
+    let win = await frame('?nocache');
+    win.document.body.append(Object.assign(win.document.createElement('a'), { id: 'broken', href: local }));
+    localStorage.setItem('router:' + local, '{broken');
+    click(win, 'broken');
+    await until(() => heading(win) === 'Page b', () => `broken entry: network (${heading(win)})`, 4000);
+    win = await frame();
+    win.document.body.append(Object.assign(win.document.createElement('a'), { id: 'old', href: cached }));
+    await (await caches.open('router-cache-v1')).put(cached, new Response('<!doctype html><title>b</title><h1>Old b</h1>', { headers: { 'X-Cached-Time': '0' } }));
+    click(win, 'old');
+    await until(() => heading(win) === 'Page b', () => `expired entry: network (${heading(win)})`, 4000);
+});
+
+test('the pointer position is followed for prefetching nearby links first', async () => {
+    const win = await frame();
+    const link = win.document.getElementById('to-other').getBoundingClientRect();
+    win.document.dispatchEvent(new win.MouseEvent('mousemove', { clientX: link.left + 2, clientY: link.top + 2, bubbles: true }));
+    const cache = await caches.open('router-cache-v1');
+    await until(async () => (await cache.keys()).some(r => r.url.endsWith('page-b.html')), 'the link under the pointer prefetched', 5000);
+});

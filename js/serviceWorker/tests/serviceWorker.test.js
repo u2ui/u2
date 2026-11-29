@@ -181,3 +181,42 @@ test.skip(!('serviceWorker' in navigator), 'activate removes old versions of its
     win.navigator.serviceWorker.controller.postMessage({ type: 'CLEAR_CACHE' });
     await until(async () => !(await caches.keys()).length, () => 'all cleared', 4000);
 });
+
+test.skip(!('serviceWorker' in navigator), 'scripts and styles are kept; a response over 100 KiB and a failed request are not', async () => {
+    const win = await controlledFrame();
+    const files = { script: new URL('../serviceWorker.js', import.meta.url).href, style: new URL('../../../css/base/base.css', import.meta.url).href,
+        large: new URL('../../../vendor/highlightjs/es/highlight.min.js', import.meta.url).href }; // > 100 KiB
+    for (const url of Object.values(files)) equal((await win.fetch(url)).status, 200, url);
+    await until(async () => (await cachedUrls()).includes('base.css') && (await cachedUrls()).includes('serviceWorker.js'), 'script and style kept');
+    truthy(!(await cachedUrls()).includes('highlight.min.js'), 'too large to keep');
+    equal((await win.fetch(OFFLINE + 'app.js', { mode: 'no-cors' })).status, 503, 'a script offline and not cached: 503');
+});
+
+test.skip(!('serviceWorker' in navigator), 'SKIP_WAITING is answered without harm when nothing waits', async () => {
+    const win = await controlledFrame();
+    const registration = await win.navigator.serviceWorker.getRegistration();
+    win.navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+    await new Promise(r => setTimeout(r, 200));
+    equal(registration.active.state, 'activated');
+    equal((await win.fetch('data.json')).status, 200, 'still serving');
+});
+
+test.skip(!('serviceWorker' in navigator), 'navigation preload: a page load is answered by the preload and kept', async () => {
+    const win = await controlledFrame();
+    const registration = await win.navigator.serviceWorker.getRegistration();
+    await registration.navigationPreload.enable();
+    const cache = await caches.open(CACHE);
+    await cache.delete(SCOPE + 'page.html');
+    const iframe = [...document.querySelectorAll('iframe')].find(f => f.contentWindow === win);
+    iframe.contentWindow.location.reload();
+    await until(() => iframe.contentDocument?.readyState === 'complete' && iframe.contentWindow.navigator.serviceWorker.controller, 'reloaded, controlled', 6000);
+    await until(async () => (await cachedUrls()).includes('page.html'), 'the page kept from the preload');
+});
+
+test.skip(!('serviceWorker' in navigator), 'an api call is network first (a 404 stays a 404); an image offline and not cached: 503', async () => {
+    const win = await controlledFrame();
+    equal((await win.fetch(new URL('/api/u2-test', location.origin))).status, 404, 'the network answer, not kept');
+    truthy(!(await cachedUrls()).includes('u2-test'));
+    const image = await win.fetch(OFFLINE + 'logo.png', { mode: 'no-cors' });
+    equal([image.status, await image.text()], [503, 'Resource unavailable']);
+});

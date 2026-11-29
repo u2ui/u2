@@ -198,6 +198,7 @@ export async function run(output) {
 }
 
 async function cleanup() {
+    if (globalThis.u2Coverage) await perform([{ coverage: true }]).catch(() => {}); // the runner measures before frames and workers go
     for (const fn of [...cleanups.splice(0).reverse(), ...eachCleanups]) try { await fn(); } catch (e) { console.error('cleanup', e); }
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur?.();
     for (const el of document.querySelectorAll(':popover-open')) el.hidePopover();

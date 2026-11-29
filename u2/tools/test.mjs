@@ -132,6 +132,7 @@ async function chrome(bin) {
         await sleep(50);
     }
     const port = readFileSync(portFile, 'utf8').split('\n')[0];
+    const workers = COVERAGE ? await serviceWorkers(port) : null;
     return {
         name: 'chrome',
         async open(url) {
@@ -150,9 +151,15 @@ async function chrome(bin) {
             await send('Runtime.enable');
             await send('Page.enable');
             await send('Emulation.setFocusEmulationEnabled', { enabled: true }); // headless: focus events as in a focused window
+            // what ran so far, the page's and its workers': before a test removes its frames and workers (harness.js asks)
+            const measure = async () => {
+                addCoverage((await send('Profiler.takePreciseCoverage')).result);
+                await workers?.measure();
+            };
             if (COVERAGE) {
                 await send('Profiler.enable');
                 await send('Profiler.startPreciseCoverage', { callCount: true, detailed: true });
+                await send('Page.addScriptToEvaluateOnNewDocument', { source: 'globalThis.u2Coverage = true' });
             }
             await send('Runtime.addBinding', { name: 'u2User' }); // real input, asked for by the page (harness.js: user)
             const input = chromeInput(send);
@@ -160,7 +167,7 @@ async function chrome(bin) {
                 if (name !== 'u2User') return;
                 const { id, steps } = JSON.parse(payload);
                 let error = null;
-                try { for (const step of steps) await input(step); } catch (e) { error = e.message; }
+                try { for (const step of steps) await (step.coverage ? measure() : input(step)); } catch (e) { error = e.message; }
                 await send('Runtime.evaluate', { expression: `globalThis.u2UserDone?.(${id}, ${JSON.stringify(error)})` });
             };
             await send('Page.navigate', { url });
@@ -168,13 +175,29 @@ async function chrome(bin) {
                 exceptions,
                 evaluate: async expression => (await send('Runtime.evaluate', { expression, returnByValue: true })).result.value,
                 close: async () => {
-                    if (COVERAGE) addCoverage((await send('Profiler.takePreciseCoverage')).result);
+                    if (COVERAGE) await measure();
                     ws.close(); await fetch(`http://127.0.0.1:${port}/json/close/${target.id}`);
                 },
             };
         },
         async quit() { proc.kill(); await sleep(200); await rm(dir, { recursive: true, force: true }).catch(() => {}); },
     };
+}
+
+/** Coverage of service workers: they belong to the browser, not to a page. Each one is held at its start
+ *  until the profiler runs in it, so its top level is measured too. */
+async function serviceWorkers(port) {
+    const ws = await connect((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
+    const sessions = new Set();
+    const send = rpc(ws, m => {
+        if (m.method === 'Target.detachedFromTarget') sessions.delete(m.params.sessionId);
+        if (m.method !== 'Target.attachedToTarget') return;
+        const { sessionId } = m.params, to = (method, params) => send(method, params, { sessionId }).catch(() => {});
+        sessions.add(sessionId);
+        to('Profiler.enable').then(() => to('Profiler.startPreciseCoverage', { callCount: true, detailed: true })).then(() => to('Runtime.runIfWaitingForDebugger'));
+    });
+    await send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true, filter: [{ type: 'service_worker' }, { exclude: true }] });
+    return { measure: async () => { for (const sessionId of sessions) await send('Profiler.takePreciseCoverage', {}, { sessionId }).then(r => addCoverage(r.result), () => {}); } };
 }
 
 async function firefox(bin) {

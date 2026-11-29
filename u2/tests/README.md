@@ -8,7 +8,7 @@ npm test                                   # all, headless Chrome and Firefox
 node u2/tools/test.mjs tabs dialog         # files whose path contains "tabs" or "dialog"
 node u2/tools/test.mjs --browser=chrome    # chrome | firefox
 node u2/tools/test.mjs --tz=Asia/Tokyo     # another time zone (default Europe/Zurich)
-node u2/tools/test.mjs --browser=chrome --coverage   # covered share per source file (Chrome)
+node u2/tools/test.mjs --browser=chrome --coverage   # covered share per source file (Chrome; frames and service workers included)
 node u2/tools/test.mjs --coverage --uncovered tabs   # … with the uncovered line ranges
 ```
 
