@@ -87,14 +87,18 @@ export default class U2Rating extends U2Element {
         this._internals.ariaLabel = translate('Rating');
         this._internals.ariaValueMin = 1;
         this._internals.ariaValueMax = max;        
+        this.#mark();
+    }
+    #mark() {
+        this.#stars().forEach((star, i) => star.classList.toggle('active', i < this.#value));
     }
     get value() {
         return this.#value;
     }
     set value(value) {
-        this.#stars().forEach((star, i) => star.classList.toggle('active', i < value));
         this._internals.ariaValueNow = value;
         this.#value = parseFloat(value);
+        this.#mark();
         this._internals.setFormValue(value);
 
         this.hasAttribute('required') && !value

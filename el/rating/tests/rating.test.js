@@ -64,7 +64,7 @@ test('accessible as a slider', () => {
     equal([internals.role, internals.ariaValueMin, internals.ariaValueMax, internals.ariaValueNow], ['slider', '1', '4', '2']);
 });
 
-test.todo('changing icon or max keeps the value shown', () => {
+test('changing icon or max keeps the value shown', () => {
     const el = fixture('<u2-rating value=3></u2-rating>');
     el.setAttribute('icon', 'heart');
     equal(shown(el), '11100');

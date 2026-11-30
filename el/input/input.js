@@ -599,25 +599,27 @@ export default class U2Input extends U2Element {
 
         btn.onclick = () => this._picker.element.matches(':popover-open') ? this._hidePicker() : this._showPicker();
 
+        const ac = new AbortController();
         this.realInput.addEventListener('keydown', e => {
             if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); this._showPicker(); }
             if (e.key === 'Escape') { e.preventDefault(); this._hidePicker(); }
-        });
+        }, { signal: ac.signal });
         this.addEventListener('focusout', e => {
             if (!this.contains(e.relatedTarget) && !element.contains(e.relatedTarget)) {
                 this._hidePicker();
             }
-        });
+        }, { signal: ac.signal });
 
         this.$('#input').append(btn);
 
         if (!element.parentElement) this.shadowRoot.append(element);
 
-        this._picker = { element, btn };
+        this._picker = { element, btn, ac };
         return this;
     }
 
     _removePicker() {
+        this._picker?.ac.abort();
         this._picker?.btn.remove();
         if (this._picker?.element) {
             this._picker.element.classList.remove('picker');

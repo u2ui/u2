@@ -6,7 +6,7 @@ u2-maintitlebar {
     height: env(titlebar-area-height, 50px);
     width: env(titlebar-area-width, 100%);
     max-width:100%;
-    background-color: var(--color, canvas);
+    background-color: var(--color, CanvasText);
     color: var(--color-bg, Canvas);
     z-index: 1000;
     font-size:min(14px, 1rem);
@@ -35,6 +35,6 @@ u2-maintitlebar {
     
 }
 
-html:has(u2-maintitlebar) {
+html:has(u2-maintitlebar:not([hidden])) {
     padding-top: env(titlebar-area-height, 2em);
 }

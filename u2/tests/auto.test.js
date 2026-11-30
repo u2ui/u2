@@ -71,7 +71,7 @@ test('on leaving the page what was needed is merged into localStorage', async ()
 test.skip(!online, 'ctrl+F12 opens the configuration window with the html to copy', async () => {
     const opened = [], open = window.open;
     const doc = document.implementation.createHTMLDocument();
-    window.open = (...args) => { opened.push(args); return { document: Object.assign(doc, { write() {} }), focus() {}, navigator, localStorage }; };
+    window.open = (...args) => { opened.push(args); return { document: Object.assign(doc, { write() {} }), focus() {}, close() {}, navigator, localStorage }; };
     after(() => window.open = open);
     dispatchEvent(new PageTransitionEvent('pagehide')); // the export lists what pages needed when they were left
     key(document.body, 'F12', { ctrlKey: true });
@@ -84,14 +84,14 @@ test.skip(!online, 'ctrl+F12 opens the configuration window with the html to cop
 test.skip(!online, 'the configuration window: an open one is replaced, copy and reset, the js of the pages listed', async () => {
     const { open: openUi } = await import('../auto.ui.js');
     let closed = 0, copied = null;
-    window['u2-config'] = { closed: false, close() { closed++; } };
     const doc = document.implementation.createHTMLDocument();
-    const fake = { document: Object.assign(doc, { write() {} }), focus() {}, localStorage,
+    const fake = { document: Object.assign(doc, { write() {} }), focus() {}, localStorage, closed: false, close() { closed++; },
         navigator: { clipboard: { writeText: text => copied = text } } };
     const open = window.open;
     window.open = () => fake;
-    after(() => { window.open = open; delete window['u2-config']; });
+    after(() => window.open = open);
     localStorage.setItem('u2-needed', JSON.stringify({ js: { [root + 'el/tabs/tabs.js']: 1 }, css: {} }));
+    openUi();
     openUi();
     equal(closed, 1, 'the open configuration window is closed first');
     const pre = await until(() => doc.body.querySelector('pre'), 'rendered', 10000);
@@ -108,7 +108,7 @@ test.skip(!online, 'the configuration window without anything recorded', async (
     localStorage.removeItem('u2-needed');
     const doc = document.implementation.createHTMLDocument();
     const open = window.open;
-    window.open = () => ({ document: Object.assign(doc, { write() {} }), focus() {}, navigator, localStorage });
+    window.open = () => ({ document: Object.assign(doc, { write() {} }), focus() {}, close() {}, navigator, localStorage });
     after(() => window.open = open);
     openUi();
     const pre = await until(() => doc.body.querySelector('pre'), 'rendered', 10000);

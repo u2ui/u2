@@ -132,7 +132,7 @@ function elapsedToUnit(elapsed, min = 'second') {
     for (let unit in units)
         if (Math.abs(elapsed) > units[unit] || unit === min) {
             const rounded = Math.round(elapsed / units[unit]);
-            const nextUpdateIn = units[unit] - (elapsed % units[unit]);
+            const nextUpdateIn = (elapsed % units[unit] + units[unit]) % units[unit]; // elapsed decreases: time to the next multiple below
             return {
                 unit,
                 rounded,

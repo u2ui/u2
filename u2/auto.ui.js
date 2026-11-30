@@ -3,7 +3,7 @@ import {repos} from './u2.js';
 
 let win = null;
 export function open(){
-    if (window['u2-config'] && !window['u2-config'].closed) window['u2-config'].close();
+    if (win && !win.closed) win.close();
 
     win = window.open('about:blank', 'u2-config', 'popup,width=800,height=640');
     win.focus()

@@ -320,6 +320,19 @@ test('setPicker() again replaces the picker; focus leaving the element closes it
     truthy(!second.matches(':popover-open'), 'closed when the focus leaves');
 });
 
+test('setPicker() again drops the listeners of the replaced picker', async () => {
+    const el = fixture('<u2-input><input></u2-input>');
+    const second = document.createElement('div');
+    second.innerHTML = '<button>in picker</button>';
+    el.setPicker(document.createElement('div'));
+    el.setPicker(second);
+    el.realInput.focus();
+    shadow(el, '#picker-trigger').click();
+    await until(() => second.matches(':popover-open'));
+    second.firstElementChild.focus();
+    truthy(second.matches(':popover-open'), 'focus moving into the new picker keeps it open');
+});
+
 test('cycle: its own type without a fallback field', () => {
     const el = fixture('<u2-input type=cycle><button>a</button></u2-input>');
     equal(el.shadowRoot.querySelector('#input slot').getAttribute('style'), 'display:grid;');
