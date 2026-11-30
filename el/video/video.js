@@ -371,7 +371,7 @@ export default class U2Video extends HTMLElement {
 
     togglePlay() {
         if (this._video.paused) {
-            this._video.play();
+            this._video.play().catch(() => {});
             this.showOverlay(svg.play);
         } else {
             this._video.pause();
@@ -501,8 +501,7 @@ function mirrorPrototypeMembers({
 
     for (let proto = SourceProto; proto && proto !== stopAt; proto = Object.getPrototypeOf(proto)) {
         for (const key of Object.getOwnPropertyNames(proto)) {
-            if (key === 'constructor') continue;
-            if (seen.has(key)) continue;
+            if (key === 'constructor' || seen.has(key)) continue;
             seen.add(key);
 
             if (Object.hasOwn(targetProto, key)) continue;

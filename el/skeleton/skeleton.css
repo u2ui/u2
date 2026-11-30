@@ -32,9 +32,9 @@
     & p:nth-of-type(2n):empty::before { content: "Cras facilisis velit at dui dapibus, quis fermentum urna scelerisque. Sed euismod, sapien eget luctus gravida, lectus justo tincidunt erat."; }
     & p:nth-of-type(3n):empty::before { content: "Integer dictum, purus in varius pharetra, ipsum nisi posuere enim, vitae cursus nisi justo vitae justo."; }
 
-    & :is(td):empty::before { content: "Lorem ipsum"; }
-    & :is(td):nth-of-type(2n):empty::before { content: "Cars facilisis"; }
-    & :is(td):nth-of-type(3n):empty::before { content: "Integer dictum"; }
+    & td:empty::before { content: "Lorem ipsum"; }
+    & td:nth-of-type(2n):empty::before { content: "Cars facilisis"; }
+    & td:nth-of-type(3n):empty::before { content: "Integer dictum"; }
 
     & img {
         border:0;

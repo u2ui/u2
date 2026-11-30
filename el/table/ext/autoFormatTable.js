@@ -66,14 +66,11 @@ export function autoFormatTable(table) {
     for (const col of columns) {
         const allCells = col.cells;
         const bodyCells = allCells.filter(c => c.tagName === 'TD');
-        const headerCell = allCells.find(c => c.tagName === 'TH');
-        
-        if (bodyCells.length === 0) continue;
+        if (!bodyCells.length) continue;
         
         const values = bodyCells.map(c => c.textContent.trim());
         const nonEmptyValues = values.filter(v => v !== '');
-        
-        if (nonEmptyValues.length === 0) continue;
+        if (!nonEmptyValues.length) continue;
 
         // 1. NUMERIC CHECK
         const allNumeric = nonEmptyValues.every(v => !isNaN(v));
@@ -182,7 +179,7 @@ export function autoFormatTable(table) {
         const bodyCells = allCells.filter(c => c.tagName === 'TD');
         const headerCell = allCells.find(c => c.tagName === 'TH');
 
-        if (bodyCells.length === 0) continue;
+        if (!bodyCells.length) continue;
         
         const values = bodyCells.map(c => c.textContent.trim());
         const nonEmptyValues = values.filter(v => v !== '');

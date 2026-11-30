@@ -16,10 +16,10 @@ export async function render(container, data, config) {
 
     // Map types to module functions
     const typeMap = {
-        'line': line,
-        'bar': bar,
-        'pie': pie,
-        'doughnut': donut
+        line,
+        bar,
+        pie,
+        doughnut: donut
     };
 
     // Default to line if type not found, but we need to make sure 'line()' is available.
@@ -38,9 +38,7 @@ export async function render(container, data, config) {
     // })
 
     // Prepare data
-    const columns = cols.map((colName, i) => {
-        return [colName, ...chartData.map(row => row[i])];
-    });
+    const columns = cols.map((colName, i) => [colName, ...chartData.map(row => row[i])]);
 
     // Create a div for the chart
     let chartDiv = container.querySelector('.bb-chart');
@@ -53,7 +51,7 @@ export async function render(container, data, config) {
     const chartConfig = {
         bindto: chartDiv,
         data: {
-            columns: columns,
+            columns,
             type: chartTypeModule // Pass the module function result here
         },
         axis: {

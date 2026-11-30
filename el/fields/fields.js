@@ -62,7 +62,7 @@ export default class U2Fields extends U2Element {
     }
 
     processChildren() {
-        const lightDomNodes = Array.from(this.childNodes).filter(node => 
+        const lightDomNodes = [...this.childNodes].filter(node => 
             node.nodeType !== Node.COMMENT_NODE && 
             !(node.nodeType === Node.TEXT_NODE && node.textContent.trim() === '')
         );
@@ -93,7 +93,7 @@ export default class U2Fields extends U2Element {
             inputSlot.part = 'input';
             wrapperLabel.append(labelSlot, inputSlot);
             this.container.appendChild(wrapperLabel);
-            if (pair.labelNodes.length > 0) {
+            if (pair.labelNodes.length) {
                 labelSlot.assign(...pair.labelNodes);
             } else {
                 const attr = ['aria-label','title','name', 'type'].find(a => pair.inputNode.hasAttribute(a));

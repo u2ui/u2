@@ -65,8 +65,7 @@ function localesFromElement(el) {
 function convertBytes(bytes, options) {
     const { binary = false } = options;
 
-    const locale = options.locale || 'en';
-    const lang = locale.substring(0, 2);
+    const lang = (options.locale || 'en').substring(0, 2);
     
     const base = binary ? 1024 : 1000;
     let compact = binary ?  ["", "Ki", "Mi", "Gi", "Ti", "Pi", "Ei", "Zi", "Yi"] : ["", "k", "M", "G", "T", "P", "E", "Z", "Y"];

@@ -257,8 +257,7 @@ async function loadPage(url, shouldUpdateHistory = true) {
     }
     
     // parse with DOMParser
-    const parser = new DOMParser();
-    const newDoc = parser.parseFromString(html, 'text/html');
+    const newDoc = new DOMParser().parseFromString(html, 'text/html');
     
     document.startViewTransition ? document.startViewTransition(() => morphDocument(newDoc)) : morphDocument(newDoc);
     

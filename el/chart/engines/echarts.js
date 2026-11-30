@@ -35,7 +35,7 @@ export async function render(container, data, config) {
         legend: {
             data: cols
         },
-        series: series
+        series
     };
 
     if (!isPie) {

@@ -27,11 +27,11 @@ document.addEventListener('u2-ico-loaded', (e) => {
  * @returns {string} Combined SVG sprite as a string
  */
 function generateCombinedSvg(icoDir, prefix = '') {
-    if (!iconRegistry.has(icoDir) || iconRegistry.get(icoDir).size === 0) {
+    const icons = iconRegistry.get(icoDir);
+    if (!icons?.size) {
         console.warn(`No icons found for directory: ${icoDir}`);
         return '';
     }
-    const icons = iconRegistry.get(icoDir);
     let sprite = '<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">\n';
     for (const [name, svg] of icons) {
         const prefixedSvg = svg.replace(/<svg([^>]*)>/, `<svg id="${prefix}${name}"$1>`).replace(/>\s+</g, '><');
@@ -69,7 +69,7 @@ window.u2IcoDebug = {
         for (const [dir] of iconRegistry) {
             outputCombinedSvgToConsole(dir);
         }
-        if (iconRegistry.size === 0) {
+        if (!iconRegistry.size) {
             console.log('No icons have been loaded yet. Call u2IcoDebug.outputAllCombinedSvgs() to output all registered icon sets to the console.');
         }
     }

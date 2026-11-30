@@ -98,7 +98,7 @@ export default class U2Alert extends U2Element {
                 </button>
             </div>
         `;
-        this.shadowRoot.querySelector('#close').onclick = () => this.hide();
+        this.shadowRoot.getElementById('close').onclick = () => this.hide();
     }
     static observedAttributes = ['icon', 'variant'];
     attributeChangedCallback(name, oldValue, newValue) {

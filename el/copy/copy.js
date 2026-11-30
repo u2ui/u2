@@ -45,36 +45,34 @@ export default class U2Copy extends HTMLElement {
 
     updateContent() {
         this.innerHTML = '';
-        if (this._targetElement) {
-            let content = this._targetElement.innerHTML;
+        if (!this._targetElement) return;
 
-            // replace all ids with unique ids and if references are made (label[for]) to the original id, replace them with the new id
-            const fragment = document.createRange().createContextualFragment(content);
-            const elements = fragment.querySelectorAll('[id]');
+        // replace all ids with unique ids and if references are made (label[for]) to the original id, replace them with the new id
+        const fragment = document.createRange().createContextualFragment(this._targetElement.innerHTML);
+        const elements = fragment.querySelectorAll('[id]');
 
-            // todo:
-            // aria attributes (e.g. aria-labelledby, aria-describedby, aria-controls, aria-owns, aria-activedescendant, aria-flowto)
-            // svg: use xlink:href, clip-path, mask, fill, stroke, filter, marker, pattern, gradient
-            // headers attribute in table cells
-            // usemap attribute in img
-            // form attribute in input, button, select, textarea, label
-            // href attribute in a, area
-            // list attribute in input elements
+        // todo:
+        // aria attributes (e.g. aria-labelledby, aria-describedby, aria-controls, aria-owns, aria-activedescendant, aria-flowto)
+        // svg: use xlink:href, clip-path, mask, fill, stroke, filter, marker, pattern, gradient
+        // headers attribute in table cells
+        // usemap attribute in img
+        // form attribute in input, button, select, textarea, label
+        // href attribute in a, area
+        // list attribute in input elements
 
-            const idMap = new Map();
-            elements.forEach(element => {
-                const id = element.id;
-                const newId = id + '-' + Math.random().toString(36).substring(2);
-                idMap.set(id, newId);
-                element.id = newId;
-            });
-            fragment.querySelectorAll('[for]').forEach(element => {
-                const newId = idMap.get(element.getAttribute('for'));
-                if (newId) element.setAttribute('for', newId);
-            });
+        const idMap = new Map();
+        elements.forEach(element => {
+            const id = element.id;
+            const newId = id + '-' + Math.random().toString(36).substring(2);
+            idMap.set(id, newId);
+            element.id = newId;
+        });
+        fragment.querySelectorAll('[for]').forEach(element => {
+            const newId = idMap.get(element.getAttribute('for'));
+            if (newId) element.setAttribute('for', newId);
+        });
 
-            this.appendChild(fragment);
-        }
+        this.appendChild(fragment);
     }
 }
 

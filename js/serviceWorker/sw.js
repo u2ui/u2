@@ -147,7 +147,7 @@ async function saveToCache(req, res) {
 }
 
 function isValidResponse(res) {
-  return res && res.status === 200 && res.type === 'basic';
+  return res?.status === 200 && res.type === 'basic';
 }
 
 async function isResponseTooLarge(res) {

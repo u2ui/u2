@@ -54,11 +54,7 @@ export async function render(container, data, config) {
     }
 
     // Chartist options
-    const chartOptions = {
-        ...options
-    };
-
-    const chart = new ChartClass(chartDiv, formattedData, chartOptions);
+    const chart = new ChartClass(chartDiv, formattedData, { ...options });
 
     return {
         destroy() {

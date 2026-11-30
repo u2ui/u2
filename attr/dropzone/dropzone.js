@@ -216,7 +216,7 @@ function startViewTransition(fn){
 function getElementBefore(container, e) {
     const children = [...container.children].filter(child => child !== dnd.dragged);
 
-    if (children.length === 0) return null;
+    if (!children.length) return null;
 
     const mouseX = e.clientX;
     const mouseY = e.clientY;

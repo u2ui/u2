@@ -25,7 +25,7 @@ export async function render(container, data, config) {
     const chart = new Chart(container, {
         data: {
             labels: rows,
-            datasets: datasets
+            datasets
         },
         type: frappeType,
         height: container.clientHeight || 300,

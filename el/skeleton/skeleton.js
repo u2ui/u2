@@ -24,8 +24,7 @@ customElements.get('u2-skeleton') || customElements.define('u2-skeleton', U2Skel
 
 function templateToHtml(template) {
     let placeholderHTML = '';
-    const elements = template.split(' ');
-    elements.forEach(element => {
+    template.split(' ').forEach(element => {
         let [tagName, options] = element.split('(');
         options = options ? options.slice(0, -1) : '';
 

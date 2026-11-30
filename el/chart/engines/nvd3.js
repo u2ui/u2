@@ -1,7 +1,7 @@
 
 export async function render(container, data, config) {
     // Load D3 v3 and NVD3 via script tags sequentially
-    if (!window.d3 || !window.d3.version || !window.d3.version.startsWith('3.')) {
+    if (!window.d3?.version?.startsWith('3.')) {
         await new Promise((resolve, reject) => {
             const script = document.createElement('script');
             script.src = 'https://cdnjs.cloudflare.com/ajax/libs/d3/3.5.17/d3.min.js';
@@ -43,9 +43,7 @@ export async function render(container, data, config) {
 
     // Check if we have multiple columns for bar chart, then use multiBarChart
     let chartType = typeMap[type] || 'lineChart';
-    if (type === 'bar' && cols.length > 1) {
-        chartType = 'multiBarChart';
-    }
+    if (type === 'bar' && cols.length > 1) chartType = 'multiBarChart';
 
     // Prepare data
     let formattedData = [];
@@ -59,15 +57,13 @@ export async function render(container, data, config) {
         }));
     } else {
         // Line/Bar: [{ key: "Series 1", values: [{x, y}, ...] }]
-        formattedData = cols.map((colName, i) => {
-            return {
-                key: colName,
-                values: rows.map((row, j) => ({
-                    x: type === 'line' ? j : row, // Line chart usually needs numeric x or time, bar uses ordinal
-                    y: chartData[j][i]
-                }))
-            };
-        });
+        formattedData = cols.map((key, i) => ({
+            key,
+            values: rows.map((row, j) => ({
+                x: type === 'line' ? j : row, // Line chart usually needs numeric x or time, bar uses ordinal
+                y: chartData[j][i]
+            }))
+        }));
 
         // For discreteBarChart, it expects a single series object inside the array? 
         // No, it expects [{ key: "Cumulative Return", values: [...] }]

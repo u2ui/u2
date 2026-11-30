@@ -61,11 +61,12 @@ export default class U2Rating extends U2Element {
             this.value = this.#stars().indexOf(item) + 1;
         });
         this.addEventListener('keydown', (e)=>{
-            const value = e.key === 'ArrowRight' ? Math.min(this.value + 1, this.#stars().length)
+            const value = e.key === 'ArrowRight' ? Math.min(this.value + 1, this.starsEl.children.length)
                 : e.key === 'ArrowLeft' ? Math.max(this.value - 1, 1)
                 : null;
+            if (value == null) return;
             this.#stars().forEach(star => star.classList.remove('preview'));
-            if (value!=null) this.value = value;
+            this.value = value;
         });
 
     }
@@ -96,11 +97,9 @@ export default class U2Rating extends U2Element {
         this.#value = parseFloat(value);
         this._internals.setFormValue(value);
 
-        if (this.hasAttribute('required') && !value) {
-            this._internals.setValidity({valueMissing: true}, translate('Please select a rating'));
-        } else {
-            this._internals.setValidity({});
-        }
+        this.hasAttribute('required') && !value
+            ? this._internals.setValidity({valueMissing: true}, translate('Please select a rating'))
+            : this._internals.setValidity({});
     }
     get form() { return this._internals.form; }
     static observedAttributes = ['value', 'icon', 'max'];

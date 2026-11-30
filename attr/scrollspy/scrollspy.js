@@ -1,3 +1,4 @@
+import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
 
 class DynamicScrollSpy {
     constructor(navElement) {
@@ -33,7 +34,7 @@ class DynamicScrollSpy {
             }
         }).filter(Boolean);
 
-        if (sections.length === 0) return;
+        if (!sections.length) return;
         const options = {root:null, rootMargin:this.ROOT_MARGIN, threshold: 0.05 };
         const intersections = new Set();
         this.observer = new IntersectionObserver((entries) => {
@@ -64,7 +65,6 @@ class DynamicScrollSpy {
 }
 
 
-import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
 new SelectorObserver({
     on: (navElement) => {
         navElement._scrollspyInstance = new DynamicScrollSpy(navElement);

@@ -107,12 +107,12 @@ export default class U2Code extends HTMLElement {
         return this.isForeign ? 'html' : false;
     }
     setHighlightValue(value){
-        if (!this.libLoaded) this.shadowRoot.querySelector('#code').innerHTML = htmlEncode(value); // fast display and then highlight
+        if (!this.libLoaded) this.shadowRoot.getElementById('code').innerHTML = htmlEncode(value); // fast display and then highlight
         libPromise.then( ({default:hljs})=>{
             this.libLoaded = true;
             const language = this.language;
             requestAnimationFrame(()=>{
-                this.shadowRoot.querySelector('#code').innerHTML = (
+                this.shadowRoot.getElementById('code').innerHTML = (
                     language ?
                       hljs.highlight(value, {language}) :
                       hljs.highlightAuto(value)

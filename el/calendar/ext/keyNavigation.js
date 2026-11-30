@@ -17,8 +17,7 @@ const calendarKeyDownFns = {
 document.addEventListener('keydown', e=>{
     if (e.target.tagName !== 'U2-CALENDAR') return;
 
-    const path = e.composedPath();
-    const actualTarget = path[0];
+    const actualTarget = e.composedPath()[0];
     const calendar = e.target;
 
     if (actualTarget.matches('.grid > *')) {
@@ -41,8 +40,7 @@ document.addEventListener('keydown', e=>{
 document.addEventListener('wheel', e => {
     if (e.target.tagName !== 'U2-CALENDAR') return;
 
-    const path = e.composedPath();
-    const target = path[0];
+    const target = e.composedPath()[0];
 
     if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
     const calendar = e.target;
@@ -58,8 +56,7 @@ document.addEventListener('wheel', e => {
 // move event by one day left or right
 document.addEventListener('keydown', e => {
     const item = e.target.closest('u2-calendar-item');
-    if (!item) return;
-    if (!item.draggable) return;
+    if (!item || !item.draggable) return;
 
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
         const offset = e.key === 'ArrowLeft' ? -1 : 1;

@@ -32,15 +32,13 @@ export async function render(container, data, config) {
     } else {
         // Line/Bar
         // x: rows, y: data column
-        traces = cols.map((colName, i) => {
-            return {
-                x: rows,
-                y: chartData.map(row => row[i]),
-                type: chartType,
-                name: colName,
-                mode: chartType === 'scatter' ? 'lines+markers' : undefined
-            };
-        });
+        traces = cols.map((name, i) => ({
+            x: rows,
+            y: chartData.map(row => row[i]),
+            type: chartType,
+            name,
+            mode: chartType === 'scatter' ? 'lines+markers' : undefined
+        }));
     }
 
     // Create a div for the chart

@@ -51,12 +51,12 @@ export default class U2Time extends HTMLElement {
         let date = this.__date;
         const valid = !isNaN(date);
         if (valid) {
-            const relativeData = types['relative'](this, date);
-            const absoluteData = types['date'](this, date);
+            const relativeData = types.relative(this, date);
+            const absoluteData = types.date(this, date);
             content = this.__type === 'relative' ? relativeData.show : absoluteData.show;
             title = this.__type === 'relative' ? absoluteData.show : relativeData.show;
             clearTimeout(this.__timer);
-            if (relativeData.nextUpdateIn < 2 * 60 * 60 * 1000) this.__timer = setTimeout(() => this.render(), relativeData.nextUpdateIn + 100);
+            if (relativeData.nextUpdateIn < 2 * units.hour) this.__timer = setTimeout(() => this.render(), relativeData.nextUpdateIn + 100);
         }
         this._timeEl.setAttribute('datetime', this.getAttribute('datetime'));
         this._timeEl.setAttribute('title', title);

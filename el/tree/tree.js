@@ -78,6 +78,7 @@ export default class U2Tree extends HTMLElement {
                 ' ':        ()=> this._select(),
                 Home:       ()=> this.root().setFocus(),
             }[e.key];
+            if (fn) { fn(); return e.preventDefault(); }
             // focus next where text starts with the key pressed
             if (/^.$/u.test(e.key)) {
                 const key = e.key.toLowerCase();
@@ -91,7 +92,6 @@ export default class U2Tree extends HTMLElement {
                     current = current.nextFocusable() || this.root();
                 }
             }
-            if (fn) { fn(); e.preventDefault(); }
         });
 
         this.addEventListener('mousedown', e => e.detail >= 2 && e.preventDefault() );  // prevent dbl-click selection
@@ -114,7 +114,7 @@ export default class U2Tree extends HTMLElement {
         this.style.setProperty('--level', myLevel);
 
         // slot subnodes
-        for (const child of this.children) if (child.tagName === this.tagName) child.setAttribute('slot', 'children');
+        for (const child of this.children) if (child.tagName === this.tagName) child.slot = 'children';
         this.role = root === this ? 'tree' : 'treeitem';
 
         // make it selectable if its the root and no other is selected

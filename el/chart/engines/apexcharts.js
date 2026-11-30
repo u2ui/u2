@@ -59,12 +59,10 @@ export async function render(container, data, config) {
         xaxis = undefined; // Not used for pie
     } else {
         // Line/Bar: series is array of objects { name, data }
-        series = cols.map((colName, i) => {
-            return {
-                name: colName,
-                data: chartData.map(row => row[i])
-            };
-        });
+        series = cols.map((name, i) => ({
+            name,
+            data: chartData.map(row => row[i])
+        }));
     }
 
     // Create a div for the chart
@@ -86,8 +84,8 @@ export async function render(container, data, config) {
             height: '100%',
             width: '100%'
         },
-        series: series,
-        xaxis: xaxis,
+        series,
+        xaxis,
         ...(chartType === 'pie' || chartType === 'donut') && { labels }, // an explicit undefined overrides ApexCharts' default and breaks it
         ...sanitizedOptions
     };

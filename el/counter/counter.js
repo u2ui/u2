@@ -88,13 +88,13 @@ const formatters = new Map(); // creating a formatter per frame is expensive
 function format(el, val){
     const digits = el._minDigits || 0;
     const key = digits + (el.noGrouping ? '-' : '+');
-    if (!formatters.has(key)) formatters.set(key, new Intl.NumberFormat(undefined, {
-        style: 'decimal',
+    let f = formatters.get(key);
+    if (!f) formatters.set(key, f = new Intl.NumberFormat(undefined, {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits,
         useGrouping: !el.noGrouping
     }));
-    return formatters.get(key).format(val);
+    return f.format(val);
 }
 
 customElements.get('u2-counter') || customElements.define('u2-counter', U2Counter)

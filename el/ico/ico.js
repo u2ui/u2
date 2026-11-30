@@ -53,46 +53,46 @@ export default class U2Ico extends HTMLElement {
     _handleIcon() {
         // fetch svg if --ui-ico-directory is set
         let icoDir = getComputedStyle(this).getPropertyValue('--u2-ico-dir').trim();
-        if (icoDir && this.hasAttribute('icon')) {
-            const dir = icoDir.slice(1, -1);
-            const name = this.getAttribute('icon');
-            const path = dirTemplateToUrl(dir, name);
+        if (!icoDir || !this.hasAttribute('icon')) return;
 
-            const pathStr = path.toString();
-            if (this._lastLoading === pathStr) return; // prevent multiple requests
-            this._lastLoading = pathStr;
+        const dir = icoDir.slice(1, -1);
+        const name = this.getAttribute('icon');
+        const path = dirTemplateToUrl(dir, name);
+
+        const pathStr = path.toString();
+        if (this._lastLoading === pathStr) return; // prevent multiple requests
+        this._lastLoading = pathStr;
+
+        requestAnimationFrame(()=>{
+            this.setAttribute('state','loading')
+        });
+
+        loadSvgString(path).then(svg=>{
+            // if (path.origin !== location.origin) {} todo: sanitize svg
+
+            svg = svg.replace(/<!--.*?-->/gs, ''); // remove comments
+            svg = svg.replace(/<!DOCTYPE.*?>/gs, ''); // remove doctype
+            svg = svg.replace(/<\?xml.*?\?>/gs, ''); // remove xml header
 
             requestAnimationFrame(()=>{
-                this.setAttribute('state','loading')
+                this.innerHTML = svg; // requestAnimationFrame??
+                this.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id')); // remove ids
+                const svgEl = this.firstElementChild;
+                if (!svgEl.hasAttribute('viewBox')) { // SF Symbol
+                    const width = parseFloat(svgEl.getAttribute('width')) || 24;
+                    const height = parseFloat(svgEl.getAttribute('height')) || 24;
+                    svgEl.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+                }
+                ['xmlns','xmlns:xlink','version','class'].forEach(attr=>svgEl.removeAttribute(attr));
+                svgEl.ariaHidden = true;
+                this.setAttribute('state','loaded');
+                this.dispatchEvent(new CustomEvent('u2-ico-loaded', {bubbles: true, composed: true}));
             });
 
-            loadSvgString(path).then(svg=>{
-                // if (path.origin !== location.origin) {} todo: sanitize svg
-
-                svg = svg.replace(/<!--.*?-->/gs, ''); // remove comments
-                svg = svg.replace(/<!DOCTYPE.*?>/gs, ''); // remove doctype
-                svg = svg.replace(/<\?xml.*?\?>/gs, ''); // remove xml header
-
-                requestAnimationFrame(()=>{
-                    this.innerHTML = svg; // requestAnimationFrame??
-                    this.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id')); // remove ids
-                    const svgEl = this.firstElementChild;
-                    if (!svgEl.hasAttribute('viewBox')) { // SF Symbol
-                        const width = parseFloat(svgEl.getAttribute('width')) || 24;
-                        const height = parseFloat(svgEl.getAttribute('height')) || 24;
-                        svgEl.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
-                    }
-                    ['xmlns','xmlns:xlink','version','class'].forEach(attr=>svgEl.removeAttribute(attr));
-                    svgEl.ariaHidden = true;
-                    this.setAttribute('state','loaded');
-                    this.dispatchEvent(new CustomEvent('u2-ico-loaded', {bubbles: true, composed: true}));
-                });
-
-            }).catch(err=>{
-                console.error(err, this);
-                requestAnimationFrame(() => this.setAttribute('state','fail')); // after 'loading', which waits for the frame too
-            });
-        }
+        }).catch(err=>{
+            console.error(err, this);
+            requestAnimationFrame(() => this.setAttribute('state','fail')); // after 'loading', which waits for the frame too
+        });
     }
 
 }

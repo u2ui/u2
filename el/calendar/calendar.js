@@ -271,15 +271,16 @@ export default class U2Calendar extends U2Element {
     const finalEnd = new Date(Math.min(viewEnd.getTime(), eventEnd.getTime()));
 
     // Process each week
+    const DAY = 86400000;
     while (current <= finalEnd) {
       // Calculate days since view start
-      const daysSinceStart = Math.floor((current - viewStart) / (1000 * 60 * 60 * 24));
+      const daysSinceStart = Math.floor((current - viewStart) / DAY);
       const row = Math.floor(daysSinceStart / 7);
       const col = daysSinceStart % 7;
 
       // Calculate how many days until the end of the week or event, whichever comes first
       const daysRemainingInWeek = 6 - col;
-      const daysUntilEventEnd = Math.ceil((finalEnd - current) / (1000 * 60 * 60 * 24));
+      const daysUntilEventEnd = Math.ceil((finalEnd - current) / DAY);
       const span = Math.min(daysRemainingInWeek, daysUntilEventEnd) + 1;
 
       // Add the week segment

@@ -316,12 +316,8 @@ document.documentElement.addEventListener('contextmenu', e=>{
 
     rootEl.querySelector('button').focus();
 
-    let top  = e.clientY + 2;
-    let left = e.clientX + 2;
-    top  = Math.min(innerHeight - rootEl.offsetHeight, top);
-    left = Math.min(innerWidth  - rootEl.offsetWidth, left);
-    rootEl.style.top  = top+'px';
-    rootEl.style.left = left+'px';
+    rootEl.style.top  = Math.min(innerHeight - rootEl.offsetHeight, e.clientY + 2) + 'px';
+    rootEl.style.left = Math.min(innerWidth  - rootEl.offsetWidth, e.clientX + 2) + 'px';
 });
 
 

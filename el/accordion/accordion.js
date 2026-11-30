@@ -58,7 +58,7 @@ export default class U2Accordion extends U2Element {
         </style>
         <div id=items role=presentation></div>
         `;
-        this.items = this.shadowRoot.querySelector('#items').children;
+        this.items = this.shadowRoot.getElementById('items').children;
         this._onClick = this._onClick.bind(this);
         this._onKeyDown = this._onKeyDown.bind(this);
         this.mutationObserver = new MutationObserver(() => this._build());
@@ -86,7 +86,7 @@ export default class U2Accordion extends U2Element {
     }
 
     _build() {
-        const container = this.shadowRoot.querySelector('#items');
+        const container = this.shadowRoot.getElementById('items');
         const icon = this.getAttribute('icon') || 'expand-more';
 
         let hLevel = 6;

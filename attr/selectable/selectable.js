@@ -1,4 +1,5 @@
 import { SelectionManager } from './SelectionManager.js';
+import { SelectorObserver } from '../../js/SelectorObserver/SelectorObserver.js';
 
 
 const managers = new WeakMap();
@@ -23,5 +24,4 @@ function init(el) {
     return managers.get(el) ?? create(el);
 }
 
-import { SelectorObserver } from '../../js/SelectorObserver/SelectorObserver.js';
 new SelectorObserver({ on: init, off: destroy }).observe('[u2-selectable]');

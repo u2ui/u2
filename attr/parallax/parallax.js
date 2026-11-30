@@ -1,5 +1,6 @@
 /* Copyright (c) 2016 Tobias Buschor https://goo.gl/gl0mbf | MIT License https://goo.gl/HgajeK */
 
+import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
 
 const pool = new Map();
 function add(el){
@@ -10,7 +11,7 @@ function add(el){
 }
 function remove(el){
     pool.delete(el);
-    if (pool.size === 0) removeGlobalListeners();
+    if (!pool.size) removeGlobalListeners();
 }
 
 const styEl = document.createElement('style');
@@ -107,7 +108,6 @@ function vpRectWithoutTransform(el){
     return rect;
 }
 
-import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
 new SelectorObserver({
     on: (el) => add(el).connect(),
     off: (el) => remove(el)

@@ -91,7 +91,7 @@ const escapeHtml = str => str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;',
 
 function getText(el, key) {
     const lang = langOf(el);
-    return translations[key][lang] ?? translations[key]['en'] ?? key;
+    return translations[key][lang] ?? translations[key].en ?? key;
 }
 function langOf(el) {
     return (el.closest('[lang]')?.getAttribute('lang') || navigator.language || 'en').substring(0,2);

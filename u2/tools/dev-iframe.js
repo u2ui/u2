@@ -123,7 +123,7 @@ class DevIframe extends HTMLElement {
             `;
 
         const frame = shadow.querySelector('iframe');
-        const form = shadow.querySelector('#tools');
+        const form = shadow.getElementById('tools');
     
         form.addEventListener('change', e => {
             template ? this.loadDoc(template.innerHTML) : this.loadUrl(frame.src);
@@ -136,7 +136,7 @@ class DevIframe extends HTMLElement {
     loadDoc(doc) { this.load({doc}); }
     load({url,doc} = {}) {
         const shadow = this.shadowRoot;
-        const form = shadow.querySelector('#tools');
+        const form = shadow.getElementById('tools');
         const frame = shadow.querySelector('iframe');
 
         const data = Object.fromEntries(new FormData(form));
@@ -169,9 +169,9 @@ class DevIframe extends HTMLElement {
                 const jsEl = document.querySelector('script.main');
                 const cssEl = document.querySelector('style.main');
 
-                htmlEl && shadow.querySelector('#html').setForeignElement(htmlEl);
-                jsEl && shadow.querySelector('#js').setForeignElement(jsEl);
-                cssEl && shadow.querySelector('#css').setForeignElement(cssEl);
+                htmlEl && shadow.getElementById('html').setForeignElement(htmlEl);
+                jsEl && shadow.getElementById('js').setForeignElement(jsEl);
+                cssEl && shadow.getElementById('css').setForeignElement(cssEl);
             }
         });
 

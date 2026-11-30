@@ -10,7 +10,7 @@ const paraxBg = {
     },
     remove(element){
         if (!pool.delete(element)) return; // never added (it was not rendered)
-        pool.size === 0 && removeListeners();
+        !pool.size && removeListeners();
     },
     positionize(){
         //requestAnimationFrame(()=>{

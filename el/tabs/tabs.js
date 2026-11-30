@@ -56,8 +56,8 @@ export default class U2Tabs extends HTMLElement {
         this._onKeyDown = this._onKeyDown.bind(this);
         this._update = this._update.bind(this);
 
-        this._tabsSlot = shadowRoot.querySelector('#tabs');
-        this._panelsSlot = shadowRoot.querySelector('#panels');
+        this._tabsSlot = shadowRoot.getElementById('tabs');
+        this._panelsSlot = shadowRoot.getElementById('panels');
         this._tabsSlot.addEventListener('slotchange', this._update);
         this._panelsSlot.addEventListener('slotchange', this._update);
         this._tabsSlot.addEventListener('click', this._onTitleClick);

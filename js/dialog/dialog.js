@@ -172,8 +172,7 @@ export function scope(defaults){
 // close dialog on backdrop-click if it has the backdropClose-class / deprecated "closedby" is the future
 addEventListener('click', event=>{
     const el = event.composedPath()[0]; // composedPath: real target, also inside shadow DOM
-    if (el.tagName !== 'DIALOG') return;
-    if (!el.classList.contains('backdropClose')) return;
+    if (el.tagName !== 'DIALOG' || !el.classList.contains('backdropClose')) return;
     const rect = el.getBoundingClientRect();
     if (rect.top <= event.clientY && event.clientY <= rect.bottom && rect.left <= event.clientX && event.clientX <= rect.right) return;
     el.close();

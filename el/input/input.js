@@ -16,10 +16,6 @@ class TypeHandler {
 }
 
 // Concrete Handlers
-class TextHandler extends TypeHandler {
-    get fallback() { return '<input type=text>'; }
-}
-
 class TextareaHandler extends TypeHandler {
     get fallback() { return '<textarea></textarea>'; }
 }
@@ -216,7 +212,7 @@ class CheckboxHandler extends TypeHandler {
 
     init() {
         setTimeout(() => {
-            const checkbox = this.shadow.querySelector('#checkbox');
+            const checkbox = this.shadow.getElementById('checkbox');
             const on = this.element.getAttribute('on') ?? 'on';
             const off = this.element.getAttribute('off') ?? '';
 
@@ -240,7 +236,7 @@ class CheckboxHandler extends TypeHandler {
     }
 
     cleanup() {
-        const checkbox = this.shadow.querySelector('#checkbox');
+        const checkbox = this.shadow.getElementById('checkbox');
         checkbox?.removeEventListener('change', this.changeHandler);
     }
 }
@@ -363,7 +359,7 @@ class FileHandler extends TypeHandler {
     }
 
     showPreview() {
-        const preview = this.shadow.querySelector('#previewTable');
+        const preview = this.shadow.getElementById('previewTable');
         preview.innerHTML = '';
 
         for (let file of this.realInput.files) {
@@ -410,7 +406,7 @@ class FileHandler extends TypeHandler {
 
 // Type Registry
 const TYPE_REGISTRY = {
-    text: TextHandler,
+    text: TypeHandler,
     textarea: TextareaHandler,
     select: SelectHandler,
     stepper: StepperHandler,
@@ -543,7 +539,7 @@ export default class U2Input extends U2Element {
         }
 
         // create a fallback if there is no content
-        const HandlerClass = TYPE_REGISTRY[type] ?? TextHandler;
+        const HandlerClass = TYPE_REGISTRY[type] ?? TypeHandler;
         if (!mainSlot.assignedElements().length) {
             const handler = new HandlerClass(this, this.shadowRoot);
             this.innerHTML += handler.fallback;

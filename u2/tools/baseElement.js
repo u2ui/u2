@@ -36,9 +36,7 @@ export class BaseElement extends HTMLElement {
                         //this.requestUpdate();
 
                         // Call onChange callback if defined
-                        if (options.onChange) {
-                            options.onChange.call(this, value, oldValue);
-                        }
+                        options.onChange?.call(this, value, oldValue);
                     }
                 },
                 enumerable: true,
@@ -89,7 +87,7 @@ export class BaseElement extends HTMLElement {
         const originalMethod = Object.getPrototypeOf(this)[name];
         const baseMethod = BaseElement.prototype[name];
         if (originalMethod && originalMethod !== baseMethod) {
-            this['_' + 'user' + name[0].toUpperCase() + name.slice(1)] = originalMethod.bind(this);
+            this['_user' + name[0].toUpperCase() + name.slice(1)] = originalMethod.bind(this);
         }
     }
     #wrapLifecycleCallbacks() {
@@ -112,9 +110,7 @@ export class BaseElement extends HTMLElement {
         this.requestUpdate();
 
         // then the subclass callback, if any
-        if (this._userConnectedCallback) {
-            this._userConnectedCallback();
-        }
+        this._userConnectedCallback?.();
     }
 
     disconnectedCallback() {
@@ -122,9 +118,7 @@ export class BaseElement extends HTMLElement {
         this.#mutationObserver?.disconnect();
 
         // then the subclass callback, if any
-        if (this._userDisconnectedCallback) {
-            this._userDisconnectedCallback();
-        }
+        this._userDisconnectedCallback?.();
     }
 
     attributeChangedCallback(name, oldValue, newValue) {
@@ -143,9 +137,7 @@ export class BaseElement extends HTMLElement {
         }
 
         // then the subclass callback, if any
-        if (this._userAttributeChangedCallback) {
-            this._userAttributeChangedCallback(name, oldValue, newValue);
-        }
+        this._userAttributeChangedCallback?.(name, oldValue, newValue);
     }
 
     #setupMutationObserver() {
@@ -176,7 +168,7 @@ export class BaseElement extends HTMLElement {
 
         requestAnimationFrame(() => {
             this.#isRendering = false;
-            if (this.render) { this.render(); }
+            this.render?.();
         });
     }
 
