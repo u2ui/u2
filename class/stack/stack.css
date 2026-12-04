@@ -1,0 +1,7 @@
+.u2-stack {
+    --u2-Gap: var(--gap, 1rem);
+    display: flex;
+    flex-direction: column;
+    gap: var(--u2-Gap);
+}
+.u2-stack > * { margin: 0; }
