@@ -1,5 +1,5 @@
 .u2-badge {
-    background-color:var(--color-dark, CanvasText);
+    background-color:var(--color, CanvasText);
     color:var(--color-bg, Canvas);
 
     display:inline-flex;

@@ -282,6 +282,11 @@ Stand: 2026-08-31. Zwei statische projektweite Audit-Durchgänge plus wenige Chr
 - [ ] **Tour-Polling durch zielgerichtete Observer ersetzen:** Zusätzlich zu Scroll/Resize läuft dauerhaft ein 200-ms-Interval. Target/Info mit ResizeObserver beobachten und Updates in einem Frame bündeln. [`js/Tour/Tour.js`](js/Tour/Tour.js#L93)
 - [ ] **`transition: all` aus bewegten Overlays entfernen:** Dropzone/Spotlight animieren damit unbeabsichtigt jede Property und erschweren Reduced Motion. Nur transform/position/size gezielt animieren und Mediaquery respektieren. [`attr/dropzone/dropzone.js`](attr/dropzone/dropzone.js#L359) [`js/Tour/Tour.js`](js/Tour/Tour.js#L77)
 
+## Ideen / Breaking Changes für u2 v2
+
+- [x] **`u2-badge`: `--color` statt `--color-dark` verwenden:** `background-color: var(--color, CanvasText)` statt `--color-dark`, damit Badges per `style="--color:var(--red)"` gefärbt werden können und Themes sie frei stylen können (z. B. Soft-Tinted mit `color-mix()` oder Outlined, ohne `style="background:..."` per `!important` überschreiben zu müssen). [`class/badge/badge.css`](class/badge/badge.css#L2)
+- [x] **`.u2-unstyle:is(:hover, :focus)` Spezifität absichern:** `button.u2-unstyle` verliert auf `:hover`/`:focus` leicht gegen normale Button-Regeln (z. B. `button:hover`), sodass Konsumenten aktuell `.u2-unstyle.u2-unstyle.u2-unstyle:is(:hover, :focus)` als Workaround brauchen (`color: unset` ergänzt). [`class/unstyle/unstyle.css`](class/unstyle/unstyle.css#L13)
+
 ## Bereits ausgeführte Audit-Checks
 
 - [x] Zweiter vertiefter statischer Sweep über Observer/Positionierung, Attribute, Form-/Layout-Elemente, Dialog/Contextmenu/Tour, Chart/Code/Video und Cookiebanner; neue Punkte mit dem ersten Durchgang dedupliziert.

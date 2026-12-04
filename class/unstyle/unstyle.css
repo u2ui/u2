@@ -12,4 +12,5 @@
 }
 .u2-unstyle.u2-unstyle.u2-unstyle:is(:hover,:focus) {
     background-color:unset;
+    color: unset;
 }
