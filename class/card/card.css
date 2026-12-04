@@ -8,7 +8,7 @@
 }
 .u2-card > :not(img, video, hr) {
     margin: 0;
-    padding: var(--gap);
+    padding: var(--gap, 1rem);
 }
 .u2-card > hr {
     margin-block:0;
