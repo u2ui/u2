@@ -1,6 +1,6 @@
 .u2-grid {
     --u2-Items-width: 11rem;
-    --u2-Gap: 1rem;
+    --u2-Gap: var(--gap, 1rem);
     --u2-Col-gap: var(--u2-Gap);
     --u2-Row-gap: var(--u2-Gap);
     display: grid;
