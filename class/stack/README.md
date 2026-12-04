@@ -29,6 +29,11 @@ Vertical stack layout with consistent gap
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/class/stack/stack.css" rel=stylesheet>
 ```
 
+## Demos
+
+[test.html](http://gcdn.li/u2ui/u2@main/class/stack/tests/test.html)  
+[minimal.html](http://gcdn.li/u2ui/u2@main/class/stack/tests/minimal.html)  
+
 ## About
 
 - MIT License, Copyright (c) 2022 <u2> (like all repositories in this organization)

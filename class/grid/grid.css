@@ -15,7 +15,7 @@
     */
 }
 
-.u2-grid > * { margin: 0; }
+:where(.u2-grid > *) { margin: 0; }
 
 table.u2-grid {
     display: grid;

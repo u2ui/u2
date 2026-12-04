@@ -4,4 +4,4 @@
     flex-direction: column;
     gap: var(--u2-Gap);
 }
-.u2-stack > * { margin: 0; }
+:where(.u2-stack > *) { margin: 0; }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>u2-stack Tests</title>
+    <script src="../../../u2/tests/test-init.js" type=module async></script>
+
+    <link rel=stylesheet href="../../../css/classless/full.css">
+    <link rel=stylesheet href="../../../css/classless/simple.css">
+
+    <link rel=stylesheet href="../stack.css">
+    <link rel=stylesheet href="../../width/width.css">
+    <link rel=stylesheet href="../../flex/flex.css">
+    <link rel=stylesheet href="../../card/card.css">
+<body>
+
+<section>
+    <h2>.u2-stack</h2>
+    <div class=u2-stack>
+        <p>Paragraph 1</p>
+        <p>Paragraph 2</p>
+        <p>Paragraph 3</p>
+    </div>
+</section>
+
+<section>
+    <h2>Global --gap vs. local --u2-Gap</h2>
+    <div class=u2-stack style="--gap: 2rem">
+        <div class=u2-card><div>Outer gap: 2rem</div></div>
+        <div class=u2-stack style="--u2-Gap: .4rem">
+            <div class=u2-card><div>Local --u2-Gap: .4rem</div></div>
+            <div class=u2-card><div>Tight pair</div></div>
+        </div>
+        <div class=u2-card><div>Back to 2rem</div></div>
+    </div>
+</section>
+
+<section>
+    <h2>Combined with .u2-width & .u2-flex</h2>
+    <div class=u2-stack>
+        <div class=u2-width style="--width: 24rem; border: 1px dashed">Centered .u2-width child</div>
+        <div class=u2-flex>
+            <button>Action 1</button>
+            <button>Action 2</button>
+            <button>Action 3</button>
+        </div>
+    </div>
+</section>
