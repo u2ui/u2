@@ -26,7 +26,7 @@ https://github.com/u2ui/u2
 - **scrollspy** - Make a navigation that changes the `active` class based on the scroll position.
 - **selectable** - Makes a container with selectable items. <div u2-selectable=".selector">
 - **skin** - Scoped theme. `[u2-skin=myskin] { --color: red }` — derived tokens recalculate automatically. Sets `background-color: var(--color-bg)` and `color: var(--color-text)`.
-- **store** - Persists form/input values using localStorage (form[id] / input[name] as keys)
+- **store** - Persists form/input values in sessionStorage or localStorage (form[id] / input[name] as keys)
 
 **`class/`** - CSS-only utilities via class names
 
@@ -35,6 +35,7 @@ https://github.com/u2ui/u2
 - **flex** - Most wanted flexbox case
 - **grid** - Most wanted grid case
 - **reset** - A class to reset Styles (beta) *(beta)*
+- **stack** - Vertical stack layout with consistent gap
 - **table** - Better tables
 - **unstyle** - Unstyle elements e.g. buttons
 - **width** - The main width of your layout
@@ -79,7 +80,7 @@ https://github.com/u2ui/u2
 - **time** - The better time-element, e.g. live changing relative dates
 - **toc** - Automatically generate a Navigation by using the headings of the document.
 - **tooltip** - Bind to target as child or via aria-labelledby
-- **tree** - Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`; `draggable` (DnD), `tristate` (checkbox tree)
+- **tree** - Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`
 - **typewriter** - Simple typewriter element
 - **video** - Video-element with controls and keyboard shortcuts.
 
@@ -175,3 +176,8 @@ All other color tokens are **automatically computed** via `color-mix()` and `okl
 ```
 
 `--accent` defaults to `--color` but can be set independently for e.g. focus rings.
+
+### Spacing tokens: `--gap` vs. `--u2-Gap`
+
+- `--gap` (global, inherited, default `1rem`): controls overall design density for the page or a subtree (`u2-card`, `dialog`, and all layout classes).
+- `--u2-Gap` (local, component-scoped, defaults to `var(--gap, 1rem)`): overrides the gap on a single `u2-flex`, `u2-stack`, `u2-grid`, or `u2-table` without inheriting into nested children — and works uniformly for non-native gaps like `u2-table` cell padding (`--u2-Row-gap` / `--u2-Col-gap` for per-axis control).

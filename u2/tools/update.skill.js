@@ -140,6 +140,11 @@ function generateSkillContent(repos) {
 
         \`--accent\` defaults to \`--color\` but can be set independently for e.g. focus rings.
 
+        ### Spacing tokens: \`--gap\` vs. \`--u2-Gap\`
+
+        - \`--gap\` (global, inherited, default \`1rem\`): controls overall design density for the page or a subtree (\`u2-card\`, \`dialog\`, and all layout classes).
+        - \`--u2-Gap\` (local, component-scoped, defaults to \`var(--gap, 1rem)\`): overrides the gap on a single \`u2-flex\`, \`u2-stack\`, \`u2-grid\`, or \`u2-table\` without inheriting into nested children — and works uniformly for non-native gaps like \`u2-table\` cell padding (\`--u2-Row-gap\` / \`--u2-Col-gap\` for per-axis control).
+
 
     `).trim() + '\n';
 }
