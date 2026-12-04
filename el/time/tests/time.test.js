@@ -87,6 +87,7 @@ test('an invalid language falls back to English', () => {
 test('relative times update themselves', async () => {
     const el = fixture(`<u2-time lang=en datetime="${new Date(Date.now() - 58500).toISOString()}"></u2-time>`);
     const before = out(el);
-    await until(() => out(el) !== before, () => `from "${before}" on (now "${out(el)}")`, 3000);
+    truthy(before !== '1 minute ago', `starts before 1 minute ("${before}")`);
+    await until(() => out(el) === '1 minute ago', () => `from "${before}" on (now "${out(el)}")`, 3000);
     equal(out(el), '1 minute ago');
 });
