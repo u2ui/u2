@@ -1,6 +1,6 @@
 @layer normalize {
 
-html {
+html, :host {
     /* compatibility *
     --hsl-h: 210; /* blue hue * /
     --hsl-s: 90%; /* saturation * /
@@ -54,7 +54,7 @@ html {
 
 }
 
-html, [u2-skin] {
+html, :host, [u2-skin] {
 
     color-scheme: light dark;
 
