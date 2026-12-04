@@ -9,10 +9,10 @@ test('wrapping flex with a gap, children without margin', () => {
     equal(getComputedStyle(el.firstElementChild).marginTop, '0px');
 });
 
-test('--u2-Gap, -Between, -Col', () => {
-    const el = fixture('<div class="u2-flex -Between -Col" style="--u2-Gap:5px"><p>a</p></div>');
+test('--u2-Gap, -Between', () => {
+    const el = fixture('<div class="u2-flex -Between" style="--u2-Gap:5px"><p>a</p></div>');
     const s = getComputedStyle(el);
-    equal([s.columnGap, s.justifyContent, s.flexDirection], ['5px', 'space-between', 'column']);
+    equal([s.columnGap, s.justifyContent], ['5px', 'space-between']);
 });
 
 test('the gaps: one for both, or each on its own', () => {

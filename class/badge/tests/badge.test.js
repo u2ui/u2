@@ -18,6 +18,7 @@ test('empty: a small dot', () => {
 test('colors from the tokens, with system colors as fallback', () => {
     const s = style('<span class=u2-badge>x</span>');
     truthy(s.backgroundColor !== s.color, 'readable');
+    equal(style('<span class=u2-badge style="--color:rgb(255, 0, 0)">x</span>').backgroundColor, 'rgb(255, 0, 0)');
 });
 
 test('a longer text grows it, the line height stays tight', () => {
