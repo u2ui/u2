@@ -20,3 +20,17 @@ test('the corners of the first and last part follow the card', () => {
     equal(getComputedStyle(card.firstElementChild).borderTopLeftRadius, '12px');
     equal(getComputedStyle(card.lastElementChild).borderBottomRightRadius, '12px');
 });
+
+test('dialog and popover children are not padded by the card', () => {
+    const card = fixture('<div class=u2-card style="--gap:37px"><div>a</div><dialog>d</dialog><div popover>p</div></div>');
+    equal(getComputedStyle(card.firstElementChild).padding, '37px');
+    truthy(getComputedStyle(card.querySelector('dialog')).padding !== '37px', 'dialog does not get card padding');
+    truthy(getComputedStyle(card.querySelector('[popover]')).padding !== '37px', 'popover does not get card padding');
+});
+
+test('child padding/margin reset has zero specificity and yields to author rules', () => {
+    const root = fixture('<div><style>.flush { padding: 0; margin-top: 7px; }</style><div class=u2-card style="--gap:20px"><div class=flush>a</div></div></div>');
+    const el = root.querySelector('.flush');
+    equal(getComputedStyle(el).padding, '0px', 'class padding wins over :where()');
+    equal(getComputedStyle(el).marginTop, '7px', 'class margin wins over :where()');
+});

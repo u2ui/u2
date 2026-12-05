@@ -286,6 +286,8 @@ Stand: 2026-08-31. Zwei statische projektweite Audit-Durchgänge plus wenige Chr
 
 - [x] **`u2-badge`: `--color` statt `--color-dark` verwenden:** `background-color: var(--color, CanvasText)` statt `--color-dark`, damit Badges per `style="--color:var(--red)"` gefärbt werden können und Themes sie frei stylen können (z. B. Soft-Tinted mit `color-mix()` oder Outlined, ohne `style="background:..."` per `!important` überschreiben zu müssen). [`class/badge/badge.css`](class/badge/badge.css#L2)
 - [x] **`.u2-unstyle:is(:hover, :focus)` Spezifität absichern:** `button.u2-unstyle` verliert auf `:hover`/`:focus` leicht gegen normale Button-Regeln (z. B. `button:hover`), sodass Konsumenten aktuell `.u2-unstyle.u2-unstyle.u2-unstyle:is(:hover, :focus)` als Workaround brauchen (`color: unset` ergänzt). [`class/unstyle/unstyle.css`](class/unstyle/unstyle.css#L13)
+- [ ] **`<details>` / `<summary>` Pfeil & Animation überarbeiten:** `summary::after` (aktuell `float: right` + `content: '▾'`) und Auf-/Zuklapp-Animation (`::details-content`) modernisieren. [`css/classless/more.css`](css/classless/more.css#L277)
+- [ ] **`enhance.js` ShadowRoot-Kaskade bei spät geladenen `class/*.css`:** `addCss()` hängt dynamisch nachgeladene Sheets per `adoptedStyleSheets.push()` ans Ende — dadurch überschreibt z. B. `.u2-grid { --u2-Gap: ... }` `(0,1,0)` gleich-spezifische Regeln in früher geladenen App-Sheets (`:where(#panel) .-module-boxes`). Besser vor App-Sheets einfügen oder `u2`-Klassen in `@layer` legen. [`u2/enhance.js`](u2/enhance.js#L46)
 
 ## Bereits ausgeführte Audit-Checks
 

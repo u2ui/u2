@@ -84,6 +84,26 @@
                 <img src="https://picsum.photos/800/600?random=1" alt="x" loading=lazy width=800 height=600>
             </a>
         </li>
+        <li class=u2-card style="flex: 1 0 12rem;">
+            <h2>Card 6</h2>
+            <div class=-body>
+                Direct <code>&lt;dialog&gt;</code> and <code>[popover]</code> children stay unstyled by the card.
+            </div>
+            <div style="background:#0001">
+                <div class=u2-flex style="--u2-Gap:.5rem">
+                    <button onclick="this.closest('.u2-card').querySelector('dialog').showModal()">Dialog</button>
+                    <button popovertarget="card-pop">Popover</button>
+                </div>
+            </div>
+            <dialog>
+                <h3>Dialog inside card</h3>
+                <p>Centered and with its own padding.</p>
+                <form method=dialog><button>Close</button></form>
+            </dialog>
+            <div id="card-pop" popover>
+                Popover inside card.
+            </div>
+        </li>
     </ul>
 
 </section>
