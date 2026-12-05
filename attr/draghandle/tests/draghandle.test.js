@@ -31,6 +31,25 @@ test('a handle inside a shadow root', () => {
     equal(inner.getAttribute('draggable'), 'false');
 });
 
+test('a move that reports a pressed button without a press still arms the container', () => {
+    const item = fixture('<div draggable=false><i u2-draghandle>h</i><p>content</p></div>');
+    item.querySelector('i').dispatchEvent(new PointerEvent('pointermove', { bubbles: true, composed: true, buttons: 1 }));
+    equal(item.getAttribute('draggable'), 'true');
+    move(document.body);
+});
+
+test('while pressed, leaving the handle keeps the container draggable', () => {
+    const item = fixture('<div draggable=false><i u2-draghandle>h</i><p>content</p></div>');
+    const handle = item.querySelector('i');
+    handle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, buttons: 1 }));
+    equal(item.getAttribute('draggable'), 'true', 'armed by the press itself');
+    move(item.querySelector('p'));
+    equal(item.getAttribute('draggable'), 'true', 'still, the pointer is pressed');
+    document.dispatchEvent(new PointerEvent('pointerup'));
+    move(item.querySelector('p'));
+    equal(item.getAttribute('draggable'), 'false', 'released');
+});
+
 test('a handle has the grab cursor', () => {
     equal(getComputedStyle(fixture('<div draggable=false><i u2-draghandle>h</i></div>').firstElementChild).cursor, 'grab');
 });
