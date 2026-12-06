@@ -7,7 +7,7 @@ export default class U2Pagination extends HTMLElement {
 
     // the grid makes all items as wide as the widest; the current page's is always there and shown
     #fits() {
-        const cell = this.#ul?.querySelector('[aria-current]')?.parentNode.offsetWidth;
+        const cell = this.#ul?.querySelector('[aria-current]')?.parentNode.getBoundingClientRect().width;
         return cell ? Math.floor(this.clientWidth / cell) : 0;
     }
 
@@ -90,6 +90,8 @@ export default class U2Pagination extends HTMLElement {
             this.#ul = this.querySelector('ul');
         }
         const ul = this.#ul;
+        // every item as wide as the last page's number, whichever pages show: else the width it measures changes with them
+        ul.style.setProperty('--digits', String(this.total).length);
 
         // [page, rel] per link, null for a cut
         const items = [[current - 1, 'prev'], ...this.#calculatePages().map(page => page && [page]), [current + 1, 'next']];

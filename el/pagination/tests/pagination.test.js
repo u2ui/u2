@@ -162,3 +162,12 @@ test('without href: buttons, the arrows at the ends disabled', async () => {
     el.setAttribute('href', '#p{page}');
     equal(el.querySelector('[aria-current]').tagName, 'A');
 });
+
+test('fits without overflow: the items as wide as the last page, whichever show', async () => {
+    for (const width of [301, 333, 397, 452, 517, 603]) {
+        const el = fixture(`<u2-pagination total=2503 current=40 style="width:${width}px; font-size:15.3px" lang=en></u2-pagination>`);
+        await frame(); await frame();
+        const ul = el.querySelector('ul').getBoundingClientRect().width;
+        truthy(ul <= el.getBoundingClientRect().width, `width ${width}: list ${ul} wider than the element`);
+    }
+});

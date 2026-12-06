@@ -24,6 +24,9 @@ u2-pagination {
         border: 0;
         background: none;
         font: inherit;
+        font-variant-numeric: tabular-nums;
+        box-sizing: content-box;
+        min-inline-size: calc(var(--digits, 1) * 1ch);
         text-decoration: none;
         color: inherit;
         text-align: center;
