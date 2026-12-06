@@ -18,23 +18,29 @@ u2-pagination {
     }
 
     /* also the fallback links, before or without js: in a row and as high as the items */
-    & a {
+    & :is(a, button) {
         display: inline-block;
         padding: calc(var(--gap, 1rem) / 2) var(--gap, 1rem);
+        border: 0;
+        background: none;
+        font: inherit;
         text-decoration: none;
         color: inherit;
         text-align: center;
     }
+    & button:enabled {
+        cursor: pointer;
+    }
 
-    & a[href]:hover {
+    & :is(a[href], button:enabled):hover {
         background: var(--color-light, color-mix(in srgb, CanvasText, Canvas 88%));
     }
 
-    & a[aria-disabled] {
+    & :is(a[aria-disabled], button:disabled) {
         opacity: .4;
     }
 
-    & a[aria-current="page"] {
+    & [aria-current="page"] {
         font-weight: bold;
         background: var(--color, CanvasText);
         color: var(--color-bg, Canvas);

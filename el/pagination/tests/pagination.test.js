@@ -101,16 +101,26 @@ test('the focus stays on the same link while it renders anew', async () => {
     equal(document.activeElement, el.querySelector('a[rel=next]'));
 });
 
+test('buttons: the focus stays on the arrow, at the end on the current page', async () => {
+    const el = fixture('<u2-pagination total=5 current=3 style="width:1000px" lang=en></u2-pagination>');
+    await frame(); await frame();
+    el.querySelector('li:last-child > button').focus();
+    el.setAttribute('current', '4');
+    equal(document.activeElement, el.querySelector('li:last-child > button'));
+    el.setAttribute('current', '5');
+    equal(document.activeElement, el.querySelector('[aria-current]'));
+});
+
 test('accessible, wide and narrow (with cuts)', async () => {
     accessible(await pagination('total=5 current=1'));
     accessible(await pagination('total=50 current=25', 400));
 });
 
-test('defaults: href ?page={page}, total 1', async () => {
+test('defaults: no href (buttons), total 1', async () => {
     const el = fixture('<u2-pagination lang=en></u2-pagination>');
     await frame();
-    equal([el.href, el.total, el.current], ['?page={page}', 1, 1]);
-    equal(el.querySelector('a[aria-current]').getAttribute('href'), '?page=1');
+    equal([el.href, el.total, el.current], [null, 1, 1]);
+    equal(el.querySelector('[aria-current]').tagName, 'BUTTON');
 });
 
 test('a click beside the links announces nothing', async () => {
@@ -137,4 +147,18 @@ test('an unknown language: English; no is Norwegian Bokmål', async () => {
     const [xx, no] = root.querySelectorAll('nav');
     equal(xx.ariaLabel, 'Pagination');
     truthy(no.ariaLabel && no.ariaLabel !== 'Pagination', no.ariaLabel);
+});
+
+test('without href: buttons, the arrows at the ends disabled', async () => {
+    const el = fixture('<u2-pagination total=3 current=1 style="width:1000px" lang=en></u2-pagination>');
+    await frame(); await frame();
+    equal([...el.querySelectorAll('li > *')].map(b => b.tagName), ['BUTTON', 'BUTTON', 'BUTTON', 'BUTTON', 'BUTTON']);
+    truthy(el.querySelector('li:first-child > button').disabled && !el.querySelector('li:last-child > button').disabled, 'prev off, next on');
+    equal(el.current, 1);
+    const got = [];
+    el.addEventListener('u2-pagination-change', e => got.push(e.detail.page));
+    el.querySelector('button[data-page="3"]').click();
+    equal(got, [3]);
+    el.setAttribute('href', '#p{page}');
+    equal(el.querySelector('[aria-current]').tagName, 'A');
 });

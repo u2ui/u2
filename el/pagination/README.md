@@ -4,6 +4,7 @@ Page number navigation with customizable URL patterns
 ## Features
 
 - Shows as many pages as fit its width; all items are equally wide
+- Without `href` the pages are buttons, for lists loaded in place: handle `u2-pagination-change`
 - `{page}` in `href` may be URL-encoded (`%7Bpage%7D`), as URL APIs leave it
 - Its content is the fallback until it runs (or without JavaScript), then replaced:
   ```html
@@ -13,7 +14,7 @@ Page number navigation with customizable URL patterns
   </u2-pagination>
   ```
 - At either end an arrow is disabled, not removed. To hide it, keep its place:
-  `u2-pagination a[aria-disabled] { visibility: hidden }`
+  `u2-pagination :is([aria-disabled], :disabled) { visibility: hidden }`
 - Labels in 21 languages, following the closest `lang` attribute, else the browser's language
 
 ## Usage

@@ -22,7 +22,7 @@ export default class U2Pagination extends HTMLElement {
     }
 
     #handleClick = e => {
-        const target = e.target.closest('a[data-page]');
+        const target = e.target.closest('[data-page]');
         if (!target) return;
         const event = new CustomEvent('u2-pagination-change', {
             detail: { page: +target.dataset.page, previous: this.current },
@@ -31,7 +31,8 @@ export default class U2Pagination extends HTMLElement {
         if (!this.dispatchEvent(event)) e.preventDefault();
     };
 
-    get href() { return this.getAttribute('href') || '?page={page}'; }
+    // without href: buttons, for pages loaded in place (u2-pagination-change)
+    get href() { return this.getAttribute('href'); }
     get total() { return +this.getAttribute('total') || 1; }
     get current() { return Math.max(1, Math.min(+this.getAttribute('current') || this.#detectCurrentPage(), this.total)); }
 
@@ -39,6 +40,7 @@ export default class U2Pagination extends HTMLElement {
     #url(page) { return this.href.replace(/\{page\}|%7Bpage%7D/gi, page); }
 
     #detectCurrentPage() {
+        if (!this.href) return 1;
         for (let page = 1; page <= this.total; page++) {
             const url = new URL(this.#url(page), location.href).href;
             if (location.href === url || location.href.startsWith(url + '#')) return page;
@@ -61,17 +63,22 @@ export default class U2Pagination extends HTMLElement {
         return [1, ...pages, total];
     }
 
-    #updateLink(a, page, rel, current) {
+    // a link to the page, or without href a button
+    #updateItem(li, page, rel, current) {
+        const tag = this.href == null ? 'button' : 'a';
+        let el = li.firstElementChild;
+        if (el?.localName !== tag) li.replaceChildren(el = document.createElement(tag));
         const label = { prev: '←', next: '→' }[rel];
         const off = page < 1 || page > this.total; // an arrow at either end: disabled, not gone
-        off ? a.removeAttribute('href') : a.href = this.#url(page);
-        a.innerHTML = label ? `<span aria-hidden="true">${label}</span>` : page;
-        off ? delete a.dataset.page : a.dataset.page = page;
-        a.role = off ? 'link' : null; // without href it would be no link, its label and state unannounced
-        a.ariaDisabled = off ? 'true' : null;
-        a.ariaLabel = text(this, rel ?? 'page').replace('{i}', page);
-        rel ? a.rel = rel : a.removeAttribute('rel');
-        a.ariaCurrent = page === current ? 'page' : null;
+        el.innerHTML = label ? `<span aria-hidden="true">${label}</span>` : page;
+        off ? delete el.dataset.page : el.dataset.page = page;
+        el.ariaLabel = text(this, rel ?? 'page').replace('{i}', page);
+        el.ariaCurrent = page === current ? 'page' : null;
+        if (tag === 'button') return Object.assign(el, { type: 'button', disabled: off });
+        off ? el.removeAttribute('href') : el.href = this.#url(page);
+        el.role = off ? 'link' : null; // without href it would be no link, its label and state unannounced
+        el.ariaDisabled = off ? 'true' : null;
+        rel ? el.rel = rel : el.removeAttribute('rel');
     }
 
     render(again = true) {
@@ -87,18 +94,17 @@ export default class U2Pagination extends HTMLElement {
         // [page, rel] per link, null for a cut
         const items = [[current - 1, 'prev'], ...this.#calculatePages().map(page => page && [page]), [current + 1, 'next']];
 
-        // focus follows its link, not its position: the same arrow, or the same page
+        // focus follows its item, not its position: the same arrow while it leads on (the first or last item), or the same page
         const f = this.contains(document.activeElement) && document.activeElement;
-        const key = f && (f.rel ? `a[rel=${f.rel}][href]` : `a[data-page="${f.dataset.page}"]:not([rel])`);
+        const arrow = f && (f.parentNode === ul.firstChild ? 'first' : f.parentNode === ul.lastChild ? 'last' : '');
+        const key = f && (arrow ? `li:${arrow}-child > [data-page]` : `li:not(:first-child, :last-child) > [data-page="${f.dataset.page}"]`);
 
         // update or create list items, kept for the focus
         items.forEach((item, i) => {
             const li = ul.children[i] ?? ul.appendChild(document.createElement('li'));
             li.ariaHidden = item ? null : 'true'; // a cut: no empty item in the list for screen readers
             if (!item) return li.textContent = '…';
-            let a = li.querySelector('a');
-            if (!a) li.replaceChildren(a = document.createElement('a'));
-            this.#updateLink(a, item[0], item[1], current);
+            this.#updateItem(li, item[0], item[1], current);
         });
 
         // remove surplus items
