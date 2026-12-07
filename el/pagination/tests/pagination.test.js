@@ -41,9 +41,9 @@ test('narrow: first, last and a window around the current page, cuts in between'
 
 test('near the start or end only one cut', async () => {
     const start = items(await pagination('total=50 current=2', 400));
-    truthy(/^< 1 \[2\] 3 .* … 50 >$/.test(start), start);
+    truthy(/^< 1 \[2\] 3 (.* )?… 50 >$/.test(start), start);
     const end = items(await pagination('total=50 current=49', 400));
-    truthy(/^< 1 … .* \[49\] 50 >$/.test(end), end);
+    truthy(/^< 1 …( .*)? 48 \[49\] 50 >$/.test(end), end);
 });
 
 test('renders anew when its width allows another number', async () => {
