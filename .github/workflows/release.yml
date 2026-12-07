@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - package.json
+  workflow_dispatch: # by hand: publishes the current version if npm lacks it
 
 jobs:
   test:
@@ -52,4 +53,5 @@ jobs:
 
       - name: npm publish
         if: steps.check.outputs.new == 'true'
-        run: npm publish --access public
+        # a prerelease (2.0.0-beta.7) goes to "next", so "latest" stays the stable one
+        run: npm publish --access public ${{ contains(steps.version.outputs.version, '-') && '--tag next' || '' }}
