@@ -104,7 +104,9 @@ export default class U2Rte extends HTMLElement {
 
     #sync() {
         const html = this.#source.read().html;
-        this.textarea.value = this.#codec.serialize(html);
+        // nothing in it is empty, not an empty paragraph: as a textarea, and for `required`
+        const empty = !this.editor.textContent.trim() && !this.editor.querySelector('img, svg, canvas, video, audio, iframe, object, embed, math, hr, table');
+        this.textarea.value = empty ? '' : this.#codec.serialize(html);
     }
 
     #emitInput(event) {

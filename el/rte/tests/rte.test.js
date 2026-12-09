@@ -21,6 +21,20 @@ test('it takes part in the form through the textarea', async () => {
     equal(new FormData(form).get('body'), '<p>x</p>');
 });
 
+test('an editor with nothing in it is empty, not an empty paragraph', async () => {
+    const el = fixture(markup('<p>x</p>'));
+    await ready(el);
+    el.editor.firstElementChild.replaceChildren(document.createElement('br'));
+    el.editor.dispatchEvent(new InputEvent('input', {bubbles: true}));
+    equal(el.textarea.value, '');
+    el.editor.firstElementChild.replaceChildren('y');
+    el.editor.dispatchEvent(new InputEvent('input', {bubbles: true}));
+    equal(el.textarea.value, '<p>y</p>');
+    el.editor.firstElementChild.replaceChildren(Object.assign(document.createElement('img'), {alt: ''}));
+    el.editor.dispatchEvent(new InputEvent('input', {bubbles: true}));
+    truthy(el.textarea.value.includes('<img'), 'a picture alone is something');
+});
+
 test('value: setting it writes the editor', async () => {
     const el = fixture(markup());
     await ready(el);
