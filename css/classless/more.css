@@ -42,7 +42,7 @@ input:is([type=radio], [type=checkbox]) {
 
     width: 1.3em;
 	height: 1.3em;
-	flex-grow:0;
+	flex:none; /* a fixed size: never squeezed in a flex row */
     vertical-align: -15%;
 	background-color: #fff;
 	border: var(--control-border-width, 1px) solid var(--color-line, currentColor);
