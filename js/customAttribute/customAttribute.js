@@ -18,7 +18,7 @@ export const registryFor = (node, name) => rootFor(node, name)?.[KEY] ?? null;
 
 export class CustomAttributeRegistry {
     #defs = new Map(); // name → definition
-    #on = new Map(); // name → WeakSet of the elements connected, for the names with a lifecycle
+    #on = new Map(); // name → WeakMap of the elements connected → their cleanup, for the names with a lifecycle
     #waiting = new Map(); // name → Promise.withResolvers() of whenDefined()
     #listeners = new Map(); // 'type' or 'type capture' → names with a handler for it
     #roots = new Set();
@@ -38,15 +38,16 @@ export class CustomAttributeRegistry {
     }
 
     /**
-     * Defines `name` (with a hyphen, as custom elements have one), at once for the elements that have it:
-     * - connected(el, value): the element has the attribute, in a root this registry watches
-     * - changed(el, value, old): its value changed
-     * - disconnected(el): it lost the attribute or left
+     * Defines `name` (with a hyphen, as custom elements have one; aria-* belongs to ARIA), at once for the
+     * elements that have it:
+     * - connected(el, value): the element has the attribute, in a root this registry watches; returns
+     *   the cleanup, called when it loses the attribute or leaves
+     * - changed(el, value, old): its value changed; without it, cleaned up and connected again
      * - events: {type(event, el)}, delegated from the root to the closest element with the attribute
      * - capture: the events in the capture phase, before the elements' own listeners
      */
     define(name, definition) {
-        if (!name.includes('-')) throw new DOMException(`"${name}" is not a valid custom attribute name`, 'SyntaxError');
+        if (!name.includes('-') || name.startsWith('aria-')) throw new DOMException(`"${name}" is not a valid custom attribute name`, 'SyntaxError');
         if (this.#defs.has(name)) throw new DOMException(`"${name}" has already been defined`, 'NotSupportedError');
         this.#defs.set(name, definition);
         // one listener per event type for all names, on each root
@@ -56,8 +57,8 @@ export class CustomAttributeRegistry {
             this.#listeners.set(key, [name]);
             for (const root of this.#roots) this.#listen(root, key);
         }
-        if (definition.connected || definition.changed || definition.disconnected) {
-            this.#on.set(name, new WeakSet());
+        if (definition.connected || definition.changed) {
+            this.#on.set(name, new WeakMap());
             this.#selector = [...this.#on.keys()].map(n => `[${n}]`).join();
             for (const root of this.#roots) {
                 this.#watch(root);
@@ -118,8 +119,11 @@ export class CustomAttributeRegistry {
         if (!this.#watches(el)) return;
         if (!el.hasAttribute(name)) return this.#disconnect(el, name); // removed, as the element might be later
         if (!this.#on.get(name).has(el)) return this.#connect(el, name);
-        const value = el.getAttribute(name);
-        if (value !== old) call(this.#defs.get(name).changed, el, value, old);
+        const value = el.getAttribute(name), def = this.#defs.get(name);
+        if (value === old) return;
+        if (def.changed) return call(def.changed, el, value, old);
+        this.#disconnect(el, name);
+        this.#connect(el, name);
     }
 
     #each(node, fn) {
@@ -136,20 +140,19 @@ export class CustomAttributeRegistry {
     #connect(el, name) {
         const on = this.#on.get(name);
         if (on.has(el) || registryFor(el, name) !== this) return; // a nearer registry defines it
-        on.add(el);
-        call(this.#defs.get(name).connected, el, el.getAttribute(name));
+        on.set(el, call(this.#defs.get(name).connected, el, el.getAttribute(name)));
     }
 
     #disconnect(el, name) {
-        if (!this.#on.get(name).delete(el)) return;
-        call(this.#defs.get(name).disconnected, el);
+        const on = this.#on.get(name), cleanup = on.get(el);
+        if (on.delete(el)) call(cleanup);
     }
 }
 
 // one failing callback must not stop the others, nor the event
 function call(fn, ...args) {
     if (!fn) return;
-    try { fn(...args); } catch (error) { reportError(error); }
+    try { return fn(...args); } catch (error) { reportError(error); }
 }
 
 /** The registry of the document: shared by every copy of u2, the first one creates it. */

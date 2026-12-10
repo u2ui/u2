@@ -56,9 +56,8 @@ const log = text => quiet || (out.textContent += text + '\n', out.scrollTop = ou
 const name = el => el.id || el.textContent.trim().slice(0, 20);
 
 customAttributes.define('x-note', {
-    connected: (el, value) => log(`connected  ${name(el)}  ${value}`),
+    connected: (el, value) => (log(`connected  ${name(el)}  ${value}`), () => log(`cleaned up ${name(el)}`)),
     changed: (el, value, old) => log(`changed    ${name(el)}  ${old} → ${value}`),
-    disconnected: el => log(`disconnected ${name(el)}`),
     events: { click: (e, el) => log(`click      ${name(el)}  (from ${e.target.localName})`) },
 });
 

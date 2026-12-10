@@ -8,9 +8,8 @@ const unique = () => `x-attr${++n}`;
 /** A definition that logs its lifecycle as "+id", "~id=value", "-id". */
 function logged(log, more = {}) {
     return {
-        connected: (el, value) => log.push(`+${el.id}${value ? '=' + value : ''}`),
+        connected: (el, value) => (log.push(`+${el.id}${value ? '=' + value : ''}`), () => log.push('-' + el.id)),
         changed: (el, value) => log.push(`~${el.id}=${value}`),
-        disconnected: el => log.push('-' + el.id),
         ...more,
     };
 }
@@ -25,8 +24,9 @@ test('the document has a registry, on a symbol every copy of u2 finds', () => {
     equal(document[Symbol.for('u2.customAttributes')], customAttributes);
 });
 
-test('a name needs a hyphen and is defined once: the first definition wins', () => {
+test('a name needs a hyphen, not aria-, and is defined once: the first definition wins', () => {
     throws(() => customAttributes.define('plain', {}), DOMException);
+    throws(() => customAttributes.define('aria-x', {}), DOMException);
     const name = unique(), first = {};
     customAttributes.define(name, first);
     throws(() => customAttributes.define(name, {}), DOMException);
@@ -42,6 +42,14 @@ test('whenDefined() resolves once it is defined', async () => {
     customAttributes.define(name, {});
     await tick();
     truthy(done);
+});
+
+test('without changed, a new value cleans up and connects again', async () => {
+    const name = unique(), log = [], p = fixture(`<p id=a ${name}=1></p>`);
+    customAttributes.define(name, {connected: (el, value) => (log.push('+' + value), () => log.push('-' + value))});
+    p.setAttribute(name, "2");
+    await flush();
+    equal(log, ['+1', '-1', '+2']);
 });
 
 test('connected for the elements already there, at once', () => {

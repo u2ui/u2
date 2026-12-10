@@ -30,6 +30,7 @@ XSS attacks are prevented by disallowing the `javascript:` protocol.
 ## Note
 
 Always offer an A-Tag with the same link. Screen readers do not recognize that this is a link!
+The pointer cursor is set by a style in the document's head: inside a shadow root, add `:where([u2-href]){cursor:pointer}` yourself.
 
 ## About
 

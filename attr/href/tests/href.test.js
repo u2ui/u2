@@ -8,7 +8,7 @@ function stubOpen() {
     after(() => window.open = open);
     return calls;
 }
-const click = (el, init = {}) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, ...init }));
+const click = (el, init = {}) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, cancelable: true, button: 0, ...init })); // composed, as real clicks are
 const resetHash = () => history.replaceState(null, '', location.pathname + location.search);
 
 test('a click anywhere on the element follows the url', () => {
@@ -61,6 +61,56 @@ test('javascript: urls are never followed', () => {
     click(row);
     equal(calls.length, 0);
     truthy(!window.u2HrefHacked);
+});
+
+test('inside a shadow root: found there, its interactive content keeps its click', () => {
+    resetHash();
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' });
+    root.innerHTML = '<div u2-href="#shadow"><span>x</span><button>b</button></div>';
+    click(root.querySelector('button'));
+    equal(location.hash, '', 'a button inside');
+    click(root.querySelector('span'));
+    equal(location.hash, '#shadow');
+});
+
+test('a shadow root with a registry of its own defining u2-href: this one stays out', async () => {
+    resetHash();
+    const { CustomAttributeRegistry } = await import('../../../js/customAttribute/customAttribute.js');
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' }), own = new CustomAttributeRegistry(), got = [];
+    own.define('u2-href', { events: { click: (e, el) => got.push(el.id) } });
+    own.initialize(root);
+    root.innerHTML = '<div id=own u2-href="#nope">x</div>';
+    click(root.firstChild);
+    equal(got, ['own']);
+    equal(location.hash, '');
+});
+
+test('the definition is exported: a shadow root defines it in its own registry', async () => {
+    resetHash();
+    const [{ CustomAttributeRegistry }, { default: href }] = await Promise.all([import('../../../js/customAttribute/customAttribute.js'), import('../href.js')]);
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' }), own = new CustomAttributeRegistry();
+    own.define('u2-href', href);
+    own.initialize(root);
+    root.innerHTML = '<div u2-href="#own-registry">x</div>';
+    click(root.firstChild);
+    equal(location.hash, '#own-registry');
+});
+
+test('another copy of the module: one window, not two', async () => {
+    await import('../href.js?another-copy');
+    const calls = stubOpen();
+    click(fixture('<div u2-href="#once">x</div>'), { ctrlKey: true });
+    equal(calls.length, 1);
+});
+
+test('resolved against <base>; an invalid url is no link', () => {
+    const calls = stubOpen();
+    const base = document.head.appendChild(Object.assign(document.createElement('base'), { href: 'https://example.com/dir/' }));
+    after(() => base.remove());
+    click(fixture('<div u2-href="page" u2-href-target=_blank>x</div>'));
+    equal(calls[0]?.[0], 'https://example.com/dir/page');
+    click(fixture('<div u2-href="http://[bad" u2-href-target=_blank>x</div>'));
+    equal(calls.length, 1);
 });
 
 test('the element shows a pointer', () => {
