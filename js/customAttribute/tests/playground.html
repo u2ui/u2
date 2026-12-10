@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>customAttribute playground</title>
+    <script src="../../../u2/auto.js" type=module async></script>
+    <style>
+    [x-note] { outline: 2px dashed var(--color, teal); outline-offset: 2px; }
+    #log { block-size: 14rem; overflow: auto; font-family: monospace; white-space: pre; }
+    </style>
+</head>
+<body>
+<main class=u2-width>
+
+<h1>customAttribute</h1>
+<p>Attributes defined like custom elements: one registry per root, the first definition wins.</p>
+
+<h2>Lifecycle and events</h2>
+<p><code>x-note</code> logs when an element gets, changes or loses it, and a click on it.</p>
+<div id=area>
+    <p x-note=one>A paragraph with <code>x-note=one</code>, <b>click into it</b>.</p>
+</div>
+<p>
+    <button id=add>Add one</button>
+    <button id=change>Change the last</button>
+    <button id=drop>Remove the attribute of the last</button>
+    <button id=remove>Remove the last</button>
+</p>
+
+<h2>A shadow root with a registry of its own</h2>
+<p>Inside it, <code>x-note</code> has a definition of its own: the document's leaves it alone.</p>
+<div id=host></div>
+
+<h2>Another copy of the module</h2>
+<p>Imported from another url, as another version of u2 would be: it finds the same registry, its define is not taken.</p>
+<button id=copy>Import a second copy and try to define x-note</button>
+
+<h2>Performance</h2>
+<p>
+    <button id=many>Add 10 000 elements with x-note</button>
+    <button id=clicks>Dispatch 10 000 clicks</button>
+    <button id=quiet>Mute the log</button>
+</p>
+
+<h2>Log</h2>
+<div id=log class=u2-card></div>
+
+</main>
+<script type=module>
+import { customAttributes, CustomAttributeRegistry } from '../customAttribute.js';
+
+const out = document.getElementById('log');
+let quiet = false;
+const log = text => quiet || (out.textContent += text + '\n', out.scrollTop = out.scrollHeight);
+const name = el => el.id || el.textContent.trim().slice(0, 20);
+
+customAttributes.define('x-note', {
+    connected: (el, value) => log(`connected  ${name(el)}  ${value}`),
+    changed: (el, value, old) => log(`changed    ${name(el)}  ${old} → ${value}`),
+    disconnected: el => log(`disconnected ${name(el)}`),
+    events: { click: (e, el) => log(`click      ${name(el)}  (from ${e.target.localName})`) },
+});
+
+const area = document.getElementById('area');
+let count = 1;
+const last = () => area.querySelector('[x-note]:last-of-type') ?? area.lastElementChild;
+document.getElementById('add').onclick = () => area.insertAdjacentHTML('beforeend', `<p x-note=n${++count}>Paragraph ${count}</p>`);
+document.getElementById('change').onclick = () => last()?.setAttribute('x-note', 'changed' + Date.now() % 1000);
+document.getElementById('drop').onclick = () => last()?.removeAttribute('x-note');
+document.getElementById('remove').onclick = () => area.lastElementChild?.remove();
+
+// its own registry, its own definition
+const root = document.getElementById('host').attachShadow({ mode: 'open' });
+const own = new CustomAttributeRegistry();
+own.initialize(root);
+root.innerHTML = '<p x-note=inside style="--color:crimson; outline:2px dashed crimson">In the shadow root, <b>click</b></p>';
+own.define('x-note', {
+    connected: (el, value) => log(`shadow: connected ${value}`),
+    events: { click: () => log('shadow: click, the document\'s definition not asked') },
+});
+
+document.getElementById('copy').onclick = async () => {
+    const copy = await import('../customAttribute.js?copy=' + Date.now());
+    log(`copy: same registry: ${copy.customAttributes === customAttributes}`);
+    try { copy.customAttributes.define('x-note', {}); }
+    catch (error) { log(`copy: define x-note: ${error.name}, the first one stays`); }
+};
+
+document.getElementById('quiet').onclick = e => {
+    quiet = !quiet;
+    e.target.textContent = quiet ? 'Unmute the log' : 'Mute the log';
+};
+document.getElementById('many').onclick = async () => {
+    const was = quiet;
+    quiet = true;
+    const box = document.createElement('div');
+    box.innerHTML = '<span x-note=m></span>'.repeat(10000);
+    const start = performance.now();
+    area.append(box);
+    await new Promise(resolve => setTimeout(resolve)); // the mutation records are handled by now
+    const added = performance.now() - start;
+    box.remove();
+    await new Promise(resolve => setTimeout(resolve));
+    quiet = was;
+    log(`10 000 connected in ${added.toFixed(1)} ms, disconnected in ${(performance.now() - start - added).toFixed(1)} ms`);
+};
+document.getElementById('clicks').onclick = () => {
+    const was = quiet;
+    quiet = true;
+    const target = area.querySelector('[x-note] b') ?? area.querySelector('[x-note]');
+    const start = performance.now();
+    for (let i = 0; i < 10000; i++) target.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    quiet = was;
+    log(`10 000 clicks delegated in ${(performance.now() - start).toFixed(1)} ms`);
+};
+</script>
+</body>
+</html>

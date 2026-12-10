@@ -663,6 +663,14 @@
       "deprecated": false,
       "css": false,
       "js": true
+    },
+    "customAttribute": {
+      "name": "customAttribute",
+      "description": "Custom attributes, defined like custom elements (beta)",
+      "beta": true,
+      "deprecated": false,
+      "css": false,
+      "js": true
     }
   },
   "theme": {

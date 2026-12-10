@@ -47,6 +47,21 @@ test('link editor: a caret inside a link edits the whole link', () => withLink(
     }
 ));
 
+test('link editor: Ctrl/Cmd+click opens a link, a plain click edits it', () => withLink(
+    ({surface}) => {
+        surface.element.innerHTML = '<p><a href="https://example.com/">one</a> two</p>';
+        const a = surface.element.querySelector('a'), opened = [], open = window.open;
+        window.open = (...args) => opened.push(args);
+        try {
+            truthy(a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true})), 'a plain click is left alone');
+            equal(opened.length, 0);
+            a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, ctrlKey: true}));
+            a.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, metaKey: true}));
+            equal(opened.map(([href]) => href).join(), 'https://example.com/,https://example.com/');
+        } finally { window.open = open; }
+    }
+));
+
 // Emptying the address is how a link goes: a button for it would be a second way
 // to say the same thing.
 test('link editor: clearing the address takes the link away', () => withLink(

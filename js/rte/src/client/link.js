@@ -124,7 +124,16 @@ export function linkEditor({
             const state = editors.get(editor);
             if (!state) throw new DOMException('The link extension is not set up', 'InvalidStateError');
             const following = follows(surface, () => follow(state, surface), () => close(state, surface));
+            // An editable link does not follow a click, so Ctrl/Cmd+click opens it, as in other editors.
+            const open = event => {
+                const a = (event.ctrlKey || event.metaKey) && event.target.closest?.('a[href]');
+                if (!a || !surface.element.contains(a)) return;
+                event.preventDefault();
+                state.document.defaultView?.open(a.href, '_blank', 'noopener');
+            };
+            surface.element.addEventListener('click', open);
             return {dispose() {
+                surface.element.removeEventListener('click', open);
                 following.dispose();
                 state.views.delete(surface);
             }};
