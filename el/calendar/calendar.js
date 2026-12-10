@@ -304,7 +304,7 @@ export default class U2Calendar extends U2Element {
 
 
 
-class U2CalendarItem extends U2Element {
+export class U2CalendarItem extends U2Element {
   static observedAttributes = ['start', 'end'];
 
   constructor() {
@@ -411,9 +411,5 @@ function getTimeFormatter(localeTag, options = { hour: '2-digit', minute: '2-dig
   return __u2_timeFormatterCache.get(key)
     ?? __u2_timeFormatterCache.set(key, new Intl.DateTimeFormat(localeTag, options)).get(key);
 }
-
-
-customElements.get('u2-calendar') || customElements.define('u2-calendar', U2Calendar);
-customElements.get('u2-calendar-item') || customElements.define('u2-calendar-item', U2CalendarItem);
 
 export const extraElements = { 'u2-calendar-item': U2CalendarItem };

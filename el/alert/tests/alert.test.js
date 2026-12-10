@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import * as alerts from '../alert.js';
+customElements.define('u2-alert', alerts.default);
 
 const icon = el => el.shadowRoot.querySelector('[name=icon] u2-ico')?.getAttribute('icon');
 const role = el => el.shadowRoot.getElementById('container').role;

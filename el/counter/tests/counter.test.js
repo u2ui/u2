@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
-import '../counter.js';
+import U2Counter from '../counter.js';
+customElements.define('u2-counter', U2Counter);
 
 const value = el => Number(el.textContent.replace(/[^\d.-]/g, ''));
 

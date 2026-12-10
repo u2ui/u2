@@ -1,7 +1,8 @@
 import { test, truthy, equal, near, fixture, until, frame, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
-import '../splitpanel.js';
+import U2Splitpanel from '../splitpanel.js';
+customElements.define('u2-splitpanel', U2Splitpanel);
 await importCss(new URL('../splitpanel.css', import.meta.url).href);
 
 const dividers = el => [...el.shadowRoot.querySelectorAll('[part=divider]')];

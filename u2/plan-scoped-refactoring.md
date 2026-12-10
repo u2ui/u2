@@ -18,9 +18,9 @@ geht — auch wenn beide eine andere u2-Version fahren.
 | [`u2/auto.js`](auto.js) | unverändert im Verhalten, benutzt intern `enhance` |
 | [`u2/tests/enhance.test.js`](tests/enhance.test.js) | Browser-Test (`node u2/tools/test.mjs enhance`), 1 bekannte Lücke als todo |
 
-`enhance` bindet `css/norm/norm.css` und `css/base/base.css` automatisch ein. Elemente definieren
-sich weiterhin selbst global, aber mit Guard (`customElements.get(tag) || define(...)`) — deshalb
-wirft eine zweite u2-Version nicht mehr.
+`enhance` bindet `css/norm/norm.css` und `css/base/base.css` automatisch ein. Elemente registrieren
+sich nicht mehr selbst, sie exportieren nur ihre Klasse (Phase 3, erledigt). Das Definieren übernehmen
+`auto.js`/`enhance`, `use*()` und `el()` aus `u2.js`; wer ein Element direkt lädt, ruft `customElements.define` selbst auf.
 
 ### Zwei Regeln, die daraus folgen
 
@@ -74,7 +74,7 @@ auf einer fremden Seite, plus CSP-Problem. Das CSS daneben ist harmlos, es häng
 **b) Doppelinstallation.** Lädt die Kundenseite dasselbe Attribut aus ihrer Version, hängen zwei
 Listener-Sätze am Dokument → doppelte Confirm-Dialoge, doppelte Drops. Der realistische Alltagsfall.
 
-**c) Version-Hijack.** Wer zuerst lädt, gewinnt — wie bei Elementen vor Phase 3.
+**c) Version-Hijack.** Wer zuerst lädt, gewinnt — wie bei Elementen vor Phase 3 (inzwischen erledigt).
 
 **Billiger Zwischenschritt (nicht breaking, ~16 Einzeiler):** ein Idempotenz-Guard pro Attribut, das
 Gegenstück zu `customElements.get()` — ein Symbol am `document`, die zweite Kopie installiert nicht.
@@ -91,37 +91,7 @@ sauber. `dropzone` sucht seine Zonen per [`document.querySelectorAll('[u2-dropzo
 was in einen Shadow-Root nicht hineinsieht — die Events kommen per `composedPath` an, die
 Buchhaltung nicht.
 
-### 2. Phase 3 — Selbstregistrierung entfernen (die letzte Lücke)
-
-Die eine verbleibende rote Zeile im Browser-Test: `el/ico/ico.js` registriert sich weiterhin in
-`window.customElements`.
-
-**Was es bringt:** Ladereihenfolge wird egal. Heute gilt: lädt das **Panel zuerst**, definiert es
-`u2-ico` aus seiner Version global; danach sieht das u2 der Kundenseite den Namen belegt,
-überspringt still — und **die Kundenseite bekommt die Panel-Version**. Kein Fehler, kein Hinweis.
-Umgekehrt (Kunde zuerst) ist alles korrekt.
-
-**Was es kostet:** nicht die 16 Repo-Seiten, die ein Element-JS direkt per Script-Tag laden
-(98 weitere gehen über `auto.js` und wären unberührt), sondern dass
-
-```html
-<script src="…/el/buttongroup/buttongroup.js" type=module async></script>
-```
-
-das **dokumentierte Installations-Snippet** ist — [`u2/tools/update.repos.json.js:159`](tools/update.repos.json.js#L159)
-generiert es in jedes README. Neu wäre:
-
-```html
-<link href="…/el/buttongroup/buttongroup.css" rel=stylesheet>
-<script type=module>
-import U2Buttongroup from '…/el/buttongroup/buttongroup.js';
-customElements.define('u2-buttongroup', U2Buttongroup);
-</script>
-```
-
-Das ist ein Breaking Change: 41 Dateien, plus READMEs und SKILL.md neu generieren.
-
-### 3. CSS-Reihenfolge — zwei Wege, der zweite ist besser
+### 2. CSS-Reihenfolge — zwei Wege, der zweite ist besser
 
 Adoptierte Sheets kommen **nach** den Tree-Styles. `use()` macht darum `unshift` statt `push` — der
 Kind-Sheet landet vorne, egal wann er eintrifft. Solange ein Vater sein CSS aber als Tree-`<style>`
@@ -155,7 +125,7 @@ Beides selten, beides dokumentierbar.
 **Weg B macht Weg A überflüssig** — bis auf den Parse-Gewinn, der ein eigener, unabhängiger
 Optimierungsschritt bleibt.
 
-### 4. Ältere Browser
+### 3. Ältere Browser
 
 Ohne Scoped Registries fällt `enhance` auf `customElements` zurück und alles verhält sich wie
 bisher — kein Fehler, aber auch keine Isolation. Der Fallback bleibt, weil `auto.js` über `enhance`

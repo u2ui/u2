@@ -17,7 +17,10 @@ The textarea remains the form control, fallback, and canonical serialized value.
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/rte/rte.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/rte/rte.js" type=module async></script>
+<script type=module>
+import U2Rte from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/rte/rte.js";
+customElements.define("u2-rte", U2Rte);
+</script>
 ```
 
 ## Demos

@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
-import '../typewriter.js';
+import U2Typewriter from '../typewriter.js';
+customElements.define('u2-typewriter', U2Typewriter);
 
 const typed = el => [...el.querySelectorAll('.-Symbol.-Active')].map(s => s.firstChild.textContent).join('');
 

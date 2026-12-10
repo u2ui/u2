@@ -22,7 +22,10 @@ u2-time {
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/time/time.js" type=module async></script>
+<script type=module>
+import U2Time from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/time/time.js";
+customElements.define("u2-time", U2Time);
+</script>
 ```
 
 ## Demos

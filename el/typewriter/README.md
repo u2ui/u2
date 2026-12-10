@@ -47,7 +47,10 @@ u2-typewriter .-Caret { ... } /* the caret (It moves and is in the active char e
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/typewriter/typewriter.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/typewriter/typewriter.js" type=module async></script>
+<script type=module>
+import U2Typewriter from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/typewriter/typewriter.js";
+customElements.define("u2-typewriter", U2Typewriter);
+</script>
 ```
 
 ## Demos

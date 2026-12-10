@@ -1,6 +1,7 @@
 import { test, truthy, near, fixture, until, user } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
-import '../textfit.js';
+import U2Textfit from '../textfit.js';
+customElements.define('u2-textfit', U2Textfit);
 await importCss(new URL('../textfit.css', import.meta.url).href);
 
 const fits = el => el.scrollWidth <= el.clientWidth + 1 && el.firstChild;

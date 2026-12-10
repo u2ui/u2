@@ -1,8 +1,10 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
-import '../buttongroup.js';
-import '../../menubutton/menubutton.js';
+import U2Buttongroup from '../buttongroup.js';
+customElements.define('u2-buttongroup', U2Buttongroup);
+import U2Menubutton from '../../menubutton/menubutton.js';
+customElements.define('u2-menubutton', U2Menubutton);
 await importCss(new URL('../buttongroup.css', import.meta.url).href);
 
 const buttons = n => Array.from({ length: n }, (_, i) => `<button style="width:80px;flex:none">b${i}</button>`).join('');

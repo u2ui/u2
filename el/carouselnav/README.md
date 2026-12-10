@@ -24,7 +24,10 @@ u2-carouselnav > .-active {
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/carouselnav/carouselnav.js" type=module async></script>
+<script type=module>
+import U2CarouselNav from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/carouselnav/carouselnav.js";
+customElements.define("u2-carouselnav", U2CarouselNav);
+</script>
 ```
 
 ## Demos

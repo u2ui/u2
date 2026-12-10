@@ -11,7 +11,10 @@ Automatically generate a Navigation by using the headings of the document.
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/toc/toc.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/toc/toc.js" type=module async></script>
+<script type=module>
+import U2Toc from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/toc/toc.js";
+customElements.define("u2-toc", U2Toc);
+</script>
 ```
 
 ## Demos

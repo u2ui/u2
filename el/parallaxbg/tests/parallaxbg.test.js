@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, after, frame, watchConsole } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
-import '../parallaxbg.js';
+import U2ParallaxBg from '../parallaxbg.js';
+customElements.define('u2-parallaxbg', U2ParallaxBg);
 await importCss(new URL('../parallaxbg.css', import.meta.url).href);
 
 after(() => scrollTo(0, 0));

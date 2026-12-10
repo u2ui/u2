@@ -1,7 +1,8 @@
 import { test, truthy, equal, fixture, until, frame } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
-import '../pagination.js';
+import U2Pagination from '../pagination.js';
+customElements.define('u2-pagination', U2Pagination);
 await importCss(new URL('../pagination.css', import.meta.url).href);
 
 /** The items as text: page numbers, … for a cut, < and > for the arrows (- when disabled). */

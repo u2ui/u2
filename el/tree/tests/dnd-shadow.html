@@ -6,7 +6,7 @@
     <title>u2-tree DnD inside Shadow DOM</title>
 
     <link rel=stylesheet href="../../../css/classless/full.css">
-    <script src="../tree.js" type=module async></script>
+    <script type=module>import U2Tree from '../tree.js'; customElements.define('u2-tree', U2Tree);</script>
     <link href="../tree.css" rel=stylesheet>
 </head>
 <body>

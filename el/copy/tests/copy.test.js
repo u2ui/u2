@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
-import '../copy.js';
+import U2Copy from '../copy.js';
+customElements.define('u2-copy', U2Copy);
 
 test('a copy of the content of the element with the id in "for"', async () => {
     const root = fixture('<div id=copy-src><p>hello</p></div><u2-copy for=copy-src></u2-copy>').parentNode;

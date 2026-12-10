@@ -20,7 +20,10 @@ u2-number {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/number/number.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/number/number.js" type=module async></script>
+<script type=module>
+import U2Number from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/number/number.js";
+customElements.define("u2-number", U2Number);
+</script>
 ```
 
 ## Demos

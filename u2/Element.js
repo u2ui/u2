@@ -28,10 +28,16 @@ function use(el, category, name, {css = category !== 'attr', js = category !== '
     if (!js) return;
     return import(path + '.js').then(mod => {
         if (category !== 'el') return; // a class has no js, an attr installs itself
-        const registry = el.customElementRegistry ?? customElements;
-        const tag = 'u2-' + name;
-        registry.get(tag) || registry.define(tag, mod.default);
+        define(el.customElementRegistry ?? customElements, name, mod);
     }, warn);
+}
+
+/** Define the element of project `name` from its module, with its extraElements, where the names
+    are still free: an element file only exports, whoever loads it defines it. */
+export function define(registry, name, mod) {
+    for (const [tag, cls] of [['u2-' + name, mod.default], ...Object.entries(mod.extraElements ?? {})]) {
+        registry.get(tag) || registry.define(tag, cls);
+    }
 }
 
 

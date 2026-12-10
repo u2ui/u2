@@ -21,7 +21,7 @@ values, so it keeps watching the cells.</p>
 <div id=host hidden></div>
 
 <script type=module>
-    import '../table.js';
+    import U2Table from '../table.js'; customElements.define('u2-table', U2Table);
     import { getTableColumns } from '../table.js';
 
     const out = document.getElementById('console');

@@ -200,4 +200,3 @@ export default class U2Accordion extends U2Element {
     }
 }
 
-customElements.get('u2-accordion') || customElements.define('u2-accordion', U2Accordion);

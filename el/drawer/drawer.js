@@ -151,4 +151,3 @@ export default class U2Drawer extends HTMLElement {
 }
 
 // Register custom element
-customElements.get('u2-drawer') || customElements.define('u2-drawer', U2Drawer);

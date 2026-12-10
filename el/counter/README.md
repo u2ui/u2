@@ -35,7 +35,10 @@ u2-counter {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/counter/counter.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/counter/counter.js" type=module async></script>
+<script type=module>
+import U2Counter from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/counter/counter.js";
+customElements.define("u2-counter", U2Counter);
+</script>
 ```
 
 ## Demos

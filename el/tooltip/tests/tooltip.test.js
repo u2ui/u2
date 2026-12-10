@@ -1,7 +1,8 @@
 import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
-import '../tooltip.js';
+import U2Tooltip from '../tooltip.js';
+customElements.define('u2-tooltip', U2Tooltip);
 await importCss(new URL('../tooltip.css', import.meta.url).href);
 
 const hover = (el, type = 'mouseenter') => el.dispatchEvent(new MouseEvent(type, { bubbles: false, composed: true }));

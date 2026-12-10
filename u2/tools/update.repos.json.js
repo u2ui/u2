@@ -190,10 +190,20 @@ function installPart(category, entry) {
     }
     if (hasJs) {
         if (html) html += '\n';
-        html += `<script src="${baseUrl}${name}.js" type=module async></script>`;
+        html += category === 'el' ? defineSnippet(name, baseUrl + name + '.js') : `<script src="${baseUrl}${name}.js" type=module async></script>`;
     }
     
     return html ? '```html\n'+html+'\n```' : null;
+}
+
+// an element only exports its class (and its extraElements): who loads it without auto.js defines it
+function defineSnippet(name, url) {
+    const src = Deno.readTextFileSync(`${base}el/${name}/${name}.js`);
+    const cls = src.match(/export default class (\w+)/)[1];
+    const extra = [...(src.match(/export const extraElements = \{([^}]*)\}/)?.[1] ?? '').matchAll(/'(u2-[a-z-]+)': (\w+)/g)];
+    const names = cls + (extra.length ? `, { ${extra.map(m => m[2]).join(', ')} }` : '');
+    return [`<script type=module>`, `import ${names} from "${url}";`, `customElements.define("u2-${name}", ${cls});`,
+        ...extra.map(m => `customElements.define("${m[1]}", ${m[2]});`), `</script>`].join('\n');
 }
 
 // function repoH1(name){

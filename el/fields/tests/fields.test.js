@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
-import '../fields.js';
+import U2Fields from '../fields.js';
+customElements.define('u2-fields', U2Fields);
 
 const pairs = el => [...el.container.querySelectorAll(':scope > label')].map(label => {
     const [labelSlot, inputSlot] = label.querySelectorAll('slot');

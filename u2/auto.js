@@ -17,11 +17,17 @@ if (debug) { // top level await safari >= 15.1
 
 import {importCss} from './utils.js';
 import {enhance} from './enhance.js';
+// what enhance.js imports, named here too: the browser fetches it together with enhance.js,
+// not one round trip after it, and the elements of the page start loading a round earlier
+import './projects.json' with { type: 'json' };
+import './Element.js';
+import '../js/customAttribute/customAttribute.js';
 
 let prio = 1;
 setTimeout(()=>prio = 2);
 setTimeout(()=>prio = 3, 2000);
-const needed = { js:{}, css:{} };
+/** What was loaded, url → priority (1 = needed at once), for the export of ctrl+F12. */
+export const needed = { js:{}, css:{} };
 function impCss(url, options={}){
     if (!url || url in needed.css) return;
     importCss(url, options).then(res=>{
@@ -29,9 +35,6 @@ function impCss(url, options={}){
     }).catch(() => needed.css[url]=0 ); // failed
     needed.css[url] = prio
 }
-
-window.u2 ??= Object.create(null);
-window.u2.needed = needed;
 
 ////////////////////////////////////////////////////////////////
 //

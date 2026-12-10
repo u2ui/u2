@@ -25,7 +25,10 @@ u2-maintitlebar[hidden] { /* hidden is set by the element itself if not installe
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/maintitlebar/maintitlebar.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/maintitlebar/maintitlebar.js" type=module async></script>
+<script type=module>
+import U2Maintitlebar from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/maintitlebar/maintitlebar.js";
+customElements.define("u2-maintitlebar", U2Maintitlebar);
+</script>
 ```
 
 ## Demos

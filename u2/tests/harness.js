@@ -1,7 +1,8 @@
 /* Test harness for u2. Tests run in a real browser, one page per test file (see run.html).
  *
  *   import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
- *   import '../tabs.js';
+ *   import U2Tabs from '../tabs.js';
+ *   customElements.define('u2-tabs', U2Tabs); // an element only exports its class
  *   test('selects the first tab', async () => {
  *       const tabs = fixture('<u2-tabs><h2>a</h2><div>A</div></u2-tabs>');
  *       await until(() => tabs.selected === 0);

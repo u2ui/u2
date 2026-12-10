@@ -12,9 +12,9 @@
 
 
     <link href="../../../el/carousel/carousel.css" rel=stylesheet>
-    <script src="../../../el/carousel/carousel.js" type=module async></script>
+    <script type=module>import U2Carousel from '../../../el/carousel/carousel.js'; customElements.define('u2-carousel', U2Carousel);</script>
 
-    <script src="../carouselnav.js" type=module async></script>
+    <script type=module>import U2CarouselNav from '../carouselnav.js'; customElements.define('u2-carouselnav', U2CarouselNav);</script>
 
 </head>
 

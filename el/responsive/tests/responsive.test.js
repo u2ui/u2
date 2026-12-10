@@ -1,5 +1,6 @@
 import { test, truthy, equal, near, fixture, until, after } from '../../../u2/tests/harness.js';
-import '../responsive.js';
+import U2Responsive from '../responsive.js';
+customElements.define('u2-responsive', U2Responsive);
 
 /** A row that needs `need` px; strategy "small" shrinks it to 150px, "tiny" to 100px (by css, as on a page). */
 const markup = (width, need = 400, strategies = 'small tiny') => `<style>

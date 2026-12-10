@@ -10,11 +10,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../../../el/code/code.js" type=module async></script>
+    <script type=module>import U2Code from '../../../el/code/code.js'; customElements.define('u2-code', U2Code);</script>
     <link  href="../../../el/code/code.css" rel=stylesheet>
-    <script src="../../../el/tooltip/tooltip.js" type=module async></script>
+    <script type=module>import U2Tooltip from '../../../el/tooltip/tooltip.js'; customElements.define('u2-tooltip', U2Tooltip);</script>
     <link  href="../../../el/tooltip/tooltip.css" rel=stylesheet>
-    <script src="../../../el/ico/ico.js" type=module async></script>
+    <script type=module>import U2Ico from '../../../el/ico/ico.js'; customElements.define('u2-ico', U2Ico);</script>
     <link  href="../../../el/ico/ico.css" rel=stylesheet>
 
     <style>
@@ -26,7 +26,7 @@
         }
     </style>
 
-    <script src="../tree.js" type=module async></script>
+    <script type=module>import U2Tree from '../tree.js'; customElements.define('u2-tree', U2Tree);</script>
     <link href="../tree.css" rel=stylesheet>
 
 <body>

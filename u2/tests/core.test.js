@@ -1,8 +1,8 @@
-/* The core: U2Element (a subtree on one u2 version), sheet() and importCss(), u2.el()/u2.js(), repos(). */
+/* The core: U2Element (a subtree on one u2 version), sheet() and importCss(), el()/js(). */
 import { test, truthy, equal, until } from './harness.js';
 import U2Element, { sheet } from '../Element.js';
 import { importCss } from '../utils.js';
-import { repos } from '../u2.js';
+import { el, js } from '../u2.js';
 
 const root = new URL('../../', import.meta.url).href;
 const scoped = 'customElementRegistry' in ShadowRoot.prototype;
@@ -96,18 +96,12 @@ test('importCss(): media and a failing url', async () => {
     truthy(failed, 'rejects on a 404');
 });
 
-test('repos(): the projects as one flat map, fetched once', async () => {
-    const [a, b] = await Promise.all([repos(), repos()]);
-    equal(a, b);
-    truthy(a['el/tabs']?.js && a['el/tabs']?.css, 'el/tabs with its flags');
-    truthy(a['attr/focusgroup'] && a['class/badge'], 'every category');
-});
 
-test('u2.el() loads css and js of an element, u2.js() a module', async () => {
-    const mod = await u2.el('number');
+test('el() loads css and js of an element and defines it, js() a module', async () => {
+    const mod = await el('number');
     equal(customElements.get('u2-number'), mod.default);
     truthy(document.querySelector(`link[href="${root}el/number/number.css"]`), 'css linked');
-    const dialog = await u2.js('dialog');
+    const dialog = await js('dialog');
     truthy(typeof dialog.alert === 'function');
 });
 

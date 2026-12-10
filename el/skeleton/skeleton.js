@@ -16,7 +16,6 @@ export default class U2Skeleton extends HTMLElement {
     }
 }
 
-customElements.get('u2-skeleton') || customElements.define('u2-skeleton', U2Skeleton);
 
 
 

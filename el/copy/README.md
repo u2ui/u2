@@ -15,7 +15,10 @@ copy:
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/copy/copy.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/copy/copy.js" type=module async></script>
+<script type=module>
+import U2Copy from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/copy/copy.js";
+customElements.define("u2-copy", U2Copy);
+</script>
 ```
 
 ## Demos

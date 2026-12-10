@@ -22,7 +22,10 @@ u2-video {
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/video/video.js" type=module async></script>
+<script type=module>
+import U2Video from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/video/video.js";
+customElements.define("u2-video", U2Video);
+</script>
 ```
 
 ## Demos

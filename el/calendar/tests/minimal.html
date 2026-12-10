@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../../css/classless/simple.css">
 
   <link rel="stylesheet" href="../calendar.css">
-  <script src="../calendar.js" type="module" async></script>
+  <script type=module>import U2Calendar, { U2CalendarItem } from '../calendar.js'; customElements.define('u2-calendar', U2Calendar); customElements.define('u2-calendar-item', U2CalendarItem);</script>
 </head>
 <body>
   <section class=main>

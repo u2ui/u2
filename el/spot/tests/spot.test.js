@@ -1,6 +1,7 @@
 import { test, truthy, equal, near, fixture, until, user, after } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
-import '../spot.js';
+import U2Spot from '../spot.js';
+customElements.define('u2-spot', U2Spot);
 await importCss(new URL('../spot.css', import.meta.url).href);
 
 // :hover cannot be caused by a script, :focus can

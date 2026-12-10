@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, frame } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../breadcrumb.js';
+import U2Breadcrumb from '../breadcrumb.js';
+customElements.define('u2-breadcrumb', U2Breadcrumb);
 
 const here = location.href.split('#')[0].split('?')[0];
 const markup = `<u2-breadcrumb><a href="/">Home</a><a href="/docs/">Docs</a><a href="${here}">This page</a></u2-breadcrumb>`;

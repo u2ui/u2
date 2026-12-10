@@ -11,9 +11,9 @@
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
     <link rel=stylesheet href="../calendar.css">
-    <script src="../calendar.js" type=module async></script>
+    <script type=module>import U2Calendar, { U2CalendarItem } from '../calendar.js'; customElements.define('u2-calendar', U2Calendar); customElements.define('u2-calendar-item', U2CalendarItem);</script>
 
-    <script src="../../code/code.js" type=module async></script>
+    <script type=module>import U2Code from '../../code/code.js'; customElements.define('u2-code', U2Code);</script>
     <link rel=stylesheet href="../../code/code.css">
 
 </head>

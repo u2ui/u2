@@ -46,7 +46,10 @@ u2-ico {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/ico/ico.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/ico/ico.js" type=module async></script>
+<script type=module>
+import U2Ico from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/ico/ico.js";
+customElements.define("u2-ico", U2Ico);
+</script>
 ```
 
 ## Demos

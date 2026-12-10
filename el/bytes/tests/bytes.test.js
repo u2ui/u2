@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
-import '../bytes.js';
+import U2Bytes from '../bytes.js';
+customElements.define('u2-bytes', U2Bytes);
 
 const shown = el => el.shadowRoot.textContent.replace(/[\u00a0\u202f]/g, ' ');
 const bytes = (value, lang = 'en') => shown(fixture(`<u2-bytes lang=${lang} value="${value}"></u2-bytes>`));

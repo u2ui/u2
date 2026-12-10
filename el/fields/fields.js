@@ -119,4 +119,3 @@ export default class U2Fields extends U2Element {
 
 }
 
-customElements.get('u2-fields') || customElements.define('u2-fields', U2Fields);

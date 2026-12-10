@@ -63,4 +63,3 @@ export default class U2CarouselNav extends HTMLElement {
 		})
 	}
 }
-customElements.get('u2-carouselnav') || customElements.define('u2-carouselnav', U2CarouselNav)

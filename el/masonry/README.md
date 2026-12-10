@@ -36,7 +36,10 @@ u2-masonry > * {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/masonry/masonry.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/masonry/masonry.js" type=module async></script>
+<script type=module>
+import U2Masonry from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/masonry/masonry.js";
+customElements.define("u2-masonry", U2Masonry);
+</script>
 ```
 
 ## Demos

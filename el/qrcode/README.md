@@ -19,7 +19,10 @@ u2-qrcode {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/qrcode/qrcode.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/qrcode/qrcode.js" type=module async></script>
+<script type=module>
+import U2Qrcode from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/qrcode/qrcode.js";
+customElements.define("u2-qrcode", U2Qrcode);
+</script>
 ```
 
 ## Demos

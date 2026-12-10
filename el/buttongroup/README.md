@@ -21,7 +21,10 @@ u2-buttongroup:focus-within {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/buttongroup/buttongroup.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/buttongroup/buttongroup.js" type=module async></script>
+<script type=module>
+import U2Buttongroup from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/buttongroup/buttongroup.js";
+customElements.define("u2-buttongroup", U2Buttongroup);
+</script>
 ```
 
 ## Demos

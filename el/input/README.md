@@ -21,7 +21,10 @@ u2-input:focus-within {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/input/input.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/input/input.js" type=module async></script>
+<script type=module>
+import U2Input from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/input/input.js";
+customElements.define("u2-input", U2Input);
+</script>
 ```
 
 ## Demos

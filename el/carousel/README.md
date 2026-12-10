@@ -35,7 +35,10 @@ u2-carousel > :not([slot]) {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/carousel/carousel.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/carousel/carousel.js" type=module async></script>
+<script type=module>
+import U2Carousel from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/carousel/carousel.js";
+customElements.define("u2-carousel", U2Carousel);
+</script>
 ```
 
 ## Demos

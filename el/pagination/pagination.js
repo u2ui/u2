@@ -157,4 +157,3 @@ const texts = {
 };
 texts.no = texts.nb;
 
-customElements.get('u2-pagination') || customElements.define('u2-pagination', U2Pagination);

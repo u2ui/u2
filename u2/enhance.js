@@ -3,30 +3,32 @@ in that root's own registry, css as adopted sheets. Unlike ./auto.js this touche
 outside the root: no global stylesheets, no window.customElements, no localStorage, no ui.
 
 In a shadow root the css is an adopted sheet, parsed once and shared by every other root;
-fetching it needs the same connect-src as ./u2.js already does for projects.json. In the
+fetching it needs the same connect-src as the json module projects.json. In the
 document it stays a <link>, so the page keeps its say over u2's own rules.
 
 See ./plan-scoped-refactoring.md */
 
-import { repos } from './u2.js';
+import projects from './projects.json' with { type: 'json' }; // a static import: fetched with this file, not after it
 import { importCss } from './utils.js';
-import { sheet } from './Element.js';
+import { sheet, define } from './Element.js';
+import { customAttributes, CustomAttributeRegistry } from '../js/customAttribute/customAttribute.js';
 
 const base = new URL('../', import.meta.url).href; // this copy of u2 — another root may run another
 const scoped = 'customElementRegistry' in ShadowRoot.prototype;
 // The default scope: module identity gives one per u2 version, so a caller who does not care
 // gets isolation for free. A caller who brings its own wins, and the elements follow the root.
 const versionRegistry = scoped ? new CustomElementRegistry() : undefined;
+// the same for attributes, which need no browser support
+const versionAttributes = new CustomAttributeRegistry();
+const ATTRS = Symbol.for('u2.customAttributes'); // where a root keeps its attribute registry
 
-// the manifest is wanted by every load, so fetch it on import and keep the resolved map
-let projects = null;
-repos().then(map => projects = map);
 
 
 /** Attach a shadow root that runs its own u2. Same signature as the native method. */
 export function attachShadow(host, options = {}) {
     const registry = options.customElementRegistry ?? versionRegistry;
     const root = host.attachShadow({ mode: 'open', ...options, customElementRegistry: registry });
+    versionAttributes.initialize(root);
     enhance(root);
     return root;
 }
@@ -35,6 +37,9 @@ export function attachShadow(host, options = {}) {
   * The registry is the root's own — define anywhere else and the root would not resolve it.
   * `onLoad(kind, url)` reports every file, for callers that keep a list of what a page needs. */
 export function enhance(root, { registry = root.customElementRegistry ?? customElements, onLoad } = {}) {
+    // attributes as elements: the root's own registry, else the document's, which then watches the root too
+    const attributes = root[ATTRS] ?? customAttributes;
+    if (!root[ATTRS]) attributes.initialize(root);
     const seen = new Set();
     const isShadow = root instanceof ShadowRoot;
 
@@ -64,7 +69,7 @@ export function enhance(root, { registry = root.customElementRegistry ?? customE
     }
 
     async function run(id, category, name) {
-        const meta = (projects ?? await repos())[id];
+        const meta = projects[category]?.[name];
         if (!meta) { console.warn('u2: project not found:', id); return; }
 
         // css belongs in this root: a class or an attribute has no effect without it,
@@ -82,16 +87,14 @@ export function enhance(root, { registry = root.customElementRegistry ?? customE
         const jsUrl = `${base}${id}/${name}.js`;
         const mod = await import(jsUrl);
         onLoad?.('js', jsUrl);
-        // attributes register nothing — their listeners sit on the document and cross shadow
-        // boundaries on purpose, so they are not scoped by this root
-        if (category !== 'el') return;
-
-        const tag = 'u2-' + name;
-        // the file still registers itself globally — that is a different registry
-        if (!registry.get(tag)) registry.define(tag, mod.default);
-        for (const [t, cls] of Object.entries(mod.extraElements ?? {})) {
-            if (!registry.get(t)) registry.define(t, cls);
+        // an attribute that exports its definition is defined in the root's registry; the others
+        // still wire their listeners to the document themselves
+        if (category === 'attr') {
+            const attr = 'u2-' + name;
+            if (mod.default && !attributes.get(attr)) attributes.define(attr, mod.default);
+            return;
         }
+        if (category === 'el') define(registry, name, mod);
     }
 
     // Hot path: every element inserted into the root passes through here. Index loops, so

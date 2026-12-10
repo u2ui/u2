@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
-import '../out.js';
+import U2Out from '../out.js';
+customElements.define('u2-out', U2Out);
 
 // u2-out uses item.js from a sibling checkout (../../../../nuxodin/item.js): only where it is served
 const itemJs = new URL('../../../../nuxodin/item.js/item.js', import.meta.url);

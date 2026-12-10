@@ -1,5 +1,6 @@
 import { test, equal, fixture, until } from '../../../u2/tests/harness.js';
-import '../number.js';
+import U2Number from '../number.js';
+customElements.define('u2-number', U2Number);
 
 const shown = el => el.shadowRoot.textContent.replace(/[\u00a0\u202f]/g, ' ');
 const number = attrs => shown(fixture(`<u2-number ${attrs}></u2-number>`));

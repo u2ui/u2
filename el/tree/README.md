@@ -121,7 +121,10 @@ treeElement.addEventListener('u2-tree-drop', (e) => {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tree/tree.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tree/tree.js" type=module async></script>
+<script type=module>
+import U2Tree from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tree/tree.js";
+customElements.define("u2-tree", U2Tree);
+</script>
 ```
 
 ## Demos

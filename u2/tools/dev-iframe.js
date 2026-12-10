@@ -1,7 +1,11 @@
-import '../../el/tooltip/tooltip.js';
-import '../../el/ico/ico.js';
-import '../../el/code/code.js';
-import '../../el/tabs/tabs.js';
+import U2Tooltip from '../../el/tooltip/tooltip.js';
+customElements.get('u2-tooltip') || customElements.define('u2-tooltip', U2Tooltip);
+import U2Ico from '../../el/ico/ico.js';
+customElements.get('u2-ico') || customElements.define('u2-ico', U2Ico);
+import U2Code from '../../el/code/code.js';
+customElements.get('u2-code') || customElements.define('u2-code', U2Code);
+import U2Tabs from '../../el/tabs/tabs.js';
+customElements.get('u2-tabs') || customElements.define('u2-tabs', U2Tabs);
 
 const toolTipCss = import.meta.resolve('../../el/tooltip/tooltip.css');
 const icoCss = import.meta.resolve('../../el/ico/ico.css');

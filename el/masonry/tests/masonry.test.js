@@ -1,6 +1,7 @@
 import { test, truthy, equal, near, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { importCss } from '../../../u2/utils.js';
-import '../masonry.js';
+import U2Masonry from '../masonry.js';
+customElements.define('u2-masonry', U2Masonry);
 await importCss(new URL('../masonry.css', import.meta.url).href);
 
 const heights = [100, 50, 80, 30, 60];

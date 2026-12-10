@@ -24,7 +24,10 @@ u2-menubutton menu {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/menubutton/menubutton.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/menubutton/menubutton.js" type=module async></script>
+<script type=module>
+import U2Menubutton from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/menubutton/menubutton.js";
+customElements.define("u2-menubutton", U2Menubutton);
+</script>
 ```
 
 ## Demos

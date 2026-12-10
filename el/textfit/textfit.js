@@ -71,4 +71,3 @@ export default class U2Textfit extends HTMLElement {
     }
 }
 
-customElements.get('u2-textfit') || customElements.define('u2-textfit', U2Textfit);

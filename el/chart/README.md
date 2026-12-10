@@ -29,7 +29,10 @@ u2-chart {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/chart/chart.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/chart/chart.js" type=module async></script>
+<script type=module>
+import U2Chart from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/chart/chart.js";
+customElements.define("u2-chart", U2Chart);
+</script>
 ```
 
 ## Demos

@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../time.js';
+import U2Time from '../time.js';
+customElements.define('u2-time', U2Time);
 
 const out = el => el.shadowRoot.getElementById('out').textContent;
 const time = el => el.shadowRoot.querySelector('time');

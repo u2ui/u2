@@ -1,6 +1,8 @@
 import { test, truthy, equal, fixture, until, frame, key } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../calendar.js';
+import U2Calendar, { U2CalendarItem } from '../calendar.js';
+customElements.define('u2-calendar', U2Calendar);
+customElements.define('u2-calendar-item', U2CalendarItem);
 
 const rendered = async el => { await until(() => el.shadowRoot.querySelectorAll('.day').length === 42, '6 weeks rendered'); return el; };
 const calendar = (attrs = '') => rendered(fixture(`<u2-calendar ${attrs}></u2-calendar>`));

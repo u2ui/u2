@@ -19,7 +19,10 @@ u2-textfit {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/textfit/textfit.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/textfit/textfit.js" type=module async></script>
+<script type=module>
+import U2Textfit from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/textfit/textfit.js";
+customElements.define("u2-textfit", U2Textfit);
+</script>
 ```
 
 ## Demos

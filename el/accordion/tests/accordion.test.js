@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, key } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../accordion.js';
+import U2Accordion from '../accordion.js';
+customElements.define('u2-accordion', U2Accordion);
 
 const markup = `<u2-accordion>
     <h3>One</h3><p>first</p><p>more first</p>

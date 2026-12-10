@@ -36,7 +36,6 @@ export default class U2Qrcode extends HTMLElement {
     }
 
 }
-customElements.get('u2-qrcode') || customElements.define('u2-qrcode', U2Qrcode);
 
 function toSvgString(qr) {
     const parts = [];

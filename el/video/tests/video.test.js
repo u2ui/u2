@@ -1,6 +1,7 @@
 import { test, truthy, equal, near, fixture, until, key } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../video.js';
+import U2Video from '../video.js';
+customElements.define('u2-video', U2Video);
 
 const $ = (el, id) => el.shadowRoot.getElementById(id);
 

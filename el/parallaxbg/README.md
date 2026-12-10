@@ -34,7 +34,10 @@ u2-parallaxbg div {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/parallaxbg/parallaxbg.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/parallaxbg/parallaxbg.js" type=module async></script>
+<script type=module>
+import U2ParallaxBg from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/parallaxbg/parallaxbg.js";
+customElements.define("u2-parallaxbg", U2ParallaxBg);
+</script>
 ```
 
 ## Demos

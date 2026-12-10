@@ -1,5 +1,4 @@
 import {render, html} from 'https://unpkg.com/uhtml@3.1.0/esm/index.js?module';
-import {repos} from './u2.js';
 
 let win = null;
 export function open(){
@@ -54,8 +53,6 @@ async function renderUi(el){
 }
 
 const exportCode = async function(){
-    await repos();
-
     const needed = JSON.parse(localStorage.getItem('u2-needed')) || {};
 
     const css = Object.entries(needed.css || {});
@@ -68,7 +65,16 @@ const exportCode = async function(){
     console.log(cssText);
 
 
-    const strJs = Object.entries(needed.js || {}).map(([url]) => `<script src="${url}" type=module crossorigin async></script>`).join('\n');
+    // an element only exports its class: the snippet defines it, as auto.js did
+    const strJs = (await Promise.all(Object.keys(needed.js || {}).map(async url => {
+        const name = url.match(/\/el\/([a-z]+)\/\1\.js$/)?.[1];
+        if (!name) return `<script src="${url}" type=module crossorigin async></script>`;
+        const mod = await import(url);
+        const all = [['u2-' + name, mod.default], ...Object.entries(mod.extraElements ?? {})];
+        const named = all.slice(1).map(([, cls]) => cls.name);
+        return `<script type=module>\nimport ${mod.default.name}${named.length ? `, { ${named.join(', ')} }` : ''} from "${url}";\n`
+            + all.map(([tag, cls]) => `customElements.define("${tag}", ${cls.name});\n`).join('') + '</script>';
+    }))).join('\n');
     const strCssNonCritical = css.filter(([,p]) => p > 1).map(([url]) => `<link rel="stylesheet" href="${url}" crossorigin>`).join('\n');
     return strCss +'\n' + strJs + '\n' + '\n<!-- non critical at the end -->\n' + strCssNonCritical;
 }

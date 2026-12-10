@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../toc.js';
+import U2Toc from '../toc.js';
+customElements.define('u2-toc', U2Toc);
 
 /** The toc as nested text: "a(b,c),d" */
 const outline = ul => [...ul.children].map(li => li.firstElementChild.textContent + (li.querySelector(':scope > ul') ? `(${outline(li.querySelector(':scope > ul'))})` : '')).join(',');

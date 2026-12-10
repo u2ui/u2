@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../drawer.js';
+import U2Drawer from '../drawer.js';
+customElements.define('u2-drawer', U2Drawer);
 
 /** Touch events as plain events with a touches list: desktop Firefox cannot construct Touch. */
 const touchEvent = (el, type, x, y) => {

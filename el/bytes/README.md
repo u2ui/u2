@@ -11,7 +11,10 @@ Displays formatted bytes
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/bytes/bytes.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/bytes/bytes.js" type=module async></script>
+<script type=module>
+import U2Bytes from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/bytes/bytes.js";
+customElements.define("u2-bytes", U2Bytes);
+</script>
 ```
 
 ## Demos

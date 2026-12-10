@@ -5,9 +5,11 @@
 import { test, truthy, equal, fixture, until, tick, watchConsole } from './harness.js';
 import { enhance, attachShadow } from '../enhance.js';
 import U2Element from '../Element.js';
+import { customAttributes } from '../../js/customAttribute/customAttribute.js';
 
 const scoped = 'customElementRegistry' in ShadowRoot.prototype;
 const registryOf = root => root.customElementRegistry ?? customElements;
+const attributesOf = root => root[Symbol.for('u2.customAttributes')];
 /** A host in the document with a root of its own u2 (attachShadow of enhance.js). */
 function host(markup = '') {
     const root = attachShadow(fixture('<div></div>'));
@@ -23,7 +25,7 @@ test('an element in the markup is defined for the root and upgraded', async () =
     await load(() => root.querySelector('u2-ico').constructor !== HTMLElement, 'upgraded');
 });
 
-(scoped ? test.todo : (name, run) => test.skip(true, name, run))('window.customElements stays clean (el/ico/ico.js still registers itself, plan phase 3)', async () => {
+test.skip(!scoped, 'window.customElements stays clean', async () => {
     const root = host('<u2-ico icon=edit>✎</u2-ico>');
     await load(() => registryOf(root).get('u2-ico'));
     truthy(!customElements.get('u2-ico'));
@@ -199,4 +201,17 @@ test('elements nested deep in added markup are found', async () => {
     wrap.innerHTML = '<div><div><p><u2-rating></u2-rating></p></div></div>';
     root.append(wrap);
     await load(() => registryOf(root).get('u2-rating'), 'u2-rating defined');
+});
+
+test('an attribute that exports its definition is defined in the root\'s attribute registry', async () => {
+    const root = host('<div u2-href="#x">x</div>');
+    const own = attributesOf(root);
+    truthy(own && own !== customAttributes, 'attachShadow() gives the root the attribute registry of this version');
+    await load(() => own.get('u2-href'), 'u2-href defined in it');
+});
+
+test('a root without an attribute registry gets the document\'s, as elements fall back to customElements', () => {
+    const root = fixture('<div></div>').attachShadow({ mode: 'open' });
+    enhance(root)();
+    equal(attributesOf(root), customAttributes);
 });

@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, key, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../tabs.js';
+import U2Tabs from '../tabs.js';
+customElements.define('u2-tabs', U2Tabs);
 
 const markup = `<u2-tabs>
     <h2>One</h2><div>first</div>

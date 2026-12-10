@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, key, tick, watchConsole, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../tree.js';
+import U2Tree from '../tree.js';
+customElements.define('u2-tree', U2Tree);
 
 const markup = `<u2-tree>Root
     <u2-tree>A<u2-tree>A1</u2-tree><u2-tree>A2</u2-tree></u2-tree>

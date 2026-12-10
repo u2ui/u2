@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
-import '../code.js';
+import U2Code from '../code.js';
+customElements.define('u2-code', U2Code);
 
 const shown = el => el.shadowRoot.getElementById('code');
 const highlighted = el => until(() => shown(el).querySelector('[class^=hljs-]'), 'highlighted');

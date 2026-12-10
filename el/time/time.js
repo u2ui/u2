@@ -170,4 +170,3 @@ const ensureOption = (val, ...options) => {
     return options[0];
 }
 
-customElements.get('u2-time') || customElements.define('u2-time', U2Time);

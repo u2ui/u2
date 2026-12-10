@@ -33,7 +33,10 @@ u2-pagination {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/pagination/pagination.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/pagination/pagination.js" type=module async></script>
+<script type=module>
+import U2Pagination from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/pagination/pagination.js";
+customElements.define("u2-pagination", U2Pagination);
+</script>
 ```
 
 ## Demos

@@ -52,7 +52,6 @@ export default class U2Number extends HTMLElement {
     }
 }
 
-customElements.get('u2-number') || customElements.define('u2-number', U2Number);
 
 function localesFromElement(el) {
     let langEl = el.closest('[lang]')||document.documentElement;

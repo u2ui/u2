@@ -19,7 +19,10 @@ u2-rating {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/rating/rating.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/rating/rating.js" type=module async></script>
+<script type=module>
+import U2Rating from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/rating/rating.js";
+customElements.define("u2-rating", U2Rating);
+</script>
 ```
 
 ## Demos

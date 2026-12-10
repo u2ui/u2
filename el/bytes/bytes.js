@@ -53,7 +53,6 @@ export default class U2Bytes extends HTMLElement {
     }
 }
 
-customElements.get('u2-bytes') || customElements.define('u2-bytes', U2Bytes);
 
 
 function localesFromElement(el) {

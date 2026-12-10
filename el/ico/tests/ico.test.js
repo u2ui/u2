@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
-import '../ico.js';
+import U2Ico from '../ico.js';
+customElements.define('u2-ico', U2Ico);
 
 const here = new URL('./', import.meta.url).href;
 const logos = new URL('../../../u2/tools/logo/', import.meta.url).href;

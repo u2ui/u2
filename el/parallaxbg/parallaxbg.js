@@ -189,4 +189,3 @@ export default class U2ParallaxBg extends HTMLElement {
     }
 }
 
-customElements.get('u2-parallaxbg') || customElements.define('u2-parallaxbg', U2ParallaxBg)

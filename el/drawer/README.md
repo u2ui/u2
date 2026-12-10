@@ -19,7 +19,10 @@ u2-drawer {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/drawer/drawer.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/drawer/drawer.js" type=module async></script>
+<script type=module>
+import U2Drawer from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/drawer/drawer.js";
+customElements.define("u2-drawer", U2Drawer);
+</script>
 ```
 
 ## Demos

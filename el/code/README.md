@@ -47,7 +47,10 @@ Slots:
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/code/code.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/code/code.js" type=module async></script>
+<script type=module>
+import U2Code from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/code/code.js";
+customElements.define("u2-code", U2Code);
+</script>
 ```
 
 ## Demos

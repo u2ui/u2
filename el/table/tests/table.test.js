@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, tick, user } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
-import { getTableColumns } from '../table.js';
+import U2Table, { getTableColumns } from '../table.js';
+customElements.define('u2-table', U2Table);
 import { autoFormatTable } from '../ext/autoFormatTable.js';
 
 const text = cells => cells.map(c => c.textContent.trim());

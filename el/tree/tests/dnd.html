@@ -8,7 +8,7 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../../../el/ico/ico.js" type=module async></script>
+    <script type=module>import U2Ico from '../../../el/ico/ico.js'; customElements.define('u2-ico', U2Ico);</script>
     <link  href="../../../el/ico/ico.css" rel=stylesheet>
 
     <style>
@@ -37,7 +37,7 @@
         kbd { font-size:.85em; }
     </style>
 
-    <script src="../tree.js" type=module async></script>
+    <script type=module>import U2Tree from '../tree.js'; customElements.define('u2-tree', U2Tree);</script>
     <link href="../tree.css" rel=stylesheet>
     <!-- dnd.js is lazy-loaded by tree.js as soon as a node gets `draggable` -->
     <script src="../../../attr/draghandle/draghandle.js" type=module async></script>

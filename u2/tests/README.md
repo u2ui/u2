@@ -22,7 +22,8 @@ Native dialogs are dismissed and reported.
 
 ```js
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
-import '../tabs.js';
+import U2Tabs from '../tabs.js';
+customElements.define('u2-tabs', U2Tabs); // an element only exports its class
 
 test('a click selects its tab', async () => {
     const tabs = fixture('<u2-tabs><h2>A</h2><p>a</p><h2>B</h2><p>b</p></u2-tabs>');

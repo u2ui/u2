@@ -44,7 +44,10 @@ u2-accordion {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/accordion/accordion.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/accordion/accordion.js" type=module async></script>
+<script type=module>
+import U2Accordion from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/accordion/accordion.js";
+customElements.define("u2-accordion", U2Accordion);
+</script>
 ```
 
 ## Demos

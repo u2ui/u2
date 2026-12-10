@@ -160,7 +160,6 @@ export default class U2Tabs extends HTMLElement {
     }
 
 }
-customElements.get('u2-tabs') || customElements.define('u2-tabs', U2Tabs);
 
 // beta, does not work if initial u2-target is already fired
 // problem: sometimes, on initial load, the event is fired before the listener is added

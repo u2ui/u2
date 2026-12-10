@@ -58,4 +58,3 @@ export default class U2Buttongroup extends HTMLElement {
     }
 
 }
-customElements.get('u2-buttongroup') || customElements.define('u2-buttongroup', U2Buttongroup);

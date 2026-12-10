@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, key, tick, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../menubutton.js';
+import U2Menubutton from '../menubutton.js';
+customElements.define('u2-menubutton', U2Menubutton);
 
 const ready = async html => { const el = fixture(html); await until(() => el.menu, 'set up'); return el; };
 const open = el => el.menu.matches(':popover-open');

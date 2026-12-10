@@ -1,12 +1,12 @@
 /* auto.js: the prototyping entry. Global css, then whatever the markup of the document uses is
    loaded (elements into window.customElements, css as <link>), and what was needed is recorded
-   (u2.needed, localStorage "u2-needed") for the export of ctrl+F12. */
+   (needed, localStorage "u2-needed") for the export of ctrl+F12. */
 import { test, truthy, equal, fixture, until, after, key } from './harness.js';
 
 const root = new URL('../../', import.meta.url).href;
 const stored = localStorage.getItem('u2-needed');
 after(() => stored == null ? localStorage.removeItem('u2-needed') : localStorage.setItem('u2-needed', stored));
-const { addShadowRoot } = await import('../auto.js');
+const { addShadowRoot, needed } = await import('../auto.js');
 const linked = path => document.querySelector(`link[href="${root}${path}"]`);
 const load = (fn, message) => until(fn, message, 4000);
 // the configuration window renders with uhtml from unpkg: offline it is skipped
@@ -26,17 +26,17 @@ test('print and reduced motion styles come a little later, for their media only'
     equal((await load(() => linked('css/base/nomotion.css'))).media, '(prefers-reduced-motion)');
 });
 
-test('u2.needed: what was loaded, with its priority (1 = needed at once)', async () => {
-    await load(() => u2.needed.css[root + 'css/base/base.css'] != null);
-    equal(u2.needed.css[root + 'css/base/base.css'], 1, 'loaded at once: critical');
-    equal(u2.needed.css[root + 'css/base/print.css'], 2, 'deferred');
+test('needed: what was loaded, with its priority (1 = needed at once)', async () => {
+    await load(() => needed.css[root + 'css/base/base.css'] != null);
+    equal(needed.css[root + 'css/base/base.css'], 1, 'loaded at once: critical');
+    equal(needed.css[root + 'css/base/print.css'], 2, 'deferred');
 });
 
 test('an element in the markup: defined globally, its css linked, recorded', async () => {
     fixture('<u2-bytes value=1000></u2-bytes>');
     await load(() => customElements.get('u2-bytes'), 'u2-bytes defined');
     await load(() => linked('el/bytes/bytes.css'), 'bytes.css linked');
-    truthy(u2.needed.js[root + 'el/bytes/bytes.js'] >= 2, 'recorded as not critical (it came later)');
+    truthy(needed.js[root + 'el/bytes/bytes.js'] >= 2, 'recorded as not critical (it came later)');
 });
 
 test('an element of a project with several (u2-calendar-item comes with el/calendar)', async () => {
@@ -48,7 +48,7 @@ test('an element of a project with several (u2-calendar-item comes with el/calen
 test('a class brings its css, an attribute its js', async () => {
     fixture('<span class="x u2-badge">1</span><div u2-href="#a">x</div>');
     await load(() => linked('class/badge/badge.css'), 'badge.css');
-    await load(() => u2.needed.js[root + 'attr/href/href.js'], 'href.js loaded');
+    await load(() => needed.js[root + 'attr/href/href.js'], 'href.js loaded');
     truthy(!linked('attr/href/href.css'), 'an attribute has no css');
 });
 
@@ -95,7 +95,7 @@ test.skip(!online, 'the configuration window: an open one is replaced, copy and 
     openUi();
     equal(closed, 1, 'the open configuration window is closed first');
     const pre = await until(() => doc.body.querySelector('pre'), 'rendered', 10000);
-    truthy(pre.textContent.includes(`<script src="${root}el/tabs/tabs.js" type=module crossorigin async></script>`), 'the js as module scripts');
+    truthy(pre.textContent.includes(`<script type=module>\nimport U2Tabs from "${root}el/tabs/tabs.js";\ncustomElements.define("u2-tabs", U2Tabs);\n</script>`), 'an element imported and defined');
     const [copy, reset] = doc.body.querySelectorAll('button');
     copy.click();
     equal(copied, pre.textContent);

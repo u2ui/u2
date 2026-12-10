@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, after, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../cookiebanner.js';
+import U2Cookiebanner from '../cookiebanner.js';
+customElements.define('u2-cookiebanner', U2Cookiebanner);
 
 const NAME = 'u2-cookiebanner';
 const clear = () => document.cookie = `${NAME}=; max-age=0; path=/; SameSite=Lax; Secure`;

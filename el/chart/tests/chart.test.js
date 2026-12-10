@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until, after, watchConsole } from '../../../u2/tests/harness.js';
-import '../chart.js';
+import U2Chart from '../chart.js';
+customElements.define('u2-chart', U2Chart);
 
 const ENGINE = 'engine="../tests/probe-engine"';
 /** The data the engine got for this chart, once it rendered. */

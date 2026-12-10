@@ -1,7 +1,9 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../../carousel/carousel.js';
-import '../carouselnav.js';
+import U2Carousel from '../../carousel/carousel.js';
+customElements.define('u2-carousel', U2Carousel);
+import U2CarouselNav from '../carouselnav.js';
+customElements.define('u2-carouselnav', U2CarouselNav);
 
 const markup = `<div><u2-carousel><div>1</div><div>2</div><div>3</div></u2-carousel><u2-carouselnav></u2-carouselnav></div>`;
 

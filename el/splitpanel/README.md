@@ -44,7 +44,10 @@ u2-splitpanel > :not(u2-splitpanel) {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/splitpanel/splitpanel.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/splitpanel/splitpanel.js" type=module async></script>
+<script type=module>
+import U2Splitpanel from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/splitpanel/splitpanel.js";
+customElements.define("u2-splitpanel", U2Splitpanel);
+</script>
 ```
 
 ## Demos

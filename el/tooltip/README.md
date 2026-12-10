@@ -31,7 +31,10 @@ u2-tooltip {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tooltip/tooltip.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tooltip/tooltip.js" type=module async></script>
+<script type=module>
+import U2Tooltip from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tooltip/tooltip.js";
+customElements.define("u2-tooltip", U2Tooltip);
+</script>
 ```
 
 ## Demos

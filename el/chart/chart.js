@@ -163,5 +163,3 @@ function getHSLofElement(el) {
     return { hue, saturation, lightness };
 }
 
-
-customElements.get('u2-chart') || customElements.define('u2-chart', U2Chart);

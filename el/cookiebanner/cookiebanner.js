@@ -55,7 +55,6 @@ function getCookie() {
   }
 }
 
-customElements.get('u2-cookiebanner') || customElements.define('u2-cookiebanner', U2Cookiebanner);
 
 
 

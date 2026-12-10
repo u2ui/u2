@@ -1,5 +1,5 @@
 /* What every module promises, checked for all of them: the files match projects.json (enhance and
-   the loader rely on its css/js flags), every element registers itself, survives the whole custom
+   the loader rely on its css/js flags), every element only exports its class and registers nothing, survives the whole custom
    element lifecycle (upgrade, createElement, connect, disconnect, reconnect) without an error, and
    has the members its manifest documents. */
 import { test, truthy, equal, tick } from './harness.js';
@@ -31,15 +31,23 @@ parked.hidden = true;
 document.body.append(parked);
 for (const name of Object.keys(projects.el)) parked.append(document.createElement('u2-' + name));
 
+test('the element files register nothing, auto.js and enhance() do', async () => {
+    const mods = await Promise.all(Object.keys(projects.el).map(name => import(new URL(`el/${name}/${name}.js`, root))));
+    const tags = mods.flatMap((mod, i) => ['u2-' + Object.keys(projects.el)[i], ...Object.keys(mod.extraElements ?? {})]);
+    equal(tags.filter(tag => customElements.get(tag)).join(), '', 'none defined on import');
+});
+
 for (const name of Object.keys(projects.el)) {
     const tag = 'u2-' + name;
     let Class;
 
-    test(`el/${name}: registers ${tag} and upgrades what is already there`, async () => {
+    test(`el/${name}: defined from its default export, upgrades what is already there`, async () => {
         const mod = await import(new URL(`el/${name}/${name}.js`, root));
         Class = mod.default;
         truthy(Class?.prototype instanceof HTMLElement, 'default export is an element class');
-        equal(customElements.get(tag), Class, `${tag} is defined with the default export`);
+        // an element defined before may have defined this one already (useEl)
+        customElements.get(tag) || customElements.define(tag, Class);
+        for (const [t, cls] of Object.entries(mod.extraElements ?? {})) customElements.get(t) || customElements.define(t, cls);
         truthy(parked.querySelector(tag) instanceof Class, 'an existing element is upgraded');
         await tick(30);
     });

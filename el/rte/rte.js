@@ -188,4 +188,3 @@ export default class U2Rte extends HTMLElement {
     }
 }
 
-customElements.get('u2-rte') || customElements.define('u2-rte', U2Rte);

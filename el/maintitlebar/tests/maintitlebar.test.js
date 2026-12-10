@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, after } from '../../../u2/tests/harness.js';
-import '../maintitlebar.js';
+import U2Maintitlebar from '../maintitlebar.js';
+customElements.define('u2-maintitlebar', U2Maintitlebar);
 
 test('hidden unless the app draws the title bar itself (window controls overlay)', () => {
     const el = fixture('<u2-maintitlebar>title</u2-maintitlebar>');

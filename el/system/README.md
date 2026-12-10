@@ -14,7 +14,10 @@ Manage U2 system: preferences, debug, optimization
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/system/system.js" type=module async></script>
+<script type=module>
+import U2System from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/system/system.js";
+customElements.define("u2-system", U2System);
+</script>
 ```
 
 ## Demos

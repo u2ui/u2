@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, tick, watchConsole, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../rte.js';
+import U2Rte from '../rte.js';
+customElements.define('u2-rte', U2Rte);
 
 const ready = el => until(() => el.hasAttribute('data-ready'), 'editor ready', 4000);
 const markup = (value = '<p>hello</p>', attrs = '') => `<u2-rte><textarea name=body ${attrs}>${value.replace(/</g, '&lt;')}</textarea></u2-rte>`;

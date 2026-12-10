@@ -17,7 +17,10 @@ u2-out {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/out/out.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/out/out.js" type=module async></script>
+<script type=module>
+import U2Out from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/out/out.js";
+customElements.define("u2-out", U2Out);
+</script>
 ```
 
 ## Demos

@@ -82,6 +82,14 @@ function generateSkillContent(repos) {
         <script type=module async src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/u2/auto.js"></script>
         \`\`\`
 
+        **One element without auto.js:** the file only exports its class, define it yourself:
+        \`\`\`html
+        <script type=module>
+        import U2Time from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/time/time.js";
+        customElements.define("u2-time", U2Time);
+        </script>
+        \`\`\`
+
         ## CSS
 
         Everything under \`css/\` is **optional** — wanting only \`u2-alert\` does not drag in \`base.css\`.

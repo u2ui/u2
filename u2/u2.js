@@ -1,30 +1,15 @@
 import { importCss } from "./utils.js";
+import { define } from "./Element.js";
 
-window.u2 ??= Object.create(null);
-u2.js = function(jsRepo){
-    const file = import.meta.resolve('../js/'+jsRepo+'/'+jsRepo+'.js');
-    return import(file);
-}
-u2.el = function(elRepo, options){
-    const file = import.meta.resolve('../el/'+elRepo+'/'+elRepo+'.js');
-    const css = import.meta.resolve('../el/'+elRepo+'/'+elRepo+'.css');
-    importCss(css, options);
-    return import(file);
+// exports, not a global: every copy of u2 on a page loads its own version
+
+/** Load the module of js/`name`. */
+export function js(name){
+    return import(import.meta.resolve('../js/'+name+'/'+name+'.js'));
 }
 
-
-let cachedRepos = null;
-/** The promise is the cache — caching the object handed a still-empty one to concurrent callers. */
-export function repos(){
-    return cachedRepos ??= fetch(import.meta.url + '/../projects.json')
-        .then(res => res.json())
-        .then(data => {
-            const flat = {};
-            for (const category in data) {
-                for (const repo in data[category]) flat[category+'/'+repo] = data[category][repo];
-            }
-            return flat;
-        });
+/** Load el/`name`, its css into the document and its element into the global registry. */
+export function el(name, options){
+    importCss(import.meta.resolve('../el/'+name+'/'+name+'.css'), options);
+    return import(import.meta.resolve('../el/'+name+'/'+name+'.js')).then(mod => (define(customElements, name, mod), mod));
 }
-
-

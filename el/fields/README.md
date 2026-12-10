@@ -19,7 +19,10 @@ u2-fields {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/fields/fields.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/fields/fields.js" type=module async></script>
+<script type=module>
+import U2Fields from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/fields/fields.js";
+customElements.define("u2-fields", U2Fields);
+</script>
 ```
 
 ## Demos

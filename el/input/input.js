@@ -648,7 +648,6 @@ export default class U2Input extends U2Element {
     $(selector) { return this.shadowRoot.querySelector(selector); }
 
 }
-customElements.get('u2-input') || customElements.define('u2-input', U2Input);
 
 // global file drag feedback
 document.addEventListener('dragenter', e => {

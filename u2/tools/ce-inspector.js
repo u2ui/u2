@@ -1,5 +1,7 @@
-import '../../el/code/code.js';
-import '../../el/tabs/tabs.js';
+import U2Code from '../../el/code/code.js';
+customElements.get('u2-code') || customElements.define('u2-code', U2Code);
+import U2Tabs from '../../el/tabs/tabs.js';
+customElements.get('u2-tabs') || customElements.define('u2-tabs', U2Tabs);
 import '../../attr/confirm/confirm.js';
 import {EventsExplorer} from './eventsExplorer.js';
 import {dump, domRender} from 'https://cdn.jsdelivr.net/gh/nuxodin/dump.js@main/mod.min.js';

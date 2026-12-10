@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until, key, after, watchConsole } from '../../../u2/tests/harness.js';
-import '../system.js';
+import U2System from '../system.js';
+customElements.define('u2-system', U2System);
 
 test('a popover with the styler, toggled by the "s" key', async () => {
     const el = document.body.appendChild(new (customElements.get('u2-system'))()); // the constructor sets popover: not via createElement

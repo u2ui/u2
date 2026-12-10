@@ -35,7 +35,10 @@ u2-tabs {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tabs/tabs.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tabs/tabs.js" type=module async></script>
+<script type=module>
+import U2Tabs from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/tabs/tabs.js";
+customElements.define("u2-tabs", U2Tabs);
+</script>
 ```
 
 ## Demos

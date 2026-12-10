@@ -6,7 +6,7 @@
     <title>u2-store - Tests</title>
     <script src="../../../u2/tests/test-init.js" type=module async></script>
     
-    <script src="../../../el/input/input.js" type=module async></script>
+    <script type=module>import U2Input from '../../../el/input/input.js'; customElements.define('u2-input', U2Input);</script>
     <link rel="stylesheet" href="../../../el/input/input.css">
 
 

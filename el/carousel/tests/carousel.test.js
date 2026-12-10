@@ -1,8 +1,9 @@
 import { test, truthy, equal, fixture, until, key, tick, watchConsole, after } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
-import '../carousel.js';
-await importCss(new URL('../carousel.css', import.meta.url).href); // as u2.el() loads it
+import U2Carousel from '../carousel.js';
+customElements.define('u2-carousel', U2Carousel);
+await importCss(new URL('../carousel.css', import.meta.url).href); // as el() of u2.js loads it
 
 const markup = (attrs = '') => `<u2-carousel ${attrs} style="width:300px; height:100px">
     <div id=c1 style="width:100%">1</div><div id=c2 style="width:100%">2</div><div id=c3 style="width:100%">3</div></u2-carousel>`;

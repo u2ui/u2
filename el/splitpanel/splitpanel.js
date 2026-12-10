@@ -109,4 +109,3 @@ export default class U2Splitpanel extends HTMLElement {
     }
 }
 
-customElements.get('u2-splitpanel') || customElements.define('u2-splitpanel', U2Splitpanel);

@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, key } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../rating.js';
+import U2Rating from '../rating.js';
+customElements.define('u2-rating', U2Rating);
 
 const stars = el => [...el.shadowRoot.getElementById('stars').children];
 const shown = el => stars(el).map(s => s.classList.contains('active') ? 1 : 0).join('');

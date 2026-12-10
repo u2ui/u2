@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../qrcode.js';
+import U2Qrcode from '../qrcode.js';
+customElements.define('u2-qrcode', U2Qrcode);
 
 // the encoder comes from a CDN: offline these tests are skipped
 const online = await fetch('https://cdn.jsdelivr.net/npm/nayuki-qr-code-generator@1.8.0/index.min.js', { method: 'HEAD' }).then(r => r.ok, () => false);

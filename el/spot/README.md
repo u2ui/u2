@@ -21,7 +21,10 @@ u2-spot {
 
 ```html
 <link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/spot/spot.css" rel=stylesheet>
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/spot/spot.js" type=module async></script>
+<script type=module>
+import U2Spot from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/spot/spot.js";
+customElements.define("u2-spot", U2Spot);
+</script>
 ```
 
 ## Demos

@@ -1,5 +1,5 @@
 // lightbox.js
-import "../../u2/u2.js";
+import * as u2 from "../../u2/u2.js";
 
 const overlay = document.createElement('div');
 overlay.popover = 'auto'; // Close on ESC

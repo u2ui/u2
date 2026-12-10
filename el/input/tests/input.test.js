@@ -1,6 +1,7 @@
 import { test, truthy, equal, fixture, until, key, tick, user, after, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible, todoName } from '../../../u2/tests/a11y.js';
-import '../input.js';
+import U2Input from '../input.js';
+customElements.define('u2-input', U2Input);
 
 const shadow = (el, s) => el.shadowRoot.querySelector(s);
 const formData = form => Object.fromEntries(new FormData(form));

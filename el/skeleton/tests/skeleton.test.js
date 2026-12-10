@@ -1,5 +1,6 @@
 import { test, truthy, equal, fixture, until } from '../../../u2/tests/harness.js';
-import '../skeleton.js';
+import U2Skeleton from '../skeleton.js';
+customElements.define('u2-skeleton', U2Skeleton);
 
 const tags = el => [...el.children].map(c => c.localName);
 

@@ -97,4 +97,3 @@ function format(el, val){
     return f.format(val);
 }
 
-customElements.get('u2-counter') || customElements.define('u2-counter', U2Counter)
