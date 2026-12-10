@@ -8,7 +8,7 @@ let base = import.meta.resolve('../../');
 base = base.replace(/file:\/\/\//, '/');
 //const base = './u2/';
 
-['attr', 'class', 'el', 'css', 'js', 'theme'].forEach(async category=>{
+await Promise.all(['attr', 'class', 'el', 'css', 'js', 'theme'].map(async category=>{
     repos[category] = {};
     for await (const entry of Deno.readDir(base+category)) {
         if (!entry.isDirectory) continue;
@@ -27,14 +27,17 @@ base = base.replace(/file:\/\/\//, '/');
         };
     }
 
-    // bug: overwritten for every category
-    // todo: should be done only once at the end
-    const str = JSON.stringify(repos, null, '  ');
-    const write = Deno.writeTextFile(base+"u2/projects.json", str);
+}));
 
-    write.then(() => console.log("File written!"));
-
-});
+await Deno.writeTextFile(base+"u2/projects.json", JSON.stringify(repos, null, '  '));
+// what enhance() loads needs only this: which assets (css, js) a project has, for the categories it loads
+const assets = {};
+for (const category of ['el', 'class', 'attr']) {
+    assets[category] = {};
+    for (const [name, {css, js}] of Object.entries(repos[category])) assets[category][name] = [css && 'css', js && 'js'].filter(Boolean).join(' ');
+}
+await Deno.writeTextFile(base+"u2/assets.json", JSON.stringify(assets));
+console.log("Files written!");
 
 console.log(repos);
 

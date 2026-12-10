@@ -170,7 +170,7 @@ test('each part is loaded once, however often the markup uses it', async () => {
     equal(seen.filter(f => f === 'bytes.css').length, 1, 'one css');
 });
 
-test('the flags of projects.json: an attribute without css, a class without js', async () => {
+test('the assets of assets.json: an attribute without css, a class without js', async () => {
     const seen = [];
     const root = fixture('<div></div>').attachShadow({ mode: 'open' });
     enhance(root, { onLoad: (kind, url) => seen.push(kind + ' ' + url.split('/').slice(-2).join('/')) });

@@ -19,7 +19,7 @@ import {importCss} from './utils.js';
 import {enhance} from './enhance.js';
 // what enhance.js imports, named here too: the browser fetches it together with enhance.js,
 // not one round trip after it, and the elements of the page start loading a round earlier
-import './projects.json' with { type: 'json' };
+import './assets.json' with { type: 'json' };
 import './Element.js';
 import '../js/customAttribute/customAttribute.js';
 

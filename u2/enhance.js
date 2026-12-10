@@ -3,12 +3,14 @@ in that root's own registry, css as adopted sheets. Unlike ./auto.js this touche
 outside the root: no global stylesheets, no window.customElements, no localStorage, no ui.
 
 In a shadow root the css is an adopted sheet, parsed once and shared by every other root;
-fetching it needs the same connect-src as the json module projects.json. In the
+fetching it needs the same connect-src as the json module assets.json. In the
 document it stays a <link>, so the page keeps its say over u2's own rules.
 
 See ./plan-scoped-refactoring.md */
 
-import projects from './projects.json' with { type: 'json' }; // a static import: fetched with this file, not after it
+// which assets (css, js) each project has, from projects.json (u2/tools/update.repos.json.js); a static import:
+// fetched with this file, not after it
+import assets from './assets.json' with { type: 'json' };
 import { importCss } from './utils.js';
 import { sheet, define } from './Element.js';
 import { customAttributes, CustomAttributeRegistry } from '../js/customAttribute/customAttribute.js';
@@ -69,12 +71,12 @@ export function enhance(root, { registry = root.customElementRegistry ?? customE
     }
 
     async function run(id, category, name) {
-        const meta = projects[category]?.[name];
-        if (!meta) { console.warn('u2: project not found:', id); return; }
+        const has = assets[category]?.[name]; // 'css js', 'css', 'js'
+        if (has == null) { console.warn('u2: project not found:', id); return; }
 
         // css belongs in this root: a class or an attribute has no effect without it,
         // and element css styles the element from outside its own shadow
-        if (meta.css ?? (category !== 'attr')) {
+        if (has.includes('css')) {
             const url = `${base}${id}/${name}.css`;
             // A shadow root shares one parsed sheet with every other root. In the document a
             // <link> keeps the cascade as it is — an adopted sheet would outrank the page's
@@ -82,7 +84,7 @@ export function enhance(root, { registry = root.customElementRegistry ?? customE
             addCss(url);
             onLoad?.('css', url);
         }
-        if (!(meta.js ?? (category !== 'class'))) return;
+        if (!has.includes('js')) return;
 
         const jsUrl = `${base}${id}/${name}.js`;
         const mod = await import(jsUrl);

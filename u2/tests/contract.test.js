@@ -1,11 +1,12 @@
-/* What every module promises, checked for all of them: the files match projects.json (enhance and
-   the loader rely on its css/js flags), every element only exports its class and registers nothing, survives the whole custom
+/* What every module promises, checked for all of them: the files match projects.json and assets.json (enhance
+   relies on it), every element only exports its class and registers nothing, survives the whole custom
    element lifecycle (upgrade, createElement, connect, disconnect, reconnect) without an error, and
    has the members its manifest documents. */
 import { test, truthy, equal, tick } from './harness.js';
 
 const root = new URL('../../', import.meta.url);
 const projects = await (await fetch(new URL('u2/projects.json', root))).json();
+const assets = await (await fetch(new URL('u2/assets.json', root))).json();
 const exists = async path => (await fetch(new URL(path, root), { method: 'HEAD' })).ok;
 const file = (category, name, ext) => `${category}/${name}/${category === 'theme' ? 'theme' : name}.${ext}`;
 
@@ -21,6 +22,7 @@ for (const [category, list] of Object.entries(projects)) {
             equal(await exists(file(category, name, 'js')), !!meta.js, 'js flag');
             equal(await exists(file(category, name, 'css')), !!meta.css, 'css flag');
             truthy(await exists(`${category}/${name}/README.md`), 'README.md exists');
+            if (assets[category]) equal(assets[category][name], [meta.css && 'css', meta.js && 'js'].filter(Boolean).join(' '), 'assets.json, what enhance() loads');
         });
     }
 }
