@@ -76,6 +76,21 @@
         [lang="fr"]
     </button>
 
+    <h2>Shadow root with its own registry</h2>
+    <p>The dialog opens inside the shadow root (its own font, red here), not in the document.</p>
+    <div id=shadowHost></div>
+    <script type=module>
+        import { CustomAttributeRegistry } from '../../../js/customAttribute/customAttribute.js';
+        import confirm from '../confirm.js';
+        const root = shadowHost.attachShadow({ mode: 'open' });
+        root.innerHTML = `
+            <style>:host, dialog { font-family: monospace; color: red; }</style>
+            <button u2-confirm="Asked by the registry of the shadow root?" onclick="alert('clicked')">in the shadow root</button>`;
+        const registry = new CustomAttributeRegistry();
+        registry.initialize(root);
+        registry.define('u2-confirm', confirm);
+    </script>
+
     <h2>Link (not working! implemented if needed)</h2>
 
     <a u2-confirm="open U2Ui on github?" href="https://github.com/u2ui/u2" target="_blank">a link</a>

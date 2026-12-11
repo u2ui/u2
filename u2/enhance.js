@@ -39,9 +39,11 @@ export function attachShadow(host, options = {}) {
   * The registry is the root's own — define anywhere else and the root would not resolve it.
   * `onLoad(kind, url)` reports every file, for callers that keep a list of what a page needs. */
 export function enhance(root, { registry = root.customElementRegistry ?? customElements, onLoad } = {}) {
-    // attributes as elements: the root's own registry, else the document's, which then watches the root too
-    const attributes = root[ATTRS] ?? customAttributes;
-    if (!root[ATTRS]) attributes.initialize(root);
+    // attributes as elements: the root's own registry, else the document's, which then watches the root too;
+    // a registry belongs to a document or shadow root, so documentElement means its document
+    const top = root.getRootNode();
+    const attributes = top[ATTRS] ?? customAttributes;
+    if (!top[ATTRS]) attributes.initialize(top);
     const seen = new Set();
     const isShadow = root instanceof ShadowRoot;
 
@@ -89,13 +91,8 @@ export function enhance(root, { registry = root.customElementRegistry ?? customE
         const jsUrl = `${base}${id}/${name}.js`;
         const mod = await import(jsUrl);
         onLoad?.('js', jsUrl);
-        // an attribute that exports its definition is defined in the root's registry; the others
-        // still wire their listeners to the document themselves
-        if (category === 'attr') {
-            const attr = 'u2-' + name;
-            if (mod.default && !attributes.get(attr)) attributes.define(attr, mod.default);
-            return;
-        }
+        // an attribute file exports its definition, defined in the root's registry
+        if (category === 'attr') attributes.get('u2-' + name) || attributes.define('u2-' + name, mod.default);
         if (category === 'el') define(registry, name, mod);
     }
 

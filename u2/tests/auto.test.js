@@ -26,6 +26,12 @@ test('print and reduced motion styles come a little later, for their media only'
     equal((await load(() => linked('css/base/nomotion.css'))).media, '(prefers-reduced-motion)');
 });
 
+test('attributes: the document keeps the one registry, documentElement gets none of its own', () => {
+    const KEY = Symbol.for('u2.customAttributes');
+    truthy(document[KEY], 'the document has the registry');
+    equal(Object.hasOwn(document.documentElement, KEY), false, 'no second set of listeners and observer');
+});
+
 test('needed: what was loaded, with its priority (1 = needed at once)', async () => {
     await load(() => needed.css[root + 'css/base/base.css'] != null);
     equal(needed.css[root + 'css/base/base.css'], 1, 'loaded at once: critical');

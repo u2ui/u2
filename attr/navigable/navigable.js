@@ -33,10 +33,6 @@ new U2TargetObserver({
 	off: el => el.open = false,
 	matches: 'details[u2-navigable]',
 });
-function toggleDetails(el) {
-	if (!el.matches('details[id]')) return;
-	toggleParam(el.id, el.open);
-}
 
 
 /* checkbox and radio */
@@ -63,10 +59,6 @@ new U2TargetObserver({
     off: el => el.hidePopover(),
     matches: '[popover][u2-navigable]',
 });
-function togglePopover(e, el) {
-    if (!el.matches('[popover][id]')) return;
-	toggleParam(el.id, e.newState === 'open');
-}
 
 
 
@@ -84,7 +76,7 @@ function activate(e, el) {
 export default {
 	capture: {
 		close,
-		toggle: (e, el) => el === e.target && (el.matches('details') ? toggleDetails(el) : togglePopover(e, el)),
+		toggle: (e, el) => el === e.target && el.id && toggleParam(el.id, e.newState === 'open'), // details and popovers
 	},
 	events: { change, 'u2-activate': activate },
 };

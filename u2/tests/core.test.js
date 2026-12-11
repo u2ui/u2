@@ -1,6 +1,6 @@
 /* The core: U2Element (a subtree on one u2 version), sheet() and importCss(), el()/js(). */
 import { test, truthy, equal, until } from './harness.js';
-import U2Element, { sheet } from '../Element.js';
+import U2Element, { sheet, useAttr } from '../Element.js';
 import { importCss } from '../utils.js';
 import { el, js } from '../u2.js';
 
@@ -21,6 +21,25 @@ test('sheet(): one parsed CSSStyleSheet per url, shared by every caller', async 
     truthy(a instanceof CSSStyleSheet, 'a constructed sheet');
     equal(a, b, 'the same object');
     truthy(a.cssRules.length > 0, 'with the rules of the file');
+});
+
+test('sheet(): a failed load is not kept, the next call tries again', async () => {
+    const url = root + 'class/none/none.css';
+    const first = sheet(url);
+    let failed = false;
+    await first.catch(() => failed = true);
+    truthy(failed, 'rejected');
+    truthy(sheet(url) !== first, 'a new attempt');
+    await sheet(url).catch(() => {});
+});
+
+test('useAttr() in a shadow root without a registry: watched there, its lifecycle runs', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<ul u2-selectable><li>a</li></ul>';
+    await useAttr(shadow, 'selectable');
+    await until(() => shadow.querySelector('ul').role === 'listbox', 'connected() ran in the shadow root');
+    host.remove();
 });
 
 test('U2Element: its shadow root uses the registry of the element', () => {

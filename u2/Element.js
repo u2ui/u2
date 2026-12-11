@@ -38,12 +38,16 @@ export function useEl(node, name) {
 }
 
 /** Load attribute project `name` and define it where `node` is: in the registry of its nearest root
-    that has one, else the document's. An attribute file only exports, as an element file does. */
+    that has one, else the document's. A shadow root without one is watched by it too, as enhance()
+    does: its lifecycle and the events that stay inside it would not arrive otherwise. An attribute
+    file only exports, as an element file does. */
 export function useAttr(node, name) {
     return import(`${base}attr/${name}/${name}.js`).then(mod => {
-        let root = node.getRootNode();
+        const near = node.getRootNode();
+        let root = near;
         while (!root[ATTRS] && root.host) root = root.host.getRootNode();
         const registry = root[ATTRS] ?? customAttributes;
+        if (!near[ATTRS] && near instanceof ShadowRoot) registry.initialize(near);
         registry.get('u2-' + name) || registry.define('u2-' + name, mod.default);
         return mod;
     });
@@ -66,7 +70,7 @@ export function sheet(url) {
             const s = new CSSStyleSheet();
             s.replaceSync(css); // u2 css has no relative url() and no @import
             return s;
-        }));
+        }).catch(error => { sheets.delete(url); throw error; })); // a failure is not kept: the next call tries again
     }
     return sheets.get(url);
 }
