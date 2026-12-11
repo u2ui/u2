@@ -218,3 +218,19 @@ test('registryOf(): the registry of the nearest root that has one, which then wa
     await flush();
     truthy(connected, 'the bare inner shadow root is watched now');
 });
+
+test('rootEvents: every event of the root, once, at the root responsible for its target', () => {
+    const name = unique();
+    const host = fixture(`<div ${name}></div>`);
+    const shadow = host.attachShadow({ mode: 'open' });
+    shadow.innerHTML = '<input>';
+    customAttributes.initialize(shadow);
+    const calls = [];
+    customAttributes.define(name, { rootEvents: { input: (e, root) => calls.push(root) } });
+    document.body.appendChild(document.createElement('input')).dispatchEvent(new Event('input', { bubbles: true }));
+    shadow.querySelector('input').dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    equal(calls.length, 2, 'without the attribute on the path, once per event');
+    equal(calls[0], document, 'in the document');
+    equal(calls[1], shadow, 'in the shadow root, not again at the document');
+    document.body.lastElementChild.remove();
+});

@@ -83,3 +83,9 @@ todo('a broken stored value does not throw', async () => {
     const input = fixture('<input name=city u2-store>');
     type(input, 'x');
 });
+
+it('a field outside its form, associated by form="id", is stored with the form', async () => {
+    const box = fixture('<div><form id=store-test u2-store></form><input name=zip form=store-test></div>');
+    type(box.querySelector('input'), '9427');
+    equal(stored('u2-store-form-store-test').zip, '9427');
+});

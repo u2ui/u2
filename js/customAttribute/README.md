@@ -18,6 +18,9 @@ customAttributes.define('x-note', {
     capture: {
         click(event, el) { /* the same, before the element's own listeners */ },
     },
+    rootEvents: {
+        input(event, root) { /* every input of the root, the attribute on its path or not */ },
+    },
 });
 ```
 
@@ -71,6 +74,8 @@ has one, else the document's. A shadow root without one is watched by that regis
   without a registry, only composed events arrive. `events` handles them as they bubble, after the
   elements' own listeners (`defaultPrevented` is known then); `capture` handles them before, to intercept
   them. Events that do not bubble (`toggle`, `focus`, `scroll` …) need `capture` to be seen at all.
+  `rootEvents` get every event of their type, once, at the root responsible for its target: for what is not
+  inside an element with the attribute, as a field associated with a form by `form="id"`.
   `touchstart`, `touchmove` and `wheel` are always passive, as the browser makes them at the document, so
   scrolling never waits for a root's listener; to stop it, use `touch-action` in CSS. `scroll` or `resize`
   concern the window, not an element with the attribute, so they stay listeners of the module or of `connected`.

@@ -58,13 +58,16 @@ export class CustomAttributeRegistry {
      * - changed(el, value, old): its value changed; without it, cleaned up and connected again
      * - events: {type(event, el)}, delegated from the root to the closest element with the attribute
      * - capture: {type(event, el)}, the same in the capture phase, before the elements' own listeners
+     * - rootEvents: {type(event, root)}, every event of the type in the root responsible for its target,
+     *   with or without the attribute on its path
      */
     define(name, definition) {
         if (!name.includes('-') || name.startsWith('aria-')) throw new DOMException(`"${name}" is not a valid custom attribute name`, 'SyntaxError');
         if (this.#defs.has(name)) throw new DOMException(`"${name}" has already been defined`, 'NotSupportedError');
         this.#defs.set(name, definition);
         // one listener per event type for all names, on each root
-        const keys = [...Object.keys(definition.events ?? {}), ...Object.keys(definition.capture ?? {}).map(type => type + ' capture')];
+        const keys = [...Object.keys(definition.events ?? {}), ...Object.keys(definition.capture ?? {}).map(type => type + ' capture'),
+            ...Object.keys(definition.rootEvents ?? {}).map(type => type + ' rootEvents')];
         for (const key of keys) {
             const names = this.#listeners.get(key);
             if (names) { names.push(name); continue; }
@@ -92,10 +95,10 @@ export class CustomAttributeRegistry {
     }
 
     #listen(root, key) {
-        const [type, capture] = key.split(' ');
+        const [type, phase = 'events'] = key.split(' ');
         // passive as the browser makes them at the document: scrolling never waits for a root's listener
         const passive = PASSIVE.has(type);
-        root.addEventListener(type, event => this.#dispatch(event, type, capture ? 'capture' : 'events', this.#listeners.get(key)), {capture: !!capture, passive});
+        root.addEventListener(type, event => this.#dispatch(event, type, phase, this.#listeners.get(key)), {capture: phase === 'capture', passive});
     }
 
     // the path walked once per event, for all names; a composed event passes several roots, the one
@@ -103,6 +106,11 @@ export class CustomAttributeRegistry {
     #dispatch(event, type, phase, names) {
         const path = event.composedPath();
         for (const name of names) {
+            // every event: once, at the root responsible for where it starts
+            if (phase === 'rootEvents') {
+                if (path[0].getRootNode && rootFor(path[0], name) === event.currentTarget) call(this.#defs.get(name).rootEvents[type], event, event.currentTarget);
+                continue;
+            }
             for (const el of path) {
                 if (el.nodeType !== 1 || !el.hasAttribute(name)) continue;
                 if (rootFor(el, name) === event.currentTarget) call(this.#defs.get(name)[phase][type], event, el);

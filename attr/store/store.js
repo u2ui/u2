@@ -26,6 +26,7 @@ function restore(el, value) {
     }
 }
 
+// every input of the root, not only those inside a [u2-store]: a field may belong to its form by form="id"
 function input(e) {
     const target = e.composedPath()[0]; // the field, also inside a shadow root
     if (!storable(target)) return;
@@ -52,5 +53,5 @@ function restoreAll(el) {
 
 export default {
     connected: el => { ready.then(() => restoreAll(el)); },
-    events: { input },
+    rootEvents: { input },
 };
