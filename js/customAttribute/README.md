@@ -62,14 +62,18 @@ The one of the nearest root up an element's roots whose registry defines the nam
 A shadow root with a registry that defines `x-note` keeps the document's definition out; a shadow root
 without one falls back to the document's.
 
+To define one where a node is, `registryOf(node)` gives the registry that serves it: its nearest root's that
+has one, else the document's. A shadow root without one is watched by that registry from then on.
+
 - **Events** are delegated: one listener per event type on each root of the registry, for all names. It
   walks the event path once and calls the handler of the closest element with the attribute, at the root
   responsible for it, so a composed event passing several roots is handled once. From a shadow root
   without a registry, only composed events arrive. `events` handles them as they bubble, after the
   elements' own listeners (`defaultPrevented` is known then); `capture` handles them before, to intercept
   them. Events that do not bubble (`toggle`, `focus`, `scroll` …) need `capture` to be seen at all.
-  There is no `passive`: an element's events need none. `scroll`, `wheel` or `resize` concern the window,
-  not an element with the attribute, so they stay listeners of the module or of `connected`.
+  `touchstart`, `touchmove` and `wheel` are always passive, as the browser makes them at the document, so
+  scrolling never waits for a root's listener; to stop it, use `touch-action` in CSS. `scroll` or `resize`
+  concern the window, not an element with the attribute, so they stay listeners of the module or of `connected`.
 - **The lifecycle** is watched in the registry's roots, by one MutationObserver for all names, and only
   for the names that have a `connected` or `changed`; an attribute with events only costs
   no observer. An element moved within the watched roots stays connected.

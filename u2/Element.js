@@ -1,7 +1,6 @@
-import { customAttributes } from '../js/customAttribute/customAttribute.js';
+import { registryOf } from '../js/customAttribute/customAttribute.js';
 
 const base = new URL('../', import.meta.url).href; // this copy of u2
-const ATTRS = Symbol.for('u2.customAttributes'); // where a root keeps its attribute registry
 
 /** Base class for u2 elements — keeps a subtree on one u2 version.
     A scoped shadow root only resolves tags its own registry knows, and a shadow opened
@@ -37,17 +36,11 @@ export function useEl(node, name) {
     return import(`${base}el/${name}/${name}.js`).then(mod => (define(node.getRootNode().customElementRegistry ?? customElements, name, mod), mod));
 }
 
-/** Load attribute project `name` and define it where `node` is: in the registry of its nearest root
-    that has one, else the document's. A shadow root without one is watched by it too, as enhance()
-    does: its lifecycle and the events that stay inside it would not arrive otherwise. An attribute
-    file only exports, as an element file does. */
+/** Load attribute project `name` and define it where `node` is: in the registry that serves it
+    (registryOf). An attribute file only exports, as an element file does. */
 export function useAttr(node, name) {
     return import(`${base}attr/${name}/${name}.js`).then(mod => {
-        const near = node.getRootNode();
-        let root = near;
-        while (!root[ATTRS] && root.host) root = root.host.getRootNode();
-        const registry = root[ATTRS] ?? customAttributes;
-        if (!near[ATTRS] && near instanceof ShadowRoot) registry.initialize(near);
+        const registry = registryOf(node);
         registry.get('u2-' + name) || registry.define('u2-' + name, mod.default);
         return mod;
     });

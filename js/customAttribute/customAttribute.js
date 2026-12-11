@@ -4,6 +4,7 @@
 // uses the same ones instead of each wiring its own listeners to the same elements.
 
 const KEY = Symbol.for('u2.customAttributes');
+const PASSIVE = new Set(['touchstart', 'touchmove', 'wheel', 'mousewheel']);
 
 /** The root responsible for `name` at `node`: the nearest one up its roots whose registry defines it. */
 function rootFor(node, name) {
@@ -15,6 +16,18 @@ function rootFor(node, name) {
 
 /** The registry responsible for `name` at `node`. */
 export const registryFor = (node, name) => rootFor(node, name)?.[KEY] ?? null;
+
+/** The registry that serves `node`: of its nearest root that has one, else the document's. A shadow root
+ *  without one is watched by it from now on: its lifecycle and the events that stay inside would not
+ *  arrive otherwise. */
+export function registryOf(node) {
+    const near = node.getRootNode();
+    let root = near;
+    while (!root[KEY] && root.host) root = root.host.getRootNode();
+    const registry = root[KEY] ?? customAttributes;
+    if (!near[KEY] && near instanceof ShadowRoot) registry.initialize(near);
+    return registry;
+}
 
 export class CustomAttributeRegistry {
     #defs = new Map(); // name → definition
@@ -80,7 +93,9 @@ export class CustomAttributeRegistry {
 
     #listen(root, key) {
         const [type, capture] = key.split(' ');
-        root.addEventListener(type, event => this.#dispatch(event, type, capture ? 'capture' : 'events', this.#listeners.get(key)), !!capture);
+        // passive as the browser makes them at the document: scrolling never waits for a root's listener
+        const passive = PASSIVE.has(type);
+        root.addEventListener(type, event => this.#dispatch(event, type, capture ? 'capture' : 'events', this.#listeners.get(key)), {capture: !!capture, passive});
     }
 
     // the path walked once per event, for all names; a composed event passes several roots, the one

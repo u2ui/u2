@@ -1,5 +1,5 @@
 import { test, truthy, equal, throws, fixture, tick } from '../../../u2/tests/harness.js';
-import { customAttributes, CustomAttributeRegistry, registryFor } from '../customAttribute.js';
+import { customAttributes, CustomAttributeRegistry, registryFor, registryOf } from '../customAttribute.js';
 
 const flush = () => tick(); // mutation records are delivered as a microtask
 let n = 0;
@@ -186,4 +186,35 @@ test('another copy of the module (another url, another version) uses the same re
     if (!copy.customAttributes.get(name)) copy.customAttributes.define(name, {events: {click: () => got.push('second')}});
     fixture(`<b ${name}>x</b>`).click();
     equal(got, ['first']);
+});
+
+test('touch and wheel are passive: a handler cannot stop scrolling, also in a shadow root', () => {
+    const name = unique();
+    const host = fixture('<div></div>');
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = `<p ${name}></p>`;
+    const registry = new CustomAttributeRegistry();
+    registry.initialize(root);
+    let called = false;
+    registry.define(name, { events: { wheel(e) { called = true; e.preventDefault(); } } });
+    const event = new WheelEvent('wheel', { bubbles: true, composed: true, cancelable: true });
+    root.querySelector('p').dispatchEvent(event);
+    truthy(called, 'the handler ran');
+    equal(event.defaultPrevented, false, 'preventDefault() ignored');
+});
+
+test('registryOf(): the registry of the nearest root that has one, which then watches a bare shadow root too', async () => {
+    const name = unique();
+    const outer = fixture('<div></div>').attachShadow({ mode: 'open' });
+    const own = new CustomAttributeRegistry();
+    own.initialize(outer);
+    outer.innerHTML = '<div></div>';
+    const inner = outer.firstChild.attachShadow({ mode: 'open' });
+    inner.innerHTML = `<p ${name}></p>`;
+    equal(registryOf(inner), own, 'the outer root\'s, not the document\'s');
+    equal(registryOf(document.body), customAttributes, 'the document\'s outside');
+    let connected = false;
+    own.define(name, { connected: () => { connected = true; } });
+    await flush();
+    truthy(connected, 'the bare inner shadow root is watched now');
 });

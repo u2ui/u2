@@ -13,7 +13,7 @@ See ./plan-scoped-refactoring.md */
 import assets from './assets.json' with { type: 'json' };
 import { importCss } from './utils.js';
 import { sheet, define } from './Element.js';
-import { customAttributes, CustomAttributeRegistry } from '../js/customAttribute/customAttribute.js';
+import { registryOf, CustomAttributeRegistry } from '../js/customAttribute/customAttribute.js';
 
 const base = new URL('../', import.meta.url).href; // this copy of u2 — another root may run another
 const scoped = 'customElementRegistry' in ShadowRoot.prototype;
@@ -22,7 +22,6 @@ const scoped = 'customElementRegistry' in ShadowRoot.prototype;
 const versionRegistry = scoped ? new CustomElementRegistry() : undefined;
 // the same for attributes, which need no browser support
 const versionAttributes = new CustomAttributeRegistry();
-const ATTRS = Symbol.for('u2.customAttributes'); // where a root keeps its attribute registry
 
 
 
@@ -39,11 +38,8 @@ export function attachShadow(host, options = {}) {
   * The registry is the root's own — define anywhere else and the root would not resolve it.
   * `onLoad(kind, url)` reports every file, for callers that keep a list of what a page needs. */
 export function enhance(root, { registry = root.customElementRegistry ?? customElements, onLoad } = {}) {
-    // attributes as elements: the root's own registry, else the document's, which then watches the root too;
-    // a registry belongs to a document or shadow root, so documentElement means its document
-    const top = root.getRootNode();
-    const attributes = top[ATTRS] ?? customAttributes;
-    if (!top[ATTRS]) attributes.initialize(top);
+    // attributes as elements: the registry that serves the root, which watches it from now on
+    const attributes = registryOf(root);
     const seen = new Set();
     const isShadow = root instanceof ShadowRoot;
 
