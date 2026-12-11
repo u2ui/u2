@@ -56,7 +56,7 @@ export function autoFormatTable(table) {
     if (firstHeadTr) {
         for (const th of firstHeadTr.children) {
             th.setAttribute('data-sort-handler', '');
-            th.tabIndex = '0';
+            th.tabIndex = 0;
         }
     }
 

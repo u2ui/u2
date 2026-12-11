@@ -32,7 +32,7 @@ export default class U2Chart extends HTMLElement {
         this._requestBuild(); // every change in attributes should trigger a rebuild
     }
 
-    async _extractdata() {
+    async _extractData() {
         const target = this.hasAttribute('for') ? await this._forPromise : this.querySelector(':scope > table, :scope > dl');
         if (target) {
             if (target.tagName === 'TABLE') return extractTableData(target);
@@ -53,7 +53,7 @@ export default class U2Chart extends HTMLElement {
 
         this.container.innerHTML = ''; // Clear container
 
-        const extracted = await this._extractdata();
+        const extracted = await this._extractData();
         if (!extracted?.data) { console.error('No data found'); return; }
         let { rows, cols, data } = extracted;
 

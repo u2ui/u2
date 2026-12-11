@@ -29,7 +29,7 @@ setTimeout(()=>prio = 3, 2000);
 /** What was loaded, url → priority (1 = needed at once), for the export of ctrl+F12. */
 export const needed = { js:{}, css:{} };
 function impCss(url, options={}){
-    if (!url || url in needed.css) return;
+    if (url in needed.css) return;
     importCss(url, options).then(res=>{
         if (res.available) needed.css[url]=0; // already loaded
     }).catch(() => needed.css[url]=0 ); // failed

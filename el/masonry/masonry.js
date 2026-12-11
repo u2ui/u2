@@ -18,8 +18,8 @@ export default class U2Masonry extends HTMLElement{
         if (!widthContainer) return;
         const style = getComputedStyle(this);
         let minWidth = cssLengthToPixels(style.getPropertyValue('--u2-Items-width'), this, style) || 200;
-        const rowGap = cssLengthToPixels(style.getPropertyValue('row-gap'), this, style) ?? 0;
-        const columnGap = cssLengthToPixels(style.getPropertyValue('column-gap'), this, style) ?? 0;
+        const rowGap = cssLengthToPixels(style.getPropertyValue('row-gap'), this, style) || 0;
+        const columnGap = cssLengthToPixels(style.getPropertyValue('column-gap'), this, style) || 0;
 
         minWidth = Math.min(widthContainer, minWidth);
     

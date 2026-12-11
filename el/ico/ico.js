@@ -70,9 +70,7 @@ export default class U2Ico extends HTMLElement {
         loadSvgString(path).then(svg=>{
             // if (path.origin !== location.origin) {} todo: sanitize svg
 
-            svg = svg.replace(/<!--.*?-->/gs, ''); // remove comments
-            svg = svg.replace(/<!DOCTYPE.*?>/gs, ''); // remove doctype
-            svg = svg.replace(/<\?xml.*?\?>/gs, ''); // remove xml header
+            svg = svg.replace(/<\?xml.*?\?>|<!--.*?-->|<!DOCTYPE.*?>/gs, ''); // remove xml header, comments and doctype
 
             requestAnimationFrame(()=>{
                 this.innerHTML = svg; // requestAnimationFrame??

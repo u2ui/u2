@@ -16,7 +16,7 @@ export default class U2Out extends HTMLElement {
         if (name === 'item') this._setPath(newValue);
     }
     async _setPath(string) {
-        let item = null;
+        let item;
 
         const path = string.trim().split('.');
         const first = path.shift();

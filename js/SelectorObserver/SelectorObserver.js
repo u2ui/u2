@@ -91,8 +91,7 @@ export class SelectorObserver {
         this.options = options;
         const root = this.root = options.root ?? document;
         observeRoot(root);
-        const els = root.querySelectorAll(this.selector);
-        for (const el of els) this._add(el);
+        for (const el of root.querySelectorAll(this.selector)) this._add(el);
 
         //if (options.checkMutations!==false) {
             observers.add(this);

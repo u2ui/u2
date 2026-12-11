@@ -218,14 +218,12 @@ contain: layout style paint;  /* Neu ok? */
 		let sibling = this.active || items.at(-1);
 		const index = this.activeIndex();
 		if (!sibling) return; // no slide
-		while (1) {
-			sibling = direction === 'prev'
-				? items[index-1] || items.at(-1)
-				: items[index+1] || items.at(0);
-			break; // also hidden
-			// if (sibling.offsetParent) break; // next visible // can cause infinite loops!!
-			if (sibling === this.active) break; // only one
-		}
+		// next sibling, hidden ones too
+		sibling = direction === 'prev'
+			? items[index-1] || items.at(-1)
+			: items[index+1] || items.at(0);
+		// if (sibling.offsetParent) break; // next visible // can cause infinite loops!!
+		// if (sibling === this.active) break; // only one
 		return sibling;
 	}
 	play(){
@@ -273,7 +271,7 @@ U2Carousel.mode.scroll = {
 		let left = target.offsetLeft - this.slider.offsetLeft;
 		this.slider.scroll({ // todo: better calculation of offset
 			top: target.offsetTop,
-			left: left,
+			left,
 			behavior: 'smooth'
 		});
 	},

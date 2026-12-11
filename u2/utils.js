@@ -13,7 +13,7 @@ export function importCss(url, options={}) {
     });
 }
 
-function _importCss(url, options={}){
+function _importCss(url, options){
     // handle relative urls
     if (url.startsWith('./')) {
         // better?

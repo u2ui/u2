@@ -44,7 +44,7 @@ function restoreAll(el) {
     if (el.tagName === 'FORM') {
         if (!el.id) return; // form-store needs an id
         const data = readStore('u2-store-form-' + el.id);
-        for (const input of el.elements) if (storable(input)) restore(input, data[input.name]);
+        for (const field of el.elements) if (storable(field)) restore(field, data[field.name]);
         return;
     }
     if (inStoredForm(el) || !storable(el)) return; // the form-store wins over the global-store

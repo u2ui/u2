@@ -184,7 +184,7 @@ export default class U2Code extends HTMLElement {
 function trimCode(value){
     const lines = value.split('\n');
     // remove first and last lines if only contains whitespaces
-    while (lines[0] != null && lines[0].trim() === '') lines.shift();
+    while (lines.length && lines[0].trim() === '') lines.shift();
     while (lines.length && lines[lines.length - 1].trim() === '') lines.pop();
     // evaluate min num of starting whitespace
     let minWhitespace = 999;

@@ -82,8 +82,8 @@ class MenuItem {
                 rootEl.hidePopover();
             });
         }
-        li.addEventListener('mouseenter', e => this.openSub() );
-        li.addEventListener('focusin', e => this.openSub() );
+        li.addEventListener('mouseenter', () => this.openSub());
+        li.addEventListener('focusin', () => this.openSub());
 
         if (options.shortcut) {
             import('../../js/shortcut/shortcut.js').then(({listen})=>{

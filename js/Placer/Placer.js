@@ -50,7 +50,7 @@ export class Placer {
             left: 0,
         };
 
-        let position = getComputedStyle(this.el).position;
+        const position = getComputedStyle(this.el).position;
         if (position !== 'fixed') {
             // Popovers use the top-layer containing block regardless of their DOM ancestry.
             let root = this.el.popover ? null : offsetParent(this.el);

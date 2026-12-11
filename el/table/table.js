@@ -80,7 +80,7 @@ export default class U2Table extends HTMLElement {
             const summaryCheck = this.querySelector(':scope .summary-checkbox');
             const headCheckAdjust = () => {
                 const checks = this.querySelectorAll(':scope > table > tbody > tr > td > input[type="checkbox"]');
-                const checked = this.querySelectorAll(':scope > table > tbody > tr > td > input[type="checkbox"]:checked');
+                const checked = [...checks].filter(c => c.checked);
                 const allChecked = checked.length === checks.length;
                 summaryCheck.checked = allChecked;
                 summaryCheck.indeterminate = !allChecked && checked.length > 0;
@@ -157,7 +157,8 @@ export default class U2Table extends HTMLElement {
 }
 
 /* Content inside a cell cannot move a column, so only changes to the table skeleton are worth a rebuild. */
-const isSkeleton = node => ['TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR'].includes(node.nodeName);
+const SKELETON = ['TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR'];
+const isSkeleton = node => SKELETON.includes(node.nodeName);
 
 /* Sort-listener that would also work for other tables, even globally. */
 function tableSortListener(e) {
