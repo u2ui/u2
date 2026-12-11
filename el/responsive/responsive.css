@@ -1,4 +1,4 @@
 u2-responsive {
     display: block;
-    overflow-x: auto;
+    min-inline-size: 0; /* may shrink in grid/flex, so overflow is detectable (scrolling is opt-in: overflow-x:auto) */
 }
