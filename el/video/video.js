@@ -435,12 +435,11 @@ export default class U2Video extends HTMLElement {
 
         switch (name) {
             case 'src':
-                this._video.src = newVal;
-                break;
             case 'poster':
             case 'preload':
             case 'crossorigin':
-                this._video.setAttribute(name, newVal);
+                if (newVal == null) this._video.removeAttribute(name);
+                else this._video.setAttribute(name, newVal);
                 break;
             case 'muted':
                 this._video.muted = newVal !== null;

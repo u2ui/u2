@@ -26,6 +26,14 @@ for (const [suffix, Observer] of [['', PointerObserver], [' (no-scroll copy)', N
         truthy(!o.running);
     });
 
+    test(`the time since the start and since the last move${suffix}`, () => {
+        const el = fixture('<div></div>');
+        const [o] = observer(el, undefined, Observer);
+        mouse(el, 'mousedown', 0, 0);
+        mouse(document, 'mousemove', 5, 5);
+        truthy(o.startDiff.time >= 0 && o.diff.time >= 0, 'a number, not NaN');
+    });
+
     test(`moves after the stop are ignored${suffix}`, () => {
         const el = fixture('<div></div>');
         const [, log] = observer(el, undefined, Observer);

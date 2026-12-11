@@ -30,6 +30,15 @@ test('next/prev wrap around, slideTo() takes an index or an element', async () =
     equal(c.activeIndex(), 2);
 });
 
+test('slideTo() an element of another slider reports it and changes nothing', async () => {
+    const c = await ready();
+    const calls = watchConsole('error');
+    c.slideTo(document.createElement('div'));
+    equal(c.activeIndex(), 0);
+    equal(shown(c), '100');
+    equal(calls.length, 1);
+});
+
 test('u2-carousel.slide reports every change, not a repeated one', async () => {
     const c = await ready();
     const events = [];

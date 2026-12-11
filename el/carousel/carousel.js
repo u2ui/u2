@@ -190,7 +190,7 @@ contain: layout style paint;  /* Neu ok? */
 		const items = this._items();
 		if (typeof target === 'number') target = items[target]; // by index
 
-		if (!items.includes(target)) console.error('target not a child of this slider!')
+		if (!items.includes(target)) return console.error('target not a child of this slider!');
 
 		if (this.active !== target) { // just trigger if not active
 			for (let child of items) {

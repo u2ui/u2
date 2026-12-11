@@ -58,7 +58,9 @@ export default class U2Time extends HTMLElement {
             clearTimeout(this.__timer);
             if (relativeData.nextUpdateIn < 2 * units.hour) this.__timer = setTimeout(() => this.render(), relativeData.nextUpdateIn + 100);
         }
-        this._timeEl.setAttribute('datetime', this.getAttribute('datetime'));
+        const datetime = this.getAttribute('datetime');
+        if (datetime == null) this._timeEl.removeAttribute('datetime');
+        else this._timeEl.setAttribute('datetime', datetime);
         this._timeEl.setAttribute('title', title);
         if (content !== this._outEl.innerHTML) this._outEl.innerHTML = content;
         this._fallbackEl.hidden = valid;

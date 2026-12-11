@@ -22,6 +22,10 @@ test('the absolute date as title, the datetime on the inner <time>', () => {
     equal(time(el).title, new Intl.DateTimeFormat('en', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(datetime)));
 });
 
+test('no datetime, no datetime on the inner <time>', () => {
+    truthy(!time(fixture(`<u2-time lang=en></u2-time>`)).hasAttribute('datetime'));
+});
+
 test('type=date with the parts to show', () => {
     const d = new Date('2024-03-05T10:20:30');
     const el = fixture(`<u2-time lang=en type=date datetime="2024-03-05T10:20:30" weekday=none year=2-digit hour minute></u2-time>`);

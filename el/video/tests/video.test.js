@@ -21,6 +21,13 @@ test('without a <video> one is created from src and the attributes', () => {
     truthy(['loop', 'muted', 'playsinline'].every(a => video.hasAttribute(a)), 'boolean attributes');
 });
 
+test('a removed src or poster is removed from the <video>, not set to "null"', () => {
+    const el = fixture('<u2-video src="movie.mp4" poster="p.jpg"></u2-video>');
+    el.removeAttribute('src');
+    el.removeAttribute('poster');
+    truthy(!el._video.hasAttribute('src') && !el._video.hasAttribute('poster'));
+});
+
 test('muted really mutes, also when set later (the attribute alone is only the default)', () => {
     const el = fixture('<u2-video muted></u2-video>');
     truthy(el._video.muted, 'muted from the start');

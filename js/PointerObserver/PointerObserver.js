@@ -57,7 +57,8 @@ export class PointerObserver {
 		/* */
 		this.posStart = this.pos = {
 			x:pointer.pageX,
-			y:pointer.pageY
+			y:pointer.pageY,
+			time:e.timeStamp,
 		};
 		/* */
 		this.clientPos = { x: pointer.clientX, y: pointer.clientY }; // for scroll
