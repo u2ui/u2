@@ -31,7 +31,7 @@ const parallax = class {
         if (!this.oRect) return; // hidden
         this.oRect.centerY = this.oRect.top + this.oRect.height/2;
     }
-    onScroll(pageCenterY, pageCenterX){ // this has to be very fast, can it be improved?
+    onScroll(pageCenterY){ // this has to be very fast, can it be improved?
         if (!this.oRect) return; // hidden
         const centerDiff = pageCenterY - this.oRect.centerY;
         const yRoute = (this.speed-1) * -centerDiff;
@@ -50,9 +50,8 @@ function calcViewportRects(e){
 }
 function onScroll(e){
     const pageCenterY = document.scrollingElement.scrollTop + winHeight/2;
-    const pageCenterX = document.scrollingElement.scrollLeft + winWidth/2;
     requestAnimationFrame(()=>{
-        pool.forEach(obj => obj.onScroll(pageCenterY, pageCenterX));
+        pool.forEach(obj => obj.onScroll(pageCenterY));
     });
 }
 
@@ -77,10 +76,8 @@ function removeGlobalListeners(){
 
 // cache innerHeight, Is that of any use?
 let winHeight = document.documentElement.clientHeight; // was innerHeight // better this?: https://stackoverflow.com/questions/1248081/how-to-get-the-browser-viewport-dimensions
-let winWidth = document.documentElement.clientWidth;
 addEventListener('resize',(e)=>{
     winHeight = document.documentElement.clientHeight;
-    winWidth = document.documentElement.clientWidth;
 });
 
 

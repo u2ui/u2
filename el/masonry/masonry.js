@@ -52,7 +52,6 @@ function sortByHeight(a, b){
 /* helper */
 /* todo: similiar code in styler.js (unitToPx) and variable-styler.js */
 function cssLengthToPixels(length, element, style = getComputedStyle(element)) {
-    if (length === undefined) return undefined;
     length = length.trim();
     const value = parseFloat(length);
     const unit = length.match(/\D+$/)?.[0] || '';

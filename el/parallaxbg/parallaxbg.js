@@ -180,7 +180,7 @@ export default class U2ParallaxBg extends HTMLElement {
         if (this.positionizing) return;
         this.positionizing = true;
         requestAnimationFrame(()=>{
-            this._positionize()
+            this._positionize();
             this.positionizing = false;
         });
     }

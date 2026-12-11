@@ -11,12 +11,10 @@
 
 u2-input {
     & > button:is([slot=start],[slot=end]) {
-        &:is(button) {
-            border-radius:0;
-            border:0;
-            white-space:nowrap;
-            align-self: stretch;
-        }
+        border-radius:0;
+        border:0;
+        white-space:nowrap;
+        align-self: stretch;
     }
     input, select, textarea {
         color:inherit;

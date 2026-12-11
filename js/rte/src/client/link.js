@@ -315,7 +315,7 @@ function listKey(state, event) {
         return true;
     }
     if (event.key === 'Enter' && current) return !!take(state, current);
-    if (event.key === 'Escape') return !!options(state, []) || true;
+    if (event.key === 'Escape') { options(state, []); return true; }
     return false;
 }
 

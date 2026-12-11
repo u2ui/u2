@@ -49,7 +49,7 @@ export default class U2Textfit extends HTMLElement {
         this._rObserver.disconnect();
     }
 
-    render(e){
+    render(){
         const style = getComputedStyle(this);
         c2d ??= document.createElement('canvas').getContext('2d');
         c2d.direction = 'ltr';

@@ -46,7 +46,7 @@ export default class U2Drawer extends HTMLElement {
                 .wrapper {
                     all:inherit;
                     visibility: visible;
-                    inset: 0 0 0 0;
+                    inset: 0;
                     xposition-anchor: --box;
                     xposition-area:center center;
                     xheight:100%;

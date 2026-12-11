@@ -178,7 +178,7 @@ export default class U2Calendar extends U2Element {
     const day = date.getUTCDate();
     const cell = document.createElement('div');
     cell.setAttribute('part', 'cell');
-    cell.tabIndex = '0';
+    cell.tabIndex = 0;
     cell.dataset.date = date.toISOString().split('T')[0];
     cell.role = 'gridcell';
     cell.ariaColIndex = (index % 7) + 1;

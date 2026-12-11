@@ -14,7 +14,7 @@ export default {
 			if (getSelection().toString().trim()) return; // not when text is selected, all ranges
 
 			const url = URL.parse(href, a.baseURI); // against <base> too; an invalid url is no link
-			if (!url || url.protocol === 'javascript:') return; // security check, as its not a standard attribute, puryfiers will probably not remove it
+			if (!url || url.protocol === 'javascript:') return; // security check, as its not a standard attribute, purifiers will probably not remove it
 
 			const target = e.ctrlKey || e.metaKey ? '_blank' : a.getAttribute('u2-href-target');
 			if (target) {

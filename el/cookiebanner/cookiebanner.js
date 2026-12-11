@@ -79,7 +79,7 @@ const alternativeCategories = {
   'c0004': 'marketing',
 };
 
-window.addEventListener('u2-cookiebanner-consent', ({ detail: { consent } }) => {
+addEventListener('u2-cookiebanner-consent', ({ detail: { consent } }) => {
   setTimeout(() => { // needed for type=module?
     document.querySelectorAll('script[type="text/plain"]').forEach(script => {
       const value = (script.dataset.cookieconsent || script.dataset.uc || script.dataset.category)?.toLowerCase();

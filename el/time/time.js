@@ -20,8 +20,9 @@ export default class U2Time extends HTMLElement {
         this.reset();
     }
     reset() {
-        this.__type = this.getAttribute('type') || 'relative';
-        let show = this.getAttribute('type') || this.innerHTML === '';
+        const type = this.getAttribute('type');
+        this.__type = type || 'relative';
+        let show = type || this.innerHTML === '';
         if (!show) return;
 
         const string = this.getAttribute('datetime');
@@ -93,7 +94,7 @@ const types = {
                 if (opts.showAnyway) options[key] = fallback;
                 continue;
             }
-            else if (val === '' || val === 'true') options[key] = fallback;
+            if (val === '' || val === 'true') options[key] = fallback;
             else if (val === 'none') options[key] = undefined;
             else {
                 if (opts.allowed.includes(val)) {

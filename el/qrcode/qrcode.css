@@ -1,5 +1,5 @@
 u2-qrcode {
-    color:var(--color-text, '#000');
+    color:var(--color-text, currentColor);
     display:flex;
     flex-direction:column;
     justify-content: center;

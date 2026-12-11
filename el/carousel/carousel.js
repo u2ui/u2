@@ -216,7 +216,7 @@ contain: layout style paint;  /* Neu ok? */
 	_sibling(direction){
 		const items = this._items();
 		let sibling = this.active || items.at(-1);
-		const index = this.activeIndex();
+		const index = items.indexOf(this.active);
 		if (!sibling) return; // no slide
 		// next sibling, hidden ones too
 		sibling = direction === 'prev'

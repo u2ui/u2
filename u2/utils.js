@@ -34,7 +34,7 @@ function _importCss(url, options){
     if (cssImported[url]) return; // check if imported already
     cssImported[url] = true;
 
-    for (let el of rootNode.querySelectorAll('link[rel=stylesheet]')) { // check if manually added
+    for (const el of rootNode.querySelectorAll('link[rel=stylesheet]')) { // check if manually added
         cssImported[el.href] = true; // cache
         if (el.href === url) return;
     }

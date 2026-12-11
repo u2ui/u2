@@ -15,6 +15,7 @@ select, button {
 }
 progress {
     vertical-align: baseline; /* needed? (firefox, chrome, safari: vertical-align: -0.2em) */
+    display: inline-block; /* ie edge18- */
 }
 audio:not([controls]) { /* "Add the correct display in iOS 4-7". do we need it? display is inline but its still hidden!? */
     display: none;
@@ -34,7 +35,6 @@ svg:not(:root) {
 }
 button {
     overflow: visible; /* ie */
-    text-transform: none; /* edge 18- ff? ie */
 }
 input {
     overflow: visible; /* edge18- ie */
@@ -45,9 +45,6 @@ legend {
     display: table; /* ie edge18- */
     max-width: 100%; /* ie edge18- */
     white-space: normal; /* ie edge18- */
-}
-progress {
-    display: inline-block; /* ie edge18- */
 }
 textarea {
     overflow: auto; /* ie */

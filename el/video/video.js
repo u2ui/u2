@@ -140,7 +140,7 @@ export default class U2Video extends HTMLElement {
 
             #playPause { grid-area: play; }
             #muteToggle { grid-area: mute; }
-            #speedToggle { grid-area: speed; }
+            #speedToggle { grid-area: speed; anchor-name: --u2-speed-toggle; }
             #fullscreenToggle { grid-area: fullscreen; }
             #timeDisplay {
                 grid-area: time;
@@ -148,8 +148,6 @@ export default class U2Video extends HTMLElement {
                 min-width: 0;
                 margin-inline: var(--gap);
             }
-
-            #speedToggle { anchor-name: --u2-speed-toggle; }
 
             #speedMenu {
                 background: rgba(0,0,0,0.3);

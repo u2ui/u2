@@ -9,7 +9,7 @@ export default class U2Counter extends HTMLElement {
 
         this._observer = new IntersectionObserver((entries)=>{
             if (entries[0].isIntersecting) {
-                this._animate(this._start, this._end)
+                this._animate(this._start, this._end);
                 if (this.hasAttribute('once')) this._observer.disconnect();
             } else {
                 this._reset();

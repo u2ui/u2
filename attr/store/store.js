@@ -2,7 +2,7 @@ let store = sessionStorage;
 const readStore = key => JSON.parse(store.getItem(key) || '{}');
 
 const ready = Promise.resolve(globalThis.cookieStore?.get("u2-cookiebanner")) // cookieStore is not everywhere available
-    .then(data => JSON.parse(data?.value??'{}'))
+    .then(data => JSON.parse(data?.value ?? '{}'))
     .then(data=> {if (data.functional) store = localStorage; })
     .catch(() => {});
 

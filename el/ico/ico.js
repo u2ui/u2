@@ -64,7 +64,7 @@ export default class U2Ico extends HTMLElement {
         this._lastLoading = pathStr;
 
         requestAnimationFrame(()=>{
-            this.setAttribute('state','loading')
+            this.setAttribute('state','loading');
         });
 
         loadSvgString(path).then(svg=>{

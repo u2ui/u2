@@ -128,7 +128,7 @@ function extractTableData(table) {
 
     const hasRowHeaders = trs[0].firstElementChild.tagName === 'TH';
 
-    let rowHeaders = [];
+    const rowHeaders = [];
     let colHeaders = [];
 
     const data = trs.map(row => {

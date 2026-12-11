@@ -13,7 +13,7 @@ export default class U2Out extends HTMLElement {
     static observedAttributes = ['item'];
     attributeChangedCallback(name, oldValue, newValue) {
         if (oldValue === newValue) return;
-        if (name === 'item') this._setPath(newValue);
+        this._setPath(newValue);
     }
     async _setPath(string) {
         let item;

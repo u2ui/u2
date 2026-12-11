@@ -54,7 +54,7 @@ export default class U2Number extends HTMLElement {
 
 
 function localesFromElement(el) {
-    let langEl = el.closest('[lang]')||document.documentElement;
+    const langEl = el.closest('[lang]')||document.documentElement;
     const locale = langEl.lang || navigator.language;
     return [locale, ...navigator.languages];
 }

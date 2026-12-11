@@ -1,6 +1,6 @@
 // Google Consent Mode v2
 window.dataLayer ||= [];
-function gtag(){dataLayer.push(arguments)};
+function gtag(){dataLayer.push(arguments)}
 gtag('js', new Date());
 
 const googleConsentMap = {

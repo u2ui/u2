@@ -68,8 +68,7 @@ export function autoFormatTable(table) {
         const bodyCells = allCells.filter(c => c.tagName === 'TD');
         if (!bodyCells.length) continue;
         
-        const values = bodyCells.map(c => c.textContent.trim());
-        const nonEmptyValues = values.filter(v => v !== '');
+        const nonEmptyValues = bodyCells.map(c => c.textContent.trim()).filter(v => v !== '');
         if (!nonEmptyValues.length) continue;
 
         // 1. NUMERIC CHECK
@@ -181,8 +180,7 @@ export function autoFormatTable(table) {
 
         if (!bodyCells.length) continue;
         
-        const values = bodyCells.map(c => c.textContent.trim());
-        const nonEmptyValues = values.filter(v => v !== '');
+        const nonEmptyValues = bodyCells.map(c => c.textContent.trim()).filter(v => v !== '');
 
         // 8. LONG TEXT CHECK
         // todo: only has to check whether any text is longer than 50.
