@@ -1,3 +1,6 @@
+/* layered, so any unlayered class CSS (.u2-card, …) wins regardless of specificity */
+@layer normalize {
+
 body {
     --border: var(--line-width) solid var(--color-line);
 
@@ -289,7 +292,7 @@ dd {
   grid-column: 2;
 }
 
-
+}
 
 /*
 sticky footer plugin

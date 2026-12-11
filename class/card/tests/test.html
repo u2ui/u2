@@ -9,7 +9,7 @@
         <title>u2-card Test</title>
 
         <link rel=stylesheet href="../../../css/classless/full.css">
-        <link rel=stylesheet href="../../../css/classless/simple.css">
+        <link rel=stylesheet href="../../../u2/tests/page.css">
 
         <link rel=stylesheet href="../card.css">
 
@@ -106,4 +106,20 @@
         </li>
     </ul>
 
+</section>
+
+<section>
+    <h2>Dialog as card</h2>
+    <button command=show-modal commandfor=card-dialog>Show dialog</button>
+    <dialog id=card-dialog class=u2-card>
+        <img src="https://picsum.photos/800/200?random=2" alt="x" width=800 height=200>
+        <div class=-body>
+            <h3>Dialog as card</h3>
+            <p>The dialog itself is the card.</p>
+        </div>
+        <div style="background:#0001">
+            <button command=close commandfor=card-dialog>OK</button>
+            <button command=close commandfor=card-dialog>Cancel</button>
+        </div>
+    </dialog>
 </section>

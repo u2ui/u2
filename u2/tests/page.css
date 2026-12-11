@@ -1,0 +1,28 @@
+/* Page frame for test pages: only body and its direct landmarks.
+   Never styles elements or children of components, so the module under test is seen as it is. */
+
+@layer normalize {
+
+body {
+    max-inline-size: var(--width);
+    padding: var(--gap);
+}
+
+body > header,
+body > footer {
+    padding-block: var(--gap);
+}
+body > header {
+    margin-block-end: var(--gap);
+    border-block-end: var(--line-width) solid var(--color-line);
+}
+body > footer {
+    margin-block-start: var(--gap);
+    border-block-start: var(--line-width) solid var(--color-line);
+}
+
+body > section {
+    padding-block: 1rem;
+}
+
+}

@@ -7,7 +7,7 @@
     <script src="../../../u2/tests/test-init.js" type=module async></script>
 
     <link rel=stylesheet href="../../../css/classless/full.css">
-    <link rel=stylesheet href="../../../css/classless/simple.css">
+    <link rel=stylesheet href="../../../u2/tests/page.css">
 
     <link rel=stylesheet href="../stack.css">
     <link rel=stylesheet href="../../width/width.css">
@@ -46,4 +46,18 @@
             <button>Action 3</button>
         </div>
     </div>
+</section>
+
+<section>
+    <h2>Dialog as stack</h2>
+    <button command=show-modal commandfor=stack-dialog>Show dialog</button>
+    <dialog id=stack-dialog class=u2-stack>
+        <h3>Dialog as stack</h3>
+        <p>Children are stacked with a consistent gap.</p>
+        <label>Name <input></label>
+        <div class=u2-flex>
+            <button command=close commandfor=stack-dialog>OK</button>
+            <button command=close commandfor=stack-dialog>Cancel</button>
+        </div>
+    </dialog>
 </section>

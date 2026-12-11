@@ -1,6 +1,7 @@
 .u2-card {
     display: flex;
     flex-direction: column;
+    padding: 0; /* edges come from the children; dialog, fieldset, figure… would bring their own */
     box-shadow: var(--shadow);
     border-radius: var(--radius);
     color: var(--color-text, inherit);
@@ -10,13 +11,16 @@
     margin: 0;
     padding: var(--gap, 1rem);
 }
+:where(.u2-card > :is(img, video)) {
+    inline-size: 100%; /* edge to edge, weak so it is easily overridden */
+}
 .u2-card > hr {
     margin-block:0;
 }
 .u2-card > :first-child { border-top-left-radius: inherit; border-top-right-radius: inherit; }
 .u2-card > :last-child { border-bottom-right-radius: inherit; border-bottom-left-radius: inherit; }
 
-.u2-card > .-body { flex:1 0 auto; }
+.u2-card > .-body { flex:1 1 auto; overflow:auto; overscroll-behavior: contain; }
 .u2-card > .-foot { margin-top:auto; }
 
 
