@@ -1,5 +1,7 @@
 import { test, truthy, equal, fixture, until, after, tick } from '../../../u2/tests/harness.js';
-import '../store.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import store from '../store.js';
+customAttributes.define('u2-store', store); // the file only exports its definition
 
 // without a functional cookie consent it is the session storage
 const KEYS = ['u2-store-input', 'u2-store-form-store-test', 'u2-store-form-other'];

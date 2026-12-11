@@ -28,7 +28,11 @@ Warnings:
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/store/store.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import store from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/store/store.js";
+customAttributes.define("u2-store", store);
+</script>
 ```
 
 ## Demos

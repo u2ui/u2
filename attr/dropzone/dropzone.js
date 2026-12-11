@@ -1,12 +1,5 @@
 import * as dnd from '../../js/drag/drag.js';
 
-function eventDropzone(e) {
-    for (const node of e.composedPath()) {
-        if (node.matches?.('[u2-dropzone]')) return node;
-    }
-    return null;
-}
-
 let currentStrategy = null;
 let currentDropzone = null;
 let currentBefore = null;
@@ -36,9 +29,8 @@ const dropzoneHandler = {
         //currentStrategy = null; // No! still needed for the effect
     },
     
-    dragover: (e) => {
-        const dropzone = eventDropzone(e);
-        if (!dropzone || !dnd.dragged) return;
+    dragover: (e, dropzone) => {
+        if (!dnd.dragged) return;
         dropzone.classList.add(':dragover');
         if (!canDrop(dropzone, dnd.dragged)) return;
 
@@ -64,9 +56,7 @@ const dropzoneHandler = {
         e.preventDefault();
     },
     
-    dragleave: (e) => {
-        const dropzone = eventDropzone(e);
-        if (!dropzone) return;
+    dragleave: (e, dropzone) => {
         if (!dropzone.contains(e.relatedTarget)) {
             dropzone.classList.remove(':dragover');
             
@@ -78,11 +68,10 @@ const dropzoneHandler = {
         }
     },
     
-    drop: (e) => {
+    drop: (e, dropzone) => {
         e.preventDefault();
-        const dropzone = eventDropzone(e);
         const dragged = dnd.dragged; // kept: the drop finishes in a view transition, after dragend
-        if (!dropzone || !dragged) return;
+        if (!dragged) return;
         if (!canDrop(dropzone, dragged)) return;
         const before = getElementBefore(dropzone, e);
 
@@ -120,7 +109,11 @@ const dropzoneHandler = {
     }
 };
 
-Object.entries(dropzoneHandler).forEach(([type, handler]) => document.addEventListener(type, handler));
+// the start and the end of a drag concern every zone (marked valid or not), wherever it starts: listeners of
+// the module, as those of drag.js. Over, leave and drop: delegated to the closest zone, from its root.
+for (const type of ['dragstart', 'dragend']) document.addEventListener(type, dropzoneHandler[type]);
+const { dragover, dragleave, drop } = dropzoneHandler;
+export default { events: { dragover, dragleave, drop } };
 
 
 

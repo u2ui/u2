@@ -1,5 +1,7 @@
 import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
-import '../intersect.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import intersect from '../intersect.js';
+customAttributes.define('u2-intersect', intersect); // the file only exports its definition
 
 const spacer = h => `<div style="height:${h}"></div>`;
 after(() => scrollTo(0, 0));

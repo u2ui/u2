@@ -1,5 +1,7 @@
 import { test, truthy, fixture, tick, watchConsole } from '../../../u2/tests/harness.js';
-import '../disableif.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import disableif from '../disableif.js';
+customAttributes.define('u2-disableif', disableif); // the file only exports its definition
 
 // a field's values are what the form would send under its name (FormData): none for an unchecked
 // box or a disabled field, several for same-named fields or a select multiple

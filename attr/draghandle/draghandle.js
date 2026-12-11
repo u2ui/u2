@@ -1,14 +1,5 @@
 import '../../vendor/dragdroptouch/DragDropTouch.js';
 
-const css = `
-[u2-draghandle] {
-    cursor: grab;
-    touch-action: none; /* needed? probably yes */
-}
-`;
-document.head.insertAdjacentHTML('afterbegin', `<style>${css}</style>`);
-
-
 // pointermove instead of pointerover/-out: moves INSIDE a shadow root fire no over/out events for a
 // document listener (target & relatedTarget are both retargeted to the host -> same node -> the
 // event is suppressed). pointermove fires continuously, and composedPath()[0] is the real element
@@ -24,7 +15,12 @@ const update = e => {
     activeDraggable?.setAttribute('draggable', 'false');
     activeDraggable = draggable;
     draggable?.setAttribute('draggable', 'true');
+    // armed: the pointer elsewhere disarms it, so the document is followed until then
+    for (const [type, fn] of tracking) document[draggable ? 'addEventListener' : 'removeEventListener'](type, fn, true);
 };
-document.addEventListener('pointermove', e => pressed || update(e), true);
-document.addEventListener('pointerdown', e => { update(e); pressed = true; }, true);
-for (const type of ['pointerup', 'pointercancel', 'dragend']) document.addEventListener(type, () => pressed = false, true);
+const move = e => pressed || update(e);
+const down = e => { update(e); pressed = !!activeDraggable; }; // only while armed: the release is followed then
+const tracking = [['pointermove', move], ['pointerdown', down], ...['pointerup', 'pointercancel', 'dragend'].map(type => [type, () => pressed = false])];
+
+// a handle arms its container, delegated from its root
+export default { capture: { pointermove: move, pointerdown: down } };

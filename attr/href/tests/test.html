@@ -9,7 +9,12 @@
         <link rel=stylesheet href="../../../css/classless/full.css">
         <link rel=stylesheet href="../../../css/classless/simple.css">
     
-        <script src="../href.js" type=module></script>
+        <link rel=stylesheet href="../href.css">
+        <script type=module>
+            import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+            import href from '../href.js';
+            customAttributes.define('u2-href', href);
+        </script>
 
     <body>
 

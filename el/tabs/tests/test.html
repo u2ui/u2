@@ -13,7 +13,6 @@
     <link rel=stylesheet href="../tabs.css">
     <script type=module>import U2Tabs from '../tabs.js'; customElements.define('u2-tabs', U2Tabs);</script>
 
-    <script type=module async src=../../../attr/navigable/navigable.js crossorigin></script>
 
 </head>
 
@@ -39,11 +38,11 @@
     <section>
         <h2>Tablist browser-navigatable tabs (beta)</h2>
         <u2-tabs>
-            <h2 u2-navigatable id="nav1">H2 as Tab</h2>
+            <h2 u2-navigable id="nav1">H2 as Tab</h2>
             <section>Heading Elements (h1-h6) are automatically used as tabs</section>
-            <div slot=title u2-navigatable id="nav2">Div as Tab</div>
+            <div slot=title u2-navigable id="nav2">Div as Tab</div>
             <section>If you like to use other Elements as tabs, you have to add the attribute <code>slot="title"</code></section>
-            <h2 u2-navigatable id="nav3">Title 3</h2>
+            <h2 u2-navigable id="nav3">Title 3</h2>
             <section>content panel 3</section>
         </u2-tabs>
     </section>

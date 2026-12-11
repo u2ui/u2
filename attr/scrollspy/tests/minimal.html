@@ -6,7 +6,11 @@
     <title>counter element test | U2-design-system</title>
     <script src="../../../u2/tests/test-init.js" type=module async></script>
 
-    <script src="../scrollspy.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import scrollspy from '../scrollspy.js';
+        customAttributes.define('u2-scrollspy', scrollspy);
+    </script>
 
 <body>
 

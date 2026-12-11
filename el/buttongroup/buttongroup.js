@@ -1,3 +1,4 @@
+import { useAttr } from '../../u2/Element.js';
 // See https://www.w3.org/TR/wai-aria-practices-1.1/#tabpanel
 
 // todo? attribute overflow: scroll | dropdown | break
@@ -7,7 +8,7 @@ export default class U2Buttongroup extends HTMLElement {
         super(...args);
         this.resizeObserver = new ResizeObserver(() => this.menuButton && this._build());
         this.setAttribute('u2-focusgroup','horizontal');
-        import('../../attr/focusgroup/focusgroup.js')
+        useAttr(this, 'focusgroup');
         //import ('../menubutton/menubutton.js'); // needs the css too
     }
 

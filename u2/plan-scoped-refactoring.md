@@ -14,13 +14,15 @@ geht — auch wenn beide eine andere u2-Version fahren.
 | Datei | Rolle |
 |---|---|
 | [`u2/enhance.js`](enhance.js) | scannt einen Root, lädt Elemente/Klassen/Attribute nach, registriert sie in **dessen** Registry. `attachShadow(host, opts)` als Convenience. Ein `MutationObserver` hält es aktuell — dieselbe Mechanik wie `auto.js`, nur ohne globale Nebenwirkungen. |
-| [`u2/Element.js`](Element.js) | Basisklasse. `attachShadow()` belegt `customElementRegistry` vor, `useEl`/`useClass`/`useAttr` holen Kinder samt CSS ins eigene Shadow. Hängt an nichts. |
+| [`u2/Element.js`](Element.js) | Basisklasse. `attachShadow()` belegt `customElementRegistry` vor, `useEl`/`useClass`/`useAttr` holen Kinder samt CSS ins eigene Shadow; `useEl(node, name)` und `useAttr(node, name)` auch als Funktionen für Code ausserhalb eines Elements. |
 | [`u2/auto.js`](auto.js) | unverändert im Verhalten, benutzt intern `enhance` |
 | [`u2/tests/enhance.test.js`](tests/enhance.test.js) | Browser-Test (`node u2/tools/test.mjs enhance`), 1 bekannte Lücke als todo |
 
 `enhance` bindet `css/norm/norm.css` und `css/base/base.css` automatisch ein. Elemente registrieren
 sich nicht mehr selbst, sie exportieren nur ihre Klasse (Phase 3, erledigt). Das Definieren übernehmen
 `auto.js`/`enhance`, `use*()` und `el()` aus `u2.js`; wer ein Element direkt lädt, ruft `customElements.define` selbst auf.
+Attribute ebenso: sie exportieren eine Definition für [customAttribute](../js/customAttribute/README.md), jeder Root
+bekommt seine Version, Events werden pro Root delegiert; wer eines direkt lädt, ruft `customAttributes.define` auf.
 
 ### Zwei Regeln, die daraus folgen
 
@@ -53,43 +55,16 @@ trägt — als Klasse ginge das erst mit einem Selektor wie `.u2-class-*`.
 
 ## Offen
 
-### 1. Attribute — der eigentlich ungelöste Teil
+### 1. Attribute — Reste
 
-Elemente sind isoliert, Attribute nicht. Ein Attribut-Modul hängt beim Auswerten Listener ans
-`document`:
+Umgestellt (siehe Stand). Was bleibt:
 
-```js
-document.addEventListener('click', e => { … e.composedPath()[0].closest('[u2-confirm]') … });
-```
-
-Der Radius ist enger als es klingt: ein Attribut wirkt nur auf Elemente, die seinen Namen tragen.
-Hat die Kundenseite kein `u2-confirm`, merkt sie von der Panel-Nutzung nichts. Drei echte Risiken,
-nach Schwere:
-
-**a) `draghandle` verändert die Kundenseite bedingungslos.** [`attr/draghandle/draghandle.js:1`](../attr/draghandle/draghandle.js)
-importiert statisch einen Fremd-Polyfill von `bernardo-castilho.github.io` — ein Drittanbieter-Script
-auf einer fremden Seite, plus CSP-Problem. Das CSS daneben ist harmlos, es hängt an
-`[u2-draghandle]`. **Im Panel bis auf Weiteres meiden.**
-
-**b) Doppelinstallation.** Lädt die Kundenseite dasselbe Attribut aus ihrer Version, hängen zwei
-Listener-Sätze am Dokument → doppelte Confirm-Dialoge, doppelte Drops. Der realistische Alltagsfall.
-
-**c) Version-Hijack.** Wer zuerst lädt, gewinnt — wie bei Elementen vor Phase 3 (inzwischen erledigt).
-
-**Billiger Zwischenschritt (nicht breaking, ~16 Einzeiler):** ein Idempotenz-Guard pro Attribut, das
-Gegenstück zu `customElements.get()` — ein Symbol am `document`, die zweite Kopie installiert nicht.
-Erledigt (b) vollständig; aus „zwei kaputte Kopien" wird „eine funktionierende". (c) bleibt.
-
-**Richtige Lösung:** Attribute exportieren `install(root)` statt sich selbst zu installieren,
-`useAttr` installiert in den Root. **Der Haken:** fünf von ihnen — `confirm`, `dropzone`,
-`draghandle`, `movable`, `selectable` — benutzen `composedPath()` *absichtlich*, um über
-Shadow-Grenzen hinweg zu arbeiten. Für die ist „der Root" nicht die richtige Grenze. Das geht Modul
-für Modul und ist eine Design-, keine Fleissarbeit.
-
-**Nebenbefund, unabhängig davon:** manche Attribute funktionieren im Shadow-DOM *heute schon* nicht
-sauber. `dropzone` sucht seine Zonen per [`document.querySelectorAll('[u2-dropzone]')`](../attr/dropzone/dropzone.js#L17),
-was in einen Shadow-Root nicht hineinsieht — die Events kommen per `composedPath` an, die
-Buchhaltung nicht.
+- **Ältere Kopien:** u2 1.x hängt seine Listener weiter ans `document` und schaut per `composedPath()` in
+  fremde Shadow-Roots. Läuft die Kundenseite auf 1.x, greift ihre Version ins Panel; erst wenn beide 2.x
+  fahren, ist es sauber getrennt.
+- **`draghandle`** importiert den Touch-Polyfill aus `vendor/` und verändert damit das ganze Dokument.
+- **`dropzone`** markiert bei `dragstart`/`dragend` seine Zonen per `document.querySelectorAll` und sieht
+  damit nicht in Shadow-Roots; die beiden Listener bleiben Modul-Listener, wie bei `drag.js`.
 
 ### 2. CSS-Reihenfolge — zwei Wege, der zweite ist besser
 

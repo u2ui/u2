@@ -14,7 +14,11 @@ Link to navigable dialog:<br>
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/navigable/navigable.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import navigable from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/navigable/navigable.js";
+customAttributes.define("u2-navigable", navigable);
+</script>
 ```
 
 ## Demos

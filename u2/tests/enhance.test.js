@@ -174,10 +174,10 @@ test('the assets of assets.json: an attribute without css, a class without js', 
     const seen = [];
     const root = fixture('<div></div>').attachShadow({ mode: 'open' });
     enhance(root, { onLoad: (kind, url) => seen.push(kind + ' ' + url.split('/').slice(-2).join('/')) });
-    root.innerHTML = '<div u2-href="#x" class=u2-badge>x</div>';
-    await load(() => seen.includes('js href/href.js') && seen.includes('css badge/badge.css'), () => `loaded (${seen})`);
+    root.innerHTML = '<div u2-confirm class=u2-badge>x</div>';
+    await load(() => seen.includes('js confirm/confirm.js') && seen.includes('css badge/badge.css'), () => `loaded (${seen})`);
     await tick(100);
-    truthy(!seen.includes('css href/href.css') && !seen.includes('js badge/badge.js'), `no requests for what does not exist (${seen})`);
+    truthy(!seen.includes('css confirm/confirm.css') && !seen.includes('js badge/badge.js'), `no requests for what does not exist (${seen})`);
 });
 
 test.skip(!scoped, 'extra elements of a project (u2-calendar-item) are defined in the root too', async () => {

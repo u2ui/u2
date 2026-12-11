@@ -12,7 +12,11 @@ Assigns a predefined action to a button, e.g., behavior="share" (beta)
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/behavior/behavior.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import behavior from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/behavior/behavior.js";
+customAttributes.define("u2-behavior", behavior);
+</script>
 ```
 
 ## Demos

@@ -29,7 +29,7 @@
       "description": "Defines a handle element to drag a `draggable=false` container.",
       "beta": false,
       "deprecated": false,
-      "css": false,
+      "css": true,
       "js": true
     },
     "navigable": {
@@ -42,7 +42,7 @@
     },
     "store": {
       "name": "store",
-      "description": "Persists form/input values using localStorage (form[id] / input[name] as keys)",
+      "description": "Persists form/input values in sessionStorage or localStorage (form[id] / input[name] as keys)",
       "beta": false,
       "deprecated": false,
       "css": false,
@@ -109,7 +109,7 @@
       "description": "Makes elements scroll at different speeds for a parallax effect.",
       "beta": false,
       "deprecated": false,
-      "css": false,
+      "css": true,
       "js": true
     },
     "selectable": {
@@ -125,7 +125,7 @@
       "description": "Makes any element act as a link. `u2-href=\"url\"`",
       "beta": false,
       "deprecated": false,
-      "css": false,
+      "css": true,
       "js": true
     }
   },
@@ -149,6 +149,14 @@
     "card": {
       "name": "card",
       "description": "All children except img/video/hr have padding. Child with class=\"-body\" fills space, last element is pushed down. ",
+      "beta": false,
+      "deprecated": false,
+      "css": true,
+      "js": false
+    },
+    "stack": {
+      "name": "stack",
+      "description": "Vertical stack layout with consistent gap",
       "beta": false,
       "deprecated": false,
       "css": true,
@@ -189,14 +197,6 @@
     "flex": {
       "name": "flex",
       "description": "Most wanted flexbox case",
-      "beta": false,
-      "deprecated": false,
-      "css": true,
-      "js": false
-    },
-    "stack": {
-      "name": "stack",
-      "description": "Vertical stack layout with consistent gap",
       "beta": false,
       "deprecated": false,
       "css": true,
@@ -584,6 +584,14 @@
       "css": false,
       "js": true
     },
+    "customAttribute": {
+      "name": "customAttribute",
+      "description": "Custom attributes, defined like custom elements (beta)",
+      "beta": true,
+      "deprecated": false,
+      "css": false,
+      "js": true
+    },
     "SelectorObserver": {
       "name": "SelectorObserver",
       "description": "Watches elements matching a selector",
@@ -660,14 +668,6 @@
       "name": "contextmenu",
       "description": "context menus, simple and highly customisable",
       "beta": false,
-      "deprecated": false,
-      "css": false,
-      "js": true
-    },
-    "customAttribute": {
-      "name": "customAttribute",
-      "description": "Custom attributes, defined like custom elements (beta)",
-      "beta": true,
       "deprecated": false,
       "css": false,
       "js": true

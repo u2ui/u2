@@ -12,7 +12,11 @@ Link an image to a lightbox. `<a u2-lightbox=group1 src="image.jpg">`
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/lightbox/lightbox.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import lightbox from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/lightbox/lightbox.js";
+customAttributes.define("u2-lightbox", lightbox);
+</script>
 ```
 
 ## Demos

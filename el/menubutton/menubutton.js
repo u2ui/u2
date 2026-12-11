@@ -1,7 +1,8 @@
+import { useAttr } from '../../u2/Element.js';
 
 export default class U2Menubutton extends HTMLElement {
     connectedCallback() {
-        import('../../attr/focusgroup/focusgroup.js');
+        useAttr(this, 'focusgroup');
         if (this._init) return; // listeners live on the element itself, so setup runs once, not per reconnect
         this._init = true;
         setTimeout(() => {

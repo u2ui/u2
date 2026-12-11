@@ -9,7 +9,11 @@
         <link rel=stylesheet href="../../../css/classless/simple.css">
         <script type=module async src="../../../u2/tests/test-init.js"></script>
 
-        <script src="../navigable.js" type=module async></script>
+        <script type=module>
+            import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+            import navigable from '../navigable.js';
+            customAttributes.define('u2-navigable', navigable);
+        </script>
 
     <body>
 

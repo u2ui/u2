@@ -12,7 +12,11 @@
     <link rel=stylesheet href="../accordion.css">
     <script type=module>import U2Accordion from '../accordion.js'; customElements.define('u2-accordion', U2Accordion);</script>
 
-    <script type=module async src=../../../attr/navigable/navigable.js crossorigin></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import navigable from '../../../attr/navigable/navigable.js';
+        customAttributes.define('u2-navigable', navigable);
+    </script>
 
 </head>
 

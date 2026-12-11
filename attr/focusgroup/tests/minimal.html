@@ -8,7 +8,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../focusgroup.js"></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import focusgroup from '../focusgroup.js';
+        customAttributes.define('u2-focusgroup', focusgroup);
+    </script>
 
 <body>
 

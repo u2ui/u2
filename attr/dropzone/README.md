@@ -14,7 +14,11 @@ Dropzone for draggable elements. <div u2-dropzone=":scope selektor">
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/dropzone/dropzone.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import dropzone from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/dropzone/dropzone.js";
+customAttributes.define("u2-dropzone", dropzone);
+</script>
 ```
 
 ## Demos

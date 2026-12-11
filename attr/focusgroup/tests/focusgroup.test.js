@@ -1,5 +1,7 @@
 import { test, truthy, equal, fixture, watchConsole, user } from '../../../u2/tests/harness.js';
-import '../focusgroup.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import focusgroup from '../focusgroup.js';
+customAttributes.define('u2-focusgroup', focusgroup); // the file only exports its definition
 
 // keys are dispatched as keydown events on the focused element; the focus moves for real
 

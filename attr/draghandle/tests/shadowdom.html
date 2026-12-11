@@ -10,8 +10,13 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../draghandle.js" type=module async></script>
-    <script src="../../dropzone/dropzone.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import draghandle from '../draghandle.js';
+        import dropzone from '../../dropzone/dropzone.js';
+        customAttributes.define('u2-draghandle', draghandle);
+        customAttributes.define('u2-dropzone', dropzone);
+    </script>
 
 <body>
 

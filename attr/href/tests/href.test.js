@@ -1,5 +1,10 @@
 import { test, truthy, equal, fixture, after, user } from '../../../u2/tests/harness.js';
-import '../href.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import href from '../href.js';
+
+// the file only exports its definition: defined here, as auto.js and enhance() do, with its css
+customAttributes.get('u2-href') || customAttributes.define('u2-href', href);
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../href.css', import.meta.url) }));
 
 /** window.open recorded instead of opening anything. */
 function stubOpen() {
@@ -94,13 +99,6 @@ test('the definition is exported: a shadow root defines it in its own registry',
     root.innerHTML = '<div u2-href="#own-registry">x</div>';
     click(root.firstChild);
     equal(location.hash, '#own-registry');
-});
-
-test('another copy of the module: one window, not two', async () => {
-    await import('../href.js?another-copy');
-    const calls = stubOpen();
-    click(fixture('<div u2-href="#once">x</div>'), { ctrlKey: true });
-    equal(calls.length, 1);
 });
 
 test('resolved against <base>; an invalid url is no link', () => {

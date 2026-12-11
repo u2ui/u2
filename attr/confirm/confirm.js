@@ -1,40 +1,34 @@
-
 let resentConfirmed = false;
 
-// submit
-// idea: test if it works inside shadow dom
 // idea: Alt+click to skip confirmation? but how in the submit path?
 
-document.addEventListener('submit', e=>{
-    if (resentConfirmed) return; // dont check again
-    const form = e.target;
-    const btn = e.submitter;
-    const element = btn?.hasAttribute('u2-confirm') ? btn : form.hasAttribute('u2-confirm') ? form : null;
-    if (!element) return;
-    confirmEvent(e, element, ()=> form.requestSubmit(btn) );
-},true);
-
-// click
-document.addEventListener('click', e=>{
-    if (resentConfirmed) return;
-
-    //const target = e.target;
-    const target = e.composedPath()[0];
-    
-    const element = target.closest('button[u2-confirm]');
-    if (!element) return;
-    if (element.form && element.type==='submit') return; // handled by submit event. What about "reset"?
-    confirmEvent(e, element, ()=> element.click() );
-},true);
+// Delegated from the root of the element (capture: before the element's own handlers), so a shadow root
+// with its own registry, its own u2, keeps its buttons to itself.
+export default {
+    capture: {
+        // a form with the attribute: its submits, requestSubmit() too
+        submit(e, el) {
+            if (resentConfirmed || el !== e.target) return;
+            confirmEvent(e, el, () => el.requestSubmit(e.submitter));
+        },
+        // a button with the attribute: submit buttons too, its message comes before the form's
+        click(e, el) {
+            if (resentConfirmed || el.localName !== 'button') return;
+            confirmEvent(e, el, () => el.click());
+        },
+    },
+};
 
 async function confirmEvent(e, element, then){
     e.preventDefault();
     e.stopImmediatePropagation();
     const {confirm} = await import('../../js/dialog/dialog.js');
     const lang = langOf(element);
+    const root = element.getRootNode();
     const ok = await confirm({
         body: getMessage(element, lang),
         lang,
+        root: root.host && root, // in a shadow root: there, with its styles
     });
     if (ok) {
         resentConfirmed = true;
@@ -51,8 +45,13 @@ function getMessage(el, lang) {
     return sure.en;
 }
 
+// up through shadow roots: a button in one asks in the language of its page
 function langOf(el) {
-    return (el.closest('[lang]')?.lang || navigator.language).substring(0,2) || 'en';
+    for (let node = el; node; node = node.getRootNode().host) {
+        const lang = node.closest('[lang]')?.lang;
+        if (lang) return lang.substring(0,2);
+    }
+    return navigator.language.substring(0,2) || 'en';
 }
 
 const sure = {

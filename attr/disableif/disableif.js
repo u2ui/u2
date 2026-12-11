@@ -1,5 +1,3 @@
-import { SelectorObserver } from '../../js/SelectorObserver/SelectorObserver.js';
-
 /** Once per element and problem, not on every update. */
 const warned = new WeakMap();
 function warn(el, problem) {
@@ -63,6 +61,7 @@ function schedule(form, wait = queueMicrotask) {
  *  apply on the next microtask; one that changes its form also updates the new one. */
 const ATTRIBUTES = ['u2-disableif', 'name', 'form', 'value', 'checked', 'selected', 'multiple', 'type'];
 const watched = new WeakSet();
+const moved = n => n.nodeType === 1 ? [n, ...n.querySelectorAll('[u2-disableif]')] : [];
 function watch(form) {
     if (!form || watched.has(form)) return;
     watched.add(form);
@@ -70,12 +69,13 @@ function watch(form) {
     form.addEventListener('reset', () => setTimeout(() => update(form))); // the values change after the event
     new MutationObserver(records => {
         schedule(form);
-        for (const { target } of records) if (target.form !== form) { watch(target.form); schedule(target.form); }
+        // a changed field, or one moved out (into another form: it stays connected, so connected() is not called again)
+        for (const r of records) for (const el of [r.target, ...[...r.removedNodes].flatMap(moved)]) if (el.form !== form) { watch(el.form); schedule(el.form); }
     }).observe(form, { subtree: true, childList: true, attributes: true, attributeFilter: ATTRIBUTES });
 }
 
-new SelectorObserver({
-    on: (el) => {
+export default {
+    connected(el) {
         watch(el.form);
         schedule(el.form);
         // wait for custom-element-inputs
@@ -83,4 +83,4 @@ new SelectorObserver({
         schedule(el.form, requestAnimationFrame);
         // setTimeout(() => schedule(el.form));
     },
-}).observe('[u2-disableif]');
+};

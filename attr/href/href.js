@@ -1,6 +1,4 @@
-import { customAttributes } from '../../js/customAttribute/customAttribute.js';
-
-const definition = {
+export default {
 	events: {
 		click(e, a) { // a: the closest element with u2-href, this registry responsible for it
 			if (e.button || e.defaultPrevented) return;
@@ -27,9 +25,3 @@ const definition = {
 		},
 	},
 };
-// another copy of u2 has defined it already: the first definition wins, with its style
-if (!customAttributes.get('u2-href')) {
-	customAttributes.define('u2-href', definition);
-	document.head.insertAdjacentHTML('afterbegin', '<style>:where([u2-href]){cursor:pointer}</style>');
-}
-export default definition;

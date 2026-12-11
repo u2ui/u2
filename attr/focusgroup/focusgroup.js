@@ -1,5 +1,5 @@
 
-addEventListener('keydown', e => {
+function keydown(e, container) {
 	if (e.defaultPrevented) return;
     if (e.altKey) return; // alt is reserved for browser back/forward
     if (e.ctrlKey || e.metaKey || e.shiftKey) return; // we only want to handle arrow keys without modifiers, in the future we could add a setting for this (focus last element with arrow left + shift)
@@ -8,8 +8,8 @@ addEventListener('keydown', e => {
 	const isHorizontal = e.code === 'ArrowLeft' || e.code === 'ArrowRight';
 	if (!isVertical && !isHorizontal) return;
 
-	const {target, container} = eventTargets(e);
-	if (!container) return;
+	const target = e.composedPath()[0]; // the real target, also inside an open shadow root (event.target is its host)
+	if (groupOf(target) !== container) return;
 
 	// keys the field itself needs
 	if (target.tagName === 'TEXTAREA') return;
@@ -39,17 +39,23 @@ addEventListener('keydown', e => {
 	next.focus(); // remembered by focusin
 
 	e.preventDefault();
-});
+}
 
 // memory, as with the native focusgroup on unless "nomemory": the item focused last is the group's only tab stop,
 // however it got the focus (arrow key, click, script)
-addEventListener('focusin', e => {
-	const {target, container} = eventTargets(e);
-	if (!container || optionsOf(container).nomemory) return;
+function focusin(e, container) {
+	const target = e.composedPath()[0];
+	if (groupOf(target) !== container || optionsOf(container).nomemory) return;
 	const items = groupItems(container);
 	if (!items.includes(target)) return; // not one of its items (e.g. one of a nested group): the tab stop stays
 	items.forEach(el => el.tabIndex = el === target ? 0 : -1);
-});
+}
+
+// delegated to the closest group on the event's path, a slotted element's group too (the path passes its slot)
+export default { events: { keydown, focusin } };
+
+// the target's own group (if slotted, ok?): not one around a component it is in, which the path passes too
+const groupOf = target => target.closest('[u2-focusgroup]') ?? target.assignedSlot?.closest('[u2-focusgroup]');
 
 const optionsOf = container => Object.fromEntries(container.getAttribute('u2-focusgroup').split(' ').map(o => [o, true]));
 
@@ -66,8 +72,3 @@ function groupItems(container) {
 	return elements.filter(el => !el.disabled);
 }
 
-function eventTargets(event){
-	const target = event.composedPath()[0]; // the real target, also inside an open shadow root (event.target is its host)
-	const container = target.closest('[u2-focusgroup]') ?? target.assignedSlot?.closest('[u2-focusgroup]'); // if slotted, ok?
-	return {target, container};
-}

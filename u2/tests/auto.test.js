@@ -46,10 +46,10 @@ test('an element of a project with several (u2-calendar-item comes with el/calen
 });
 
 test('a class brings its css, an attribute its js', async () => {
-    fixture('<span class="x u2-badge">1</span><div u2-href="#a">x</div>');
+    fixture('<span class="x u2-badge">1</span><button u2-confirm>x</button>');
     await load(() => linked('class/badge/badge.css'), 'badge.css');
-    await load(() => needed.js[root + 'attr/href/href.js'], 'href.js loaded');
-    truthy(!linked('attr/href/href.css'), 'an attribute has no css');
+    await load(() => needed.js[root + 'attr/confirm/confirm.js'], 'confirm.js loaded');
+    truthy(!linked('attr/confirm/confirm.css'), 'an attribute without css has none');
 });
 
 test('addShadowRoot(): a shadow root of the page gets the same, as adopted sheets', async () => {

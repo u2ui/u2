@@ -1,5 +1,8 @@
 import { test, truthy, equal, fixture, until, user } from '../../../u2/tests/harness.js';
-import '../draghandle.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import draghandle from '../draghandle.js';
+customAttributes.define('u2-draghandle', draghandle); // the file only exports its definition
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../draghandle.css', import.meta.url) }));
 
 const move = target => target.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, composed: true }));
 

@@ -1,6 +1,8 @@
 import { test, truthy, equal, fixture, until, tick, after, watchConsole } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import { register } from '../behavior.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import behavior, { register } from '../behavior.js';
+customAttributes.define('u2-behavior', behavior); // the file only exports its definition
 
 const states = el => Object.fromEntries(['active', 'inactive', 'success', 'error'].map(s => [s, !el.querySelector('.-' + s)?.hidden]));
 const markup = name => `<button u2-behavior="${name}"><span class=-text></span><i class=-active>on</i><i class=-inactive>off</i><i class=-success>ok</i><i class=-error>err</i></button>`;

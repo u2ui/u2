@@ -28,7 +28,11 @@ section {
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/scrollspy/scrollspy.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import scrollspy from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/scrollspy/scrollspy.js";
+customAttributes.define("u2-scrollspy", scrollspy);
+</script>
 ```
 
 ## Demos

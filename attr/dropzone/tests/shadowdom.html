@@ -10,7 +10,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../dropzone.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import dropzone from '../dropzone.js';
+        customAttributes.define('u2-dropzone', dropzone);
+    </script>
 
 <body>
 

@@ -44,15 +44,16 @@ export class CustomAttributeRegistry {
      *   the cleanup, called when it loses the attribute or leaves
      * - changed(el, value, old): its value changed; without it, cleaned up and connected again
      * - events: {type(event, el)}, delegated from the root to the closest element with the attribute
-     * - capture: the events in the capture phase, before the elements' own listeners
+     * - capture: {type(event, el)}, the same in the capture phase, before the elements' own listeners
      */
     define(name, definition) {
         if (!name.includes('-') || name.startsWith('aria-')) throw new DOMException(`"${name}" is not a valid custom attribute name`, 'SyntaxError');
         if (this.#defs.has(name)) throw new DOMException(`"${name}" has already been defined`, 'NotSupportedError');
         this.#defs.set(name, definition);
         // one listener per event type for all names, on each root
-        for (const type in definition.events) {
-            const key = definition.capture ? type + ' capture' : type, names = this.#listeners.get(key);
+        const keys = [...Object.keys(definition.events ?? {}), ...Object.keys(definition.capture ?? {}).map(type => type + ' capture')];
+        for (const key of keys) {
+            const names = this.#listeners.get(key);
             if (names) { names.push(name); continue; }
             this.#listeners.set(key, [name]);
             for (const root of this.#roots) this.#listen(root, key);
@@ -79,17 +80,17 @@ export class CustomAttributeRegistry {
 
     #listen(root, key) {
         const [type, capture] = key.split(' ');
-        root.addEventListener(type, event => this.#dispatch(event, type, this.#listeners.get(key)), !!capture);
+        root.addEventListener(type, event => this.#dispatch(event, type, capture ? 'capture' : 'events', this.#listeners.get(key)), !!capture);
     }
 
     // the path walked once per event, for all names; a composed event passes several roots, the one
     // responsible for the element handles it
-    #dispatch(event, type, names) {
+    #dispatch(event, type, phase, names) {
         const path = event.composedPath();
         for (const name of names) {
             for (const el of path) {
                 if (el.nodeType !== 1 || !el.hasAttribute(name)) continue;
-                if (rootFor(el, name) === event.currentTarget) call(this.#defs.get(name).events[type], event, el);
+                if (rootFor(el, name) === event.currentTarget) call(this.#defs.get(name)[phase][type], event, el);
                 break; // the closest one only, as closest() would
             }
         }

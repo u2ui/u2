@@ -10,7 +10,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../movable.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import movable from '../movable.js';
+        customAttributes.define('u2-movable', movable);
+    </script>
 
 <body>
 

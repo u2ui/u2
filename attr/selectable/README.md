@@ -26,7 +26,11 @@ Makes a container with selectable items. <div u2-selectable=".selector">
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/selectable/selectable.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import selectable from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/selectable/selectable.js";
+customAttributes.define("u2-selectable", selectable);
+</script>
 ```
 
 ## Demos

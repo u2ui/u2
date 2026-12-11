@@ -1,5 +1,9 @@
 import { test, truthy, equal, fixture, until, watchConsole } from '../../../u2/tests/harness.js';
-import '../confirm.js';
+import { customAttributes, CustomAttributeRegistry } from '../../../js/customAttribute/customAttribute.js';
+import definition from '../confirm.js';
+
+// the file only exports its definition: defined here, as without auto.js
+customAttributes.get('u2-confirm') || customAttributes.define('u2-confirm', definition);
 
 /** Answers the open confirm dialog with OK (true) or Cancel (false); returns [message, ...buttons]. */
 async function answer(ok) {
@@ -75,4 +79,35 @@ test('an unknown language falls back to English', async () => {
     box.querySelector('button').click();
     equal((await answer(false))[0], 'Are you sure?');
     truthy(warnings.some(w => w.text.includes('"xx"')), 'asks for the translation');
+});
+
+test('in a shadow root with its own registry: asked there, the document stays out', async () => {
+    const host = fixture('<div></div>');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const registry = new CustomAttributeRegistry();
+    registry.initialize(shadow);
+    registry.define('u2-confirm', definition);
+    shadow.innerHTML = '<button type=button u2-confirm=Inside>x</button>';
+    const button = shadow.querySelector('button');
+    let clicks = 0;
+    button.addEventListener('click', () => clicks++);
+    button.click();
+    const d = await until(() => shadow.querySelector('dialog[open]'), 'the dialog in the shadow root');
+    equal(document.querySelectorAll('dialog[open]').length, 0, 'none in the document');
+    equal(clicks, 0, 'held back');
+    d.querySelector('.-buttons > button').click();
+    await until(() => clicks === 1, 'clicked after OK');
+});
+
+test('in a shadow root without a lang: the language of the page around it', async () => {
+    const host = fixture('<div lang=de></div>');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const registry = new CustomAttributeRegistry();
+    registry.initialize(shadow);
+    registry.define('u2-confirm', definition);
+    shadow.innerHTML = '<button type=button u2-confirm>x</button>';
+    shadow.querySelector('button').click();
+    const d = await until(() => shadow.querySelector('dialog[open]'), 'the dialog in the shadow root');
+    truthy(d.textContent.includes('Sind Sie sicher?'), 'German');
+    d.querySelector('.-buttons > button:last-child').click();
 });

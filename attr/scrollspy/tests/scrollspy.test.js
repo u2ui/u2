@@ -1,5 +1,7 @@
 import { test, truthy, equal, fixture, until, after } from '../../../u2/tests/harness.js';
-import '../scrollspy.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import scrollspy from '../scrollspy.js';
+customAttributes.define('u2-scrollspy', scrollspy); // the file only exports its definition
 
 after(() => scrollTo(0, 0));
 const active = nav => [...nav.querySelectorAll('a.active')].map(a => a.hash);

@@ -21,7 +21,11 @@ Shows a confirmation dialog on clicks or before form submits and only proceeds i
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/confirm/confirm.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import confirm from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/confirm/confirm.js";
+customAttributes.define("u2-confirm", confirm);
+</script>
 ```
 
 ## Demos

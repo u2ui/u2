@@ -8,7 +8,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../disableif.js" type=module></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import disableif from '../disableif.js';
+        customAttributes.define('u2-disableif', disableif);
+    </script>
 
     <link rel=stylesheet href="../../../el/input/input.css">
     <script type=module>import U2Input from '../../../el/input/input.js'; customElements.define('u2-input', U2Input);</script>

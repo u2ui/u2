@@ -94,13 +94,13 @@ test('an event goes to the closest element with the attribute, only to it', () =
     equal(got, ['inner']);
 });
 
-test('capture: before the listeners of the element', () => {
+test('capture: before the listeners of the element, events after them, per event', () => {
     const name = unique(), got = [];
-    customAttributes.define(name, {capture: true, events: {click: () => got.push('attribute')}});
+    customAttributes.define(name, {capture: {click: () => got.push('capture')}, events: {click: () => got.push('bubble')}});
     const el = fixture(`<button ${name}>x</button>`);
     el.addEventListener('click', () => got.push('element'));
     el.click();
-    equal(got, ['attribute', 'element']);
+    equal(got, ['capture', 'element', 'bubble']);
 });
 
 test('a failing callback is reported, the others go on', async () => {

@@ -1,6 +1,8 @@
 import { test, truthy, equal, fixture, until, tick, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../lightbox.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import lightbox from '../lightbox.js';
+customAttributes.define('u2-lightbox', lightbox); // the file only exports its definition
 
 const img = new URL('../../../el/parallaxbg/tests/', import.meta.url).href;
 const overlay = () => document.querySelector('.u2LightboxContainer');

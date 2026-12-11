@@ -42,7 +42,11 @@ Removing the attribute leaves the element as it is.
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/disableif/disableif.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import disableif from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/disableif/disableif.js";
+customAttributes.define("u2-disableif", disableif);
+</script>
 ```
 
 ## Demos

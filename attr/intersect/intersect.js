@@ -1,9 +1,7 @@
 /* Copyright (c) 2016 Tobias Buschor https://goo.gl/gl0mbf | MIT License https://goo.gl/HgajeK */
 
-import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js'
-
-new SelectorObserver({
-    on: (el) => {
+export default {
+    connected(el) {
         //const el = this.element;
         const style = getComputedStyle(el);
         const threshold = parseFloat(style.getPropertyValue('--u2-intersect-threshold').trim()) || 0;
@@ -37,12 +35,10 @@ new SelectorObserver({
             threshold: thresholds,
         });
         el.u2IntersectionObserver.observe(el);
-
+        return () => el.u2IntersectionObserver.disconnect();
     },
-    off: (el) => {
-        el.u2IntersectionObserver?.disconnect();
-    }
-}).observe('[u2-intersect]');
+    changed() {}, // the value is its own output, not its input
+};
 
 /*
 old code:

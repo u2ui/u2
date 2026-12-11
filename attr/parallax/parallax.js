@@ -1,7 +1,5 @@
 /* Copyright (c) 2016 Tobias Buschor https://goo.gl/gl0mbf | MIT License https://goo.gl/HgajeK */
 
-import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
-
 const pool = new Map();
 function add(el){
     let obj = new parallax(el);
@@ -13,10 +11,6 @@ function remove(el){
     pool.delete(el);
     if (!pool.size) removeGlobalListeners();
 }
-
-const styEl = document.createElement('style');
-styEl.innerHTML = '[u2-parallax]{z-index:1; will-change:transform;}';
-document.head.prepend(styEl);
 
 const parallax = class {
     constructor(el){
@@ -108,7 +102,9 @@ function vpRectWithoutTransform(el){
     return rect;
 }
 
-new SelectorObserver({
-    on: (el) => add(el).connect(),
-    off: (el) => remove(el)
-}).observe('[u2-parallax]');
+export default {
+    connected(el) {
+        add(el).connect();
+        return () => remove(el);
+    },
+};

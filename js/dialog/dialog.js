@@ -1,3 +1,4 @@
+import { useAttr } from '../../u2/Element.js';
 // TODO: 
 // - should we move the dom inside shadowDom to avoid style conflicts?
 //  or should we add an option to use shadowDom or just to define the container for the dialog-element?
@@ -29,7 +30,7 @@ class Dialog {
         const btnCont = element.querySelector('.-buttons');
         if (options.buttons) {
 
-            import('../../attr/focusgroup/focusgroup.js');
+            useAttr(options.root ?? d, 'focusgroup');
 
             options.buttons.forEach((btn, i)=>{
                 const el = d.createElement('button');

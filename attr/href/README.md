@@ -12,7 +12,12 @@ Makes any element act as a link. `u2-href="url"`
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/href/href.js" type=module async></script>
+<link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/href/href.css" rel=stylesheet>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import href from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/href/href.js";
+customAttributes.define("u2-href", href);
+</script>
 ```
 
 ## Demos

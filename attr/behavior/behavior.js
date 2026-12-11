@@ -1,9 +1,5 @@
-import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
-
-const observer = new SelectorObserver({
-    on: (el) => {
-
-        const name = el.getAttribute('u2-behavior');
+export default {
+    connected(el, name) {
         const behavior = registry.get(name);
 
         if (!behavior) {
@@ -22,24 +18,22 @@ const observer = new SelectorObserver({
             if (textEl && !textEl.innerHTML) textEl.innerHTML = behavior.text.en;
         }
 
-        if (behavior.action) {
-            el.addEventListener('click', async (e)=>{
-                el.inert = true;
-                try {
-                    const active = await behavior.action(e, el);
-                    setStates(el, {active, inactive: !active, success: true, error: false});
-                } catch (e) {
-                    setStates(el, {error: true, success: false});
-                }
-                setTimeout(()=>setStates(el, {success: false, error: false}), 2000);
-                el.inert = false;
-            });
-        }
-        
+        if (!behavior.action) return;
+        const click = async (e)=>{
+            el.inert = true;
+            try {
+                const active = await behavior.action(e, el);
+                setStates(el, {active, inactive: !active, success: true, error: false});
+            } catch (e) {
+                setStates(el, {error: true, success: false});
+            }
+            setTimeout(()=>setStates(el, {success: false, error: false}), 2000);
+            el.inert = false;
+        };
+        el.addEventListener('click', click);
+        return () => el.removeEventListener('click', click);
     },
-    off: (el) => {
-    }
-});
+};
 
 function setStates(el, states) {
     for (const state in states) {
@@ -232,5 +226,3 @@ register('wakeLock', {
 });
 
 
-
-observer.observe('[u2-behavior]');

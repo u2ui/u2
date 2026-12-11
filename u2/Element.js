@@ -1,4 +1,7 @@
+import { customAttributes } from '../js/customAttribute/customAttribute.js';
+
 const base = new URL('../', import.meta.url).href; // this copy of u2
+const ATTRS = Symbol.for('u2.customAttributes'); // where a root keeps its attribute registry
 
 /** Base class for u2 elements — keeps a subtree on one u2 version.
     A scoped shadow root only resolves tags its own registry knows, and a shadow opened
@@ -26,10 +29,24 @@ function use(el, category, name, {css = category !== 'attr', js = category !== '
     // winning ties, no matter when the child's sheet arrives.
     if (css) sheet(path + '.css').then(s => el.shadowRoot.adoptedStyleSheets.unshift(s), warn);
     if (!js) return;
-    return import(path + '.js').then(mod => {
-        if (category !== 'el') return; // a class has no js, an attr installs itself
-        define(el.customElementRegistry ?? customElements, name, mod);
-    }, warn);
+    return (category === 'el' ? useEl : useAttr)(el.shadowRoot, name).catch(warn);
+}
+
+/** Load element project `name` and define it where `node` is: in its root's registry, else the global one. */
+export function useEl(node, name) {
+    return import(`${base}el/${name}/${name}.js`).then(mod => (define(node.getRootNode().customElementRegistry ?? customElements, name, mod), mod));
+}
+
+/** Load attribute project `name` and define it where `node` is: in the registry of its nearest root
+    that has one, else the document's. An attribute file only exports, as an element file does. */
+export function useAttr(node, name) {
+    return import(`${base}attr/${name}/${name}.js`).then(mod => {
+        let root = node.getRootNode();
+        while (!root[ATTRS] && root.host) root = root.host.getRootNode();
+        const registry = root[ATTRS] ?? customAttributes;
+        registry.get('u2-' + name) || registry.define('u2-' + name, mod.default);
+        return mod;
+    });
 }
 
 /** Define the element of project `name` from its module, with its extraElements, where the names

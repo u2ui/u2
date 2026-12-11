@@ -12,7 +12,11 @@ Make an element movable. Optionally define a [u2-movable-handler] element.
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/movable/movable.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import movable from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/movable/movable.js";
+customAttributes.define("u2-movable", movable);
+</script>
 ```
 
 ## Demos

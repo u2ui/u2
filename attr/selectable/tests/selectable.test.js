@@ -1,6 +1,8 @@
 import { test, truthy, equal, fixture, until, key, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
-import '../selectable.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import selectable from '../selectable.js';
+customAttributes.define('u2-selectable', selectable); // the file only exports its definition
 
 const list = async (attrs = '', items = 4) => {
     const el = fixture(`<div u2-selectable ${attrs}>${'<div>item</div>'.repeat(items)}</div>`);

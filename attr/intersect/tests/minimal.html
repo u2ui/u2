@@ -4,7 +4,11 @@
     <meta charset=utf-8>
     <meta name=viewport content="width=device-width">
 
-    <script src="../intersect.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import intersect from '../intersect.js';
+        customAttributes.define('u2-intersect', intersect);
+    </script>
 
 <body>
 

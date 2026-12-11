@@ -1,3 +1,4 @@
+import { useAttr } from '../../u2/Element.js';
 const FONTS = {
     system: {
         label: 'System UI',
@@ -472,7 +473,7 @@ class ColorSystemStyler extends HTMLElement {
 
         const controls = this.variables.map(renderItem).join('');        
 
-        import('../../attr/movable/movable.js');
+        useAttr(this, 'movable');
         this.setAttribute('u2-movable', '');
         this.shadowRoot.innerHTML = `<style>${style}</style>
             <div class="styler-grid">

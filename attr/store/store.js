@@ -1,12 +1,10 @@
-import { SelectorObserver } from '../../js/SelectorObserver/SelectorObserver.js';
-
 let store = sessionStorage;
 const readStore = key => JSON.parse(store.getItem(key) || '{}');
 
-Promise.resolve(globalThis.cookieStore?.get("u2-cookiebanner")) // cookieStore is not everywhere available
+const ready = Promise.resolve(globalThis.cookieStore?.get("u2-cookiebanner")) // cookieStore is not everywhere available
     .then(data => JSON.parse(data?.value??'{}'))
     .then(data=> {if (data.functional) store = localStorage; })
-    .finally(() => elObserver.observe('[u2-store]'));
+    .catch(() => {});
 
 const skipped = ['file', 'password']; // not restorable / must not be persisted
 const storable = el => el.name && !skipped.includes(el.type); // values are stored by name
@@ -28,7 +26,8 @@ function restore(el, value) {
     }
 }
 
-document.addEventListener('input', ({target}) => {
+function input(e) {
+    const target = e.composedPath()[0]; // the field, also inside a shadow root
     if (!storable(target)) return;
     const value = valueOf(target);
     const save = key => {
@@ -38,17 +37,20 @@ document.addEventListener('input', ({target}) => {
     };
     if (inStoredForm(target)) save('u2-store-form-' + target.form.id);
     if (target.hasAttribute('u2-store')) save('u2-store-input');
-});
+}
 
-const elObserver = new SelectorObserver({
-    on: el => {
-        if (el.tagName === 'FORM') {
-            if (!el.id) return; // form-store needs an id
-            const data = readStore('u2-store-form-' + el.id);
-            for (const input of el.elements) if (storable(input)) restore(input, data[input.name]);
-            return;
-        }
-        if (inStoredForm(el) || !storable(el)) return; // the form-store wins over the global-store
-        restore(el, readStore('u2-store-input')[el.name]);
+function restoreAll(el) {
+    if (el.tagName === 'FORM') {
+        if (!el.id) return; // form-store needs an id
+        const data = readStore('u2-store-form-' + el.id);
+        for (const input of el.elements) if (storable(input)) restore(input, data[input.name]);
+        return;
     }
-});
+    if (inStoredForm(el) || !storable(el)) return; // the form-store wins over the global-store
+    restore(el, readStore('u2-store-input')[el.name]);
+}
+
+export default {
+    connected: el => { ready.then(() => restoreAll(el)); },
+    events: { input },
+};

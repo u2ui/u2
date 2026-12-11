@@ -1,5 +1,7 @@
 import { test, truthy, equal, fixture, watchConsole, user } from '../../../u2/tests/harness.js';
-import '../movable.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import movable from '../movable.js';
+customAttributes.define('u2-movable', movable); // the file only exports its definition
 
 /** Press at the center of `start`, move by dx/dy, release. */
 function drag(start, dx, dy) {

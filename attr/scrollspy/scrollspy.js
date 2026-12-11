@@ -1,5 +1,3 @@
-import {SelectorObserver} from '../../js/SelectorObserver/SelectorObserver.js';
-
 class DynamicScrollSpy {
     constructor(navElement) {
         this.navElement = navElement;
@@ -65,12 +63,9 @@ class DynamicScrollSpy {
 }
 
 
-new SelectorObserver({
-    on: (navElement) => {
-        navElement._scrollspyInstance = new DynamicScrollSpy(navElement);
+export default {
+    connected(nav) {
+        const spy = new DynamicScrollSpy(nav);
+        return () => spy.disconnect();
     },
-    off: (navElement) => {
-        navElement._scrollspyInstance?.disconnect();
-        delete navElement._scrollspyInstance;
-    }
-}).observe('[u2-scrollspy]');
+};

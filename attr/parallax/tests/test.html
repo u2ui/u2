@@ -6,7 +6,12 @@
         <title>parallax attribute test.html | U2-design-system</title>
         <script src="../../../u2/tests/test-init.js" type=module async></script>
 
-        <script src="../parallax.js" type=module async></script>
+        <link rel=stylesheet href="../parallax.css">
+        <script type=module>
+            import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+            import parallax from '../parallax.js';
+            customAttributes.define('u2-parallax', parallax);
+        </script>
 
     <style>
         body, html {

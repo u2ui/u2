@@ -1,5 +1,7 @@
 import { test, truthy, equal, fixture, until, after, tick, watchConsole } from '../../../u2/tests/harness.js';
-import '../navigable.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import navigable from '../navigable.js';
+customAttributes.define('u2-navigable', navigable); // the file only exports its definition
 
 const START = location.href;
 /** Back to the start url, and the module told so (it listens to popstate). */

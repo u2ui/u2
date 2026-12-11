@@ -36,7 +36,11 @@ https://github.com/MicrosoftEdge/MSEdgeExplainers/blob/main/Focusgroup/explainer
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/focusgroup/focusgroup.js" type=module async></script>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import focusgroup from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/focusgroup/focusgroup.js";
+customAttributes.define("u2-focusgroup", focusgroup);
+</script>
 ```
 
 ## Demos

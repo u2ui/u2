@@ -26,7 +26,12 @@ Defines a handle element to drag a `draggable=false` container.
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/draghandle/draghandle.js" type=module async></script>
+<link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/draghandle/draghandle.css" rel=stylesheet>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import draghandle from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/draghandle/draghandle.js";
+customAttributes.define("u2-draghandle", draghandle);
+</script>
 ```
 
 ## Demos

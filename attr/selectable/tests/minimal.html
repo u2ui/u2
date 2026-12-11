@@ -10,7 +10,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../selectable.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import selectable from '../selectable.js';
+        customAttributes.define('u2-selectable', selectable);
+    </script>
 
 <body>
 

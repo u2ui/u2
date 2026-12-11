@@ -27,7 +27,12 @@ Makes elements scroll at different speeds for a parallax effect.
 ## Install
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/parallax/parallax.js" type=module async></script>
+<link href="https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/parallax/parallax.css" rel=stylesheet>
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import parallax from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/parallax/parallax.js";
+customAttributes.define("u2-parallax", parallax);
+</script>
 ```
 
 ## Demos

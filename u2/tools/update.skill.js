@@ -90,6 +90,15 @@ function generateSkillContent(repos) {
         </script>
         \`\`\`
 
+        **One attribute without auto.js:** the file only exports its definition, define it yourself (plus its css, if it has one):
+        \`\`\`html
+        <script type=module>
+        import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+        import confirm from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/confirm/confirm.js";
+        customAttributes.define("u2-confirm", confirm);
+        </script>
+        \`\`\`
+
         ## CSS
 
         Everything under \`css/\` is **optional** — wanting only \`u2-alert\` does not drag in \`base.css\`.

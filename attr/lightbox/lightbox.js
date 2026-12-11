@@ -1,11 +1,15 @@
 // lightbox.js
 import * as u2 from "../../u2/u2.js";
 
-const overlay = document.createElement('div');
-overlay.popover = 'auto'; // Close on ESC
-overlay.classList.add('u2LightboxContainer');
+let overlay, carousel, ready;
 
-overlay.innerHTML = `
+// the overlay, at the first click: importing the module adds nothing to the page
+function create() {
+    overlay = document.createElement('div');
+    overlay.popover = 'auto'; // Close on ESC
+    overlay.classList.add('u2LightboxContainer');
+
+    overlay.innerHTML = `
     <style>
         .u2LightboxContainer {
             margin: 0;
@@ -57,23 +61,22 @@ overlay.innerHTML = `
     <u2-carousel mode=fade></u2-carousel>
 `;
 
-document.body.append(overlay);
+    document.body.append(overlay);
 
+    carousel = overlay.querySelector('u2-carousel');
 
-const carousel = overlay.querySelector('u2-carousel');
-let ready;
+    overlay.addEventListener('click', e => e.target === overlay && overlay.hidePopover() );
+    overlay.querySelector('.-close').addEventListener('click', ()=>overlay.hidePopover());
+}
 
-overlay.addEventListener('click', e => e.target === overlay && overlay.hidePopover() );
-overlay.querySelector('.-close').addEventListener('click', ()=>overlay.hidePopover());
-
-document.addEventListener('click', e => {
-    const el = e.target.closest('a[u2-lightbox]');
-    if (!el) return;
+function click(e, el) {
+    if (el.localName !== 'a') return;
+    overlay ?? create();
     
     const groupName = el.getAttribute('u2-lightbox');
     const src = el.href;
     const group = groupName 
-        ? [...document.querySelectorAll(`a[u2-lightbox="${CSS.escape(groupName)}"]`)].map(a => a.href)
+        ? [...el.getRootNode().querySelectorAll(`a[u2-lightbox="${CSS.escape(groupName)}"]`)].map(a => a.href)
         : [src];
     
     carousel.innerHTML = `
@@ -118,4 +121,6 @@ document.addEventListener('click', e => {
     });
   
   e.preventDefault();
-});
+}
+
+export default { events: { click } };

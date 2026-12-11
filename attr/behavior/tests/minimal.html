@@ -8,7 +8,11 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../behavior.js" type=module async></script>
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import behavior from '../behavior.js';
+        customAttributes.define('u2-behavior', behavior);
+    </script>
 
 <body>
 

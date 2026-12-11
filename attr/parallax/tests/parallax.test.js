@@ -1,5 +1,8 @@
 import { test, truthy, equal, fixture, until, after, frame } from '../../../u2/tests/harness.js';
-import '../parallax.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import parallax from '../parallax.js';
+customAttributes.define('u2-parallax', parallax); // the file only exports its definition
+document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../parallax.css', import.meta.url) }));
 
 after(() => scrollTo(0, 0));
 const translateY = el => new DOMMatrix(getComputedStyle(el).transform).m42;

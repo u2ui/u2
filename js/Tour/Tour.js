@@ -1,3 +1,4 @@
+import { useAttr } from '../../u2/Element.js';
 import { Placer } from '../Placer/Placer.js';
 
 export class Tour extends EventTarget {
@@ -53,7 +54,7 @@ export class Tour extends EventTarget {
     }
 
     #create() {
-        import('../../attr/focusgroup/focusgroup.js');
+        useAttr(document, 'focusgroup'); // its host goes into the document
         this.returnFocus = document.activeElement;
         const host = this.host = document.createElement('div');
         document.documentElement.append(host);

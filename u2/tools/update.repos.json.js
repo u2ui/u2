@@ -193,7 +193,9 @@ function installPart(category, entry) {
     }
     if (hasJs) {
         if (html) html += '\n';
-        html += category === 'el' ? defineSnippet(name, baseUrl + name + '.js') : `<script src="${baseUrl}${name}.js" type=module async></script>`;
+        html += category === 'el' ? defineSnippet(name, baseUrl + name + '.js')
+            : category === 'attr' && attrDefines(name) ? attrSnippet(name, baseUrl)
+            : `<script src="${baseUrl}${name}.js" type=module async></script>`;
     }
     
     return html ? '```html\n'+html+'\n```' : null;
@@ -207,6 +209,17 @@ function defineSnippet(name, url) {
     const names = cls + (extra.length ? `, { ${extra.map(m => m[2]).join(', ')} }` : '');
     return [`<script type=module>`, `import ${names} from "${url}";`, `customElements.define("u2-${name}", ${cls});`,
         ...extra.map(m => `customElements.define("${m[1]}", ${m[2]});`), `</script>`].join('\n');
+}
+
+// an attribute that only exports its definition: who loads it without auto.js defines it in the
+// registry of the document
+function attrDefines(name) {
+    return !/customAttributes\.define\(/.test(Deno.readTextFileSync(`${base}attr/${name}/${name}.js`));
+}
+function attrSnippet(name, baseUrl) {
+    return [`<script type=module>`,
+        `import { customAttributes } from "${new URL('../../js/customAttribute/customAttribute.js', baseUrl)}";`,
+        `import ${name} from "${baseUrl}${name}.js";`, `customAttributes.define("u2-${name}", ${name});`, `</script>`].join('\n');
 }
 
 // function repoH1(name){

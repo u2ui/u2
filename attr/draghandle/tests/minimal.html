@@ -8,7 +8,12 @@
     <link rel=stylesheet href="../../../css/classless/full.css">
     <link rel=stylesheet href="../../../css/classless/simple.css">
 
-    <script src="../draghandle.js" type=module></script>
+    <link rel=stylesheet href="../draghandle.css">
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import draghandle from '../draghandle.js';
+        customAttributes.define('u2-draghandle', draghandle);
+    </script>
 
 <body>
 

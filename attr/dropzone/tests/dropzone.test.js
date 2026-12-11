@@ -1,5 +1,7 @@
 import { test, truthy, equal, near, fixture, until, watchConsole, user } from '../../../u2/tests/harness.js';
-import '../dropzone.js';
+import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+import dropzone from '../dropzone.js';
+customAttributes.define('u2-dropzone', dropzone); // the file only exports its definition
 
 /** A drag as the browser fires it: dragstart on the source, dragover/drop at a point, dragend. */
 function dragging(source) {

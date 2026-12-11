@@ -29,10 +29,8 @@ function applyPosition(element, method, initialState, deltaX, deltaY) {
     }
 }
 
-function handleStart(e) {
+function handleStart(e, target) {
     const path = e.composedPath();
-    const target = path.find(el => el.hasAttribute?.('u2-movable'));
-    if (!target) return;
 
     let handler = path.find(el => el.hasAttribute?.('u2-movable-handler'));
 
@@ -81,8 +79,8 @@ function handleStart(e) {
     observer.start(e);
 }
 
-document.addEventListener('mousedown', handleStart);
-document.addEventListener('touchstart', handleStart, { passive: true });
+// delegated to the closest movable (a nested one moves on its own)
+export default { events: { mousedown: handleStart, touchstart: handleStart } };
 
 
 

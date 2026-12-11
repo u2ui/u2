@@ -1,3 +1,4 @@
+import { useAttr } from '../../u2/Element.js';
 
 export default class U2Table extends HTMLElement {
     constructor() {
@@ -92,7 +93,7 @@ export default class U2Table extends HTMLElement {
         }
         if (this.hasAttribute('drag-column') && !this.dragColumnInitialized) {
             this.dragColumnInitialized = true;
-            import('../../attr/dropzone/dropzone.js');
+            useAttr(this, 'dropzone');
             for (const group of this.table.children) {
                 if (group.tagName === 'COLGROUP') {
                     const col = document.createElement('col')

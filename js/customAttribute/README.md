@@ -13,7 +13,10 @@ customAttributes.define('x-note', {
     },
     changed(el, value, old) { /* optional; without it, cleaned up and connected again */ },
     events: {
-        click(event, el) { /* el: the closest element with the attribute */ },
+        click(event, el) { /* el: the closest element with the attribute, as the event bubbles */ },
+    },
+    capture: {
+        click(event, el) { /* the same, before the element's own listeners */ },
     },
 });
 ```
@@ -62,9 +65,9 @@ without one falls back to the document's.
 - **Events** are delegated: one listener per event type on each root of the registry, for all names. It
   walks the event path once and calls the handler of the closest element with the attribute, at the root
   responsible for it, so a composed event passing several roots is handled once. From a shadow root
-  without a registry, only composed events arrive. `capture: true` handles them before the elements' own
-  listeners; events that do not bubble (`toggle`, `focus`, `scroll` …) need it to be seen at all.
-  `capture` applies to all events of a definition; split it in two where they need different phases.
+  without a registry, only composed events arrive. `events` handles them as they bubble, after the
+  elements' own listeners (`defaultPrevented` is known then); `capture` handles them before, to intercept
+  them. Events that do not bubble (`toggle`, `focus`, `scroll` …) need `capture` to be seen at all.
   There is no `passive`: an element's events need none. `scroll`, `wheel` or `resize` concern the window,
   not an element with the attribute, so they stay listeners of the module or of `connected`.
 - **The lifecycle** is watched in the registry's roots, by one MutationObserver for all names, and only

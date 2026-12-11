@@ -8,7 +8,11 @@
         <link rel=stylesheet href="../../../css/classless/full.css">
         <!--link rel=stylesheet href="../../../css/classless/simple.css"-->
     
-        <script src="../intersect.js" type=module async></script>
+        <script type=module>
+            import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+            import intersect from '../intersect.js';
+            customAttributes.define('u2-intersect', intersect);
+        </script>
 
     <body>
 

@@ -21,11 +21,10 @@ new U2TargetObserver({
     off: el => el.close(),
     matches: 'dialog[u2-navigable]',
 });
-addEventListener('close',e=>{
-	const el = e.target;
-	if (!el.matches('dialog[u2-navigable]')) return;
+function close(e, el) {
+	if (el !== e.target || !el.matches('dialog')) return;
 	toggleParam(el.id, false);
-},true);
+}
 
 
 /* details */
@@ -34,11 +33,10 @@ new U2TargetObserver({
 	off: el => el.open = false,
 	matches: 'details[u2-navigable]',
 });
-addEventListener('toggle',e=>{
-	const el = e.target;
-	if (!el.matches('details[u2-navigable][id]')) return;
+function toggleDetails(el) {
+	if (!el.matches('details[id]')) return;
 	toggleParam(el.id, el.open);
-},true);
+}
 
 
 /* checkbox and radio */
@@ -47,9 +45,8 @@ new U2TargetObserver({
 	off: el => el.checked = false,
 	matches: 'input:is([type=checkbox],[type=radio])[u2-navigable]',
 });
-addEventListener('change',e=>{
-	const el = e.target;
-	if (!el.matches('input:is([type=checkbox],[type=radio])[u2-navigable][id]')) return;
+function change(e, el) {
+	if (el !== e.target || !el.matches('input:is([type=checkbox],[type=radio])[id]')) return;
 
 	if (el.type === 'radio') {
 		const elements = el.form ? el.form.elements[el.name] : document.getElementsByName(el.name);
@@ -57,7 +54,7 @@ addEventListener('change',e=>{
 	}
 
 	toggleParam(el.id, el.checked);
-});
+}
 
 
 /* popover */
@@ -66,19 +63,28 @@ new U2TargetObserver({
     off: el => el.hidePopover(),
     matches: '[popover][u2-navigable]',
 });
-addEventListener('toggle', e => {
-    const el = e.target;
-    if (!el.matches('[popover][u2-navigable][id]')) return;
+function togglePopover(e, el) {
+    if (!el.matches('[popover][id]')) return;
 	toggleParam(el.id, e.newState === 'open');
-}, true);
+}
 
 
 
 // beta
 // u2 unified api
-addEventListener('u2-activate', e => {
-    if (!e.target.hasAttribute('u2-navigable')) return;
-	if (!e.target.hasAttribute('id')) { console.warn('element with a u2-navigable attribute must have an id'); return; }
+function activate(e, el) {
+    if (el !== e.target) return;
+	if (!el.hasAttribute('id')) { console.warn('element with a u2-navigable attribute must have an id'); return; }
 	//e.preventDefault(); // needed?
-	location.href = '#' + e.target.id;
-});
+	location.href = '#' + el.id;
+}
+
+// The url is the page's: its observers above are the module's. What the elements report is delegated,
+// toggle and close in the capture phase, as they do not bubble.
+export default {
+	capture: {
+		close,
+		toggle: (e, el) => el === e.target && (el.matches('details') ? toggleDetails(el) : togglePopover(e, el)),
+	},
+	events: { change, 'u2-activate': activate },
+};
