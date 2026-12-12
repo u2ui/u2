@@ -64,9 +64,9 @@ This is either not expandable or like aria-expanded="false" if it has children.
 `<u2-tree></u2-tree>
 
 #### aria-live
-`<u2-tree aria-live></u2-tree>`
+`<u2-tree aria-expanded=false aria-live=off></u2-tree>`
 This indicates, that the node has to be loaded.  
-The `u2-tree-collapse` event will get a property `event.load(asyncFn)` to load their children.
+The `u2-tree-expand` event will get a property `event.load(asyncFn)` to load their children.
 
 #### tristate
 `<u2-tree tristate>` — an item's checkbox (the first in its content) stands for everything below it:

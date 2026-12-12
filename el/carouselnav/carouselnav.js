@@ -32,9 +32,9 @@ u2-carouselnav > .-active {
 document.head.prepend(style);
 
 function refSlideshows(el) {
-	const grp = el.getAttribute('sync-group');
+	const grp = el.getAttribute('sync');
 	return grp
-		? document.querySelectorAll('u2-carousel[sync-group="'+grp+'"]')
+		? document.querySelectorAll(`u2-carousel[sync="${CSS.escape(grp)}"]`)
 		: [el.parentNode.querySelector('u2-carousel')];
 }
 

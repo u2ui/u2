@@ -104,12 +104,6 @@ test('lazy: a failed load can be retried', async () => {
     await until(() => tries === 2, 'tried again');
 });
 
-test.todo('lazy as in the README: <u2-tree aria-live> alone is expandable', () => {
-    const lazy = fixture('<u2-tree>Root<u2-tree aria-live>Lazy</u2-tree></u2-tree>').querySelector('u2-tree');
-    lazy.toggleExpand(true);
-    equal(lazy.ariaExpanded, 'true');
-});
-
 test('children added later', async () => {
     const tree = fixture(markup);
     const b = nodes(tree).B;

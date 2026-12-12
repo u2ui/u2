@@ -65,7 +65,7 @@ it('a field of a stored form is restored from the form, not from the global stor
     await until(() => form.elements.a.value === 'form');
 });
 
-todo('a field of a stored form is not written to the global store as well', () => {
+it('a field of a stored form is not written to the global store as well', () => {
     const form = fixture('<form id=store-test u2-store><input name=a u2-store></form>');
     type(form.elements.a, 'x');
     equal(stored('u2-store-form-store-test').a, 'x');

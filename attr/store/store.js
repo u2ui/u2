@@ -36,8 +36,8 @@ function input(e) {
         data[target.name] = value;
         store.setItem(key, JSON.stringify(data));
     };
-    if (inStoredForm(target)) save('u2-store-form-' + target.form.id);
-    if (target.hasAttribute('u2-store')) save('u2-store-input');
+    if (inStoredForm(target)) save('u2-store-form-' + target.form.id); // the form-store wins over the global-store
+    else if (target.hasAttribute('u2-store')) save('u2-store-input');
 }
 
 function restoreAll(el) {

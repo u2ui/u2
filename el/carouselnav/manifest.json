@@ -11,8 +11,8 @@
             "members": [],
             "events": [],
             "attributes": [{
-                "name": "sync-group",
-                "description": "Syncs with all u2-carousel elements sharing the same sync-group value"
+                "name": "sync",
+                "description": "Syncs with all u2-carousel elements sharing the same sync value"
             }],
             "cssProperties": [],
             "superclass": { "name": "HTMLElement" },

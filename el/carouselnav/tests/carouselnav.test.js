@@ -45,8 +45,8 @@ test.todo('a reconnected nav does not duplicate its dots', async () => {
     equal(nav.children.length, 3);
 });
 
-test.todo('sync-group: the nav controls the carousels of its group (carousel uses "sync")', async () => {
-    const root = fixture('<u2-carousel sync=g><div>1</div><div>2</div></u2-carousel><div><u2-carouselnav sync-group=g></u2-carouselnav></div>').parentNode;
+test('sync: the nav controls the carousels of its group', async () => {
+    const root = fixture('<u2-carousel sync=g><div>1</div><div>2</div></u2-carousel><div><u2-carouselnav sync=g></u2-carouselnav></div>').parentNode;
     const nav = root.querySelector('u2-carouselnav');
     await until(() => nav.children.length === 2);
 });
