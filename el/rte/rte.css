@@ -28,7 +28,7 @@ u2-rte {
         --u2-rte: true;
 
         &:empty::before {
-            content: attr(data-placeholder);
+            content: attr(data-placeholder) "\00A0";
             color: color-mix(in srgb, currentColor, transparent 45%);
             pointer-events: none;
         }

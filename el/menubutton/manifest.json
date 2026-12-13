@@ -24,7 +24,7 @@
             "events": [],
             "attributes": [{
                 "name": "openby",
-                "description": "How the menu opens additionally to clicking",
+                "description": "How the menu opens additionally to clicking (hover only with mouse or pen; a finger taps)",
                 "u2Examples": ["hover", "focus", "hover focus"]
             }],
             "cssProperties": [],

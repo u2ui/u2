@@ -3,81 +3,56 @@ import { useAttr } from '../../u2/Element.js';
 export default class U2Menubutton extends HTMLElement {
     connectedCallback() {
         useAttr(this, 'focusgroup');
-        if (this._init) return; // listeners live on the element itself, so setup runs once, not per reconnect
-        this._init = true;
-        setTimeout(() => {
-
-            const menu = this.querySelector('menu');
-            if (!menu) { this._init = false; return; } // nothing to open (yet): try again on the next connect
-
-            menu.setAttribute('u2-focusgroup', '');
-            menu.setAttribute('popover', 'auto');
-
-            let button = this.querySelector(':scope > button');
-            if (!button) {
-                button = document.createElement('button');
-                button.innerHTML = '⋮'; // other variants: '⯆', '⯈', '⯇', '⠇'
-                this.prepend(button);
-            }
-
-            //button.popovertarget = menu;
-
-            button.type = 'button';
-            button.ariaHasPopup = 'menu';
-            button.addEventListener('click', () => this.toggle());
-            button.addEventListener('keydown', (e) => { // keyup?
-                if (e.key === 'ArrowDown') {
-                    this.open();
-                    nextFocusable(menu)?.focus();
-                    e.preventDefault();
-                }
-            });
-            menu.addEventListener('toggle', e => button.ariaExpanded = e.newState === 'open');
-            this.addEventListener('focusout', e => !this.contains(e.relatedTarget) && menu.hidePopover()); // popover makes this not?
-
-            const openby = (v) => this.getAttribute('openby')?.includes(v);
-            this.addEventListener('mouseenter', () => {
-                if (openby('hover')) this._openTimer = setTimeout(() => this.open(), 140);
-            });
-            this.addEventListener('mouseleave', () => {
-                clearTimeout(this._openTimer);
-                openby('hover') && this.close();
-            });
-            this.addEventListener('focusin', () => openby('focus') && this.open());
-
-            this.menu = menu;
-            this.button = button;
-
-        }, 0);
+        this.#setup() || setTimeout(() => this.#setup()); // children still being parsed: once more after them
     }
-    open() {
-        this.menu.style.minWidth = this.button.offsetWidth+'px';
-        this.menu.showPopover();
-        this._place();
-    }
-    close() {
-        this.menu.hidePopover();
-    }
-    toggle() {
-        this.menu.matches(':popover-open') ? this.close() : this.open();
-    }
-    _place() {
-        import('../../js/Placer/Placer.js').then(({Placer}) => {
-            new Placer(this.menu, { x:'append', y:'after', margin:0 }).toElement(this.button);
+    #setup() {
+        if (this.menu) return true; // listeners live on the element itself, so setup runs once, not per reconnect
+        const menu = this.querySelector(':scope > menu');
+        if (!menu) return; // nothing to open (yet): try again on the next connect
+
+        menu.setAttribute('u2-focusgroup', '');
+        menu.popover = 'auto';
+
+        let button = this.querySelector(':scope > button');
+        if (!button) {
+            button = document.createElement('button');
+            button.textContent = '⋮'; // other variants: '⯆', '⯈', '⯇', '⠇'
+            this.prepend(button);
+        }
+
+        button.type = 'button';
+        button.ariaHasPopup = 'menu';
+        button.popoverTargetElement = menu; // the invoker: a click on it toggles, and it is not "outside" for light dismiss
+        button.addEventListener('keydown', e => { // keyup?
+            const at = { ArrowDown: 0, ArrowUp: -1 }[e.key]; // the first or the last focusable
+            if (at === undefined) return;
+            this.open();
+            [...menu.querySelectorAll(':where(button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])):not([disabled],[hidden])')].at(at)?.focus();
+            e.preventDefault();
         });
+        menu.addEventListener('toggle', e => button.ariaExpanded = e.newState === 'open'); // popovertarget implies it: drop once all screen readers read that
+        this.addEventListener('focusout', e => !this.contains(e.relatedTarget) && this.close()); // popovers do not close on focus loss
+
+        const openby = v => this.getAttribute('openby')?.split(' ').includes(v);
+        let hover = 0; // the open timer while hovered
+        this.addEventListener('pointerenter', e => {
+            if (e.pointerType === 'touch' || !openby('hover')) return; // fingers do not hover: a tap stays a click
+            hover = setTimeout(() => this.open(), 140);
+        });
+        this.addEventListener('pointerleave', () => {
+            if (!hover) return;
+            clearTimeout(hover);
+            hover = 0;
+            this.contains(document.activeElement) || this.close(); // keyboard focus inside keeps it open
+        });
+        this.addEventListener('focusin', () => openby('focus') && this.open());
+        button.addEventListener('click', e => (hover || openby('focus')) && menu.matches(':popover-open') && e.preventDefault()); // open while hovered or focused: a click only opens, never toggles it closed
+
+        this.menu = menu;
+        this.button = button;
+        return true;
     }
-}
-
-
-function nextFocusable(root) {
-  return root.querySelector(`
-    :where(
-      button,
-      [href],
-      input,
-      select,
-      textarea,
-      [tabindex]:not([tabindex="-1"])
-    ):not([disabled]):not([hidden])
-  `);
+    open() { this.menu?.showPopover({ source: this.button }); } // the source anchors it, as a click on the button does
+    close() { this.menu?.hidePopover(); }
+    toggle() { this.menu?.togglePopover({ source: this.button }); }
 }

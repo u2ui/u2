@@ -11,29 +11,29 @@ u2-menubutton menu {
     right:0;
     width:max-content;
     margin:0;
-    padding:.4em;
-    padding-inline:0;
+    padding:.3em;
     opacity:0;
     visibility: hidden;
     transition: opacity .2s .1s;
     box-shadow: var(--shadow);
     background:var(--color-bg, Canvas);
-    border: 1px solid color-mix(in srgb, var(--color-text, CanvasText), transparent 70%);
-    border-radius: calc(var(--radius) + 2px);
+    color: var(--color-text, CanvasText);
+    border: 1px solid var(--color-text, CanvasText);
+    border-radius: calc(var(--radius, .3rem) + .2em);
     overflow:visible; /* for popover */
+}
+u2-menubutton menu[popover] { /* anchored to its invoker, the button: below it, flipped where space runs out */
+    position:fixed; /* fallbacks try against the viewport, not the initial containing block */
+    inset:auto;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    min-width: anchor-size(width);
 }
 u2-menubutton menu > * {
     display:block;
     list-style:none;
     margin:0;
     padding:0;
-}
-u2-menubutton menu > li > :is(button, .btn) {
-    width:100%;
-    margin:0;
-    border:0;
-    border-radius:0;
-    text-align:left;
 }
 u2-menubutton :is(:xxxhover, :focus) + menu,
 u2-menubutton menu:is(:hover, :focus-within, :popover-open) {
@@ -42,11 +42,19 @@ u2-menubutton menu:is(:hover, :focus-within, :popover-open) {
 }
 
 /* minimal styled */
-u2-menubutton menu hr {
-    margin:.2em 0;
-}
-u2-menubutton menu button:not(:focus, :hover) {
-    background-color:transparent;
-    color: var(--color-text, CanvasText);
+u2-menubutton menu hr { margin:.3em 0; }
+:is(u2-menubutton, .S.S.S.S) menu > li > :is(button, .btn, a) {
+    display:block;
+    width:100%;
+    margin:0;
+    border:0;
+    border-radius: var(--radius, .3rem);
+    text-align:start;
+    background:transparent;
+    box-shadow:none;
+    color:inherit;
+    &:is(:hover, :focus-visible) {
+        background: var(--color-area, #0001);
+    }
 }
 /* */

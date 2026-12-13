@@ -1,7 +1,9 @@
 import { test, truthy, equal, fixture, until, key, tick, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
+import { importCss } from '../../../u2/utils.js';
 import U2Menubutton from '../menubutton.js';
 customElements.define('u2-menubutton', U2Menubutton);
+await importCss(new URL('../menubutton.css', import.meta.url).href);
 
 const ready = async html => { const el = fixture(html); await until(() => el.menu, 'set up'); return el; };
 const open = el => el.menu.matches(':popover-open');
@@ -38,10 +40,44 @@ test('ArrowDown on the button opens it and focuses the first item', async () => 
     equal(document.activeElement.textContent, 'One');
 });
 
+test('ArrowUp on the button opens it and focuses the last item', async () => {
+    const el = await ready(markup);
+    el.button.focus();
+    key(el.button, 'ArrowUp');
+    truthy(open(el));
+    equal(document.activeElement.textContent, 'Two');
+});
+
+const box = el => el.getBoundingClientRect();
+
 test('the menu is at least as wide as the button', async () => {
     const el = await ready(markup.replace('<button>Menu</button>', '<button style="width:300px">Menu</button>'));
     el.open();
-    equal(el.menu.style.minWidth, '300px');
+    truthy(box(el.menu).width >= 300);
+});
+
+test('the menu sits below the button, flush with its end', async () => {
+    const el = await ready(markup.replace('<button>Menu</button>', '<button style="margin-inline-start:200px">Menu</button>'));
+    el.open();
+    const b = box(el.button), m = box(el.menu);
+    equal([Math.round(m.top), Math.round(m.right)], [Math.round(b.bottom), Math.round(b.right)]);
+});
+
+test('at the bottom edge the menu opens above, at the start edge it spans to the end', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton style="position:fixed; bottom:0; left:0">'));
+    el.open();
+    const b = box(el.button), m = box(el.menu);
+    equal(Math.round(m.bottom), Math.round(b.top), 'above');
+    equal(Math.round(m.left), Math.round(b.left), 'from its start');
+    truthy(m.top >= 0 && m.left >= 0, 'in the viewport');
+});
+
+test('ArrowDown focuses into the menu without scrolling the page', async () => {
+    const el = await ready(markup);
+    const y = scrollY;
+    el.button.focus();
+    key(el.button, 'ArrowDown');
+    equal(scrollY, y);
 });
 
 test('focus leaving the element closes the menu', async () => {
@@ -54,18 +90,139 @@ test('focus leaving the element closes the menu', async () => {
     await until(() => !open(el));
 });
 
-test('openby=hover opens on mouseenter, closes on mouseleave', async () => {
+const pointer = (el, type, pointerType = 'mouse') => el.dispatchEvent(new PointerEvent(type, { pointerType }));
+
+test('openby=hover opens on pointerenter, closes on pointerleave', async () => {
     const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
-    el.dispatchEvent(new MouseEvent('mouseenter'));
+    pointer(el, 'pointerenter');
     await until(() => open(el), 'opened after a short delay');
-    el.dispatchEvent(new MouseEvent('mouseleave'));
+    pointer(el, 'pointerleave');
     truthy(!open(el));
+});
+
+test('openby=hover: leaving with the focus inside keeps it open', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    pointer(el, 'pointerenter');
+    await until(() => open(el));
+    el.menu.querySelector('button').focus();
+    pointer(el, 'pointerleave');
+    truthy(open(el));
+});
+
+test('openby=hover: a pen hovers too', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    pointer(el, 'pointerenter', 'pen');
+    await until(() => open(el), 'opened');
+});
+
+test('openby=hover: a finger does not hover, a tap toggles', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    pointer(el, 'pointerenter', 'touch');
+    await tick(200);
+    truthy(!open(el), 'not opened by touch');
+    el.button.click();
+    truthy(open(el), 'tap opens');
+    el.button.click();
+    truthy(!open(el), 'tap closes');
+});
+
+test('openby=hover: a click while hovered does not close it', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    pointer(el, 'pointerenter');
+    await until(() => open(el));
+    el.button.click();
+    truthy(open(el));
+});
+
+test('openby takes words: "hovering" is not "hover"', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hovering>'));
+    pointer(el, 'pointerenter');
+    await tick(200);
+    truthy(!open(el));
+});
+
+test('openby="hover focus" does both', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby="hover focus">'));
+    el.button.focus();
+    truthy(open(el), 'focus');
+    el.close();
+    pointer(el, 'pointerenter');
+    await until(() => open(el), 'hover');
 });
 
 test('openby=focus opens when it gets the focus', async () => {
     const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=focus>'));
     el.button.focus();
     truthy(open(el));
+});
+
+test('openby=focus: a click while focused does not close it, after Escape it opens again', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=focus>'));
+    el.button.focus();
+    el.button.click();
+    truthy(open(el), 'stays open');
+    el.close(); // as Escape does
+    el.button.click();
+    truthy(open(el), 'opens again');
+});
+
+test('open(), close() and toggle()', async () => {
+    const el = await ready(markup);
+    el.open();
+    truthy(open(el), 'open');
+    el.close();
+    truthy(!open(el), 'close');
+    el.toggle();
+    truthy(open(el), 'toggle opens');
+    el.toggle();
+    truthy(!open(el), 'toggle closes');
+});
+
+test('open(), close() and toggle() before the setup do nothing', () => {
+    const el = document.createElement('u2-menubutton');
+    el.open(); el.close(); el.toggle();
+    truthy(!el.menu);
+});
+
+test('the button is the invoker of the popover', async () => {
+    const el = await ready(markup);
+    equal(el.button.popoverTargetElement, el.menu);
+});
+
+test('focus moving inside the element keeps the menu open', async () => {
+    const el = await ready(markup);
+    el.button.focus();
+    el.open();
+    el.menu.querySelector('button').focus();
+    await tick(50);
+    truthy(open(el));
+});
+
+test('with its children there, it is set up at once', () => {
+    const el = fixture(markup);
+    truthy(el.menu, 'no waiting');
+    equal(el.menu.popover, 'auto');
+});
+
+test('children parsed after the connect are set up right after', async () => {
+    const el = document.createElement('u2-menubutton');
+    fixture('<div></div>').append(el);
+    truthy(!el.menu, 'nothing yet');
+    el.innerHTML = '<button>m</button><menu><li><button>x</button></menu>'; // as the parser would add them
+    await until(() => el.menu, 'set up after them');
+});
+
+test('a reconnect does not set it up again', async () => {
+    const el = await ready(markup);
+    const box = el.parentNode;
+    el.remove();
+    box.append(el);
+    await tick(10);
+    el.button.click();
+    truthy(open(el), 'one click handler, the menu opens');
+    el.button.click();
+    truthy(!open(el), 'and closes');
+    equal(el.querySelectorAll(':scope > button').length, 1);
 });
 
 test('a menu added later is set up on the next connect', async () => {
@@ -119,4 +276,29 @@ test.skip(!user.available, 'keyboard: ArrowDown opens, arrows move in the menu, 
     equal(document.activeElement.textContent, 'Two');
     await user.press('Enter');
     equal(clicked, 'Two');
+});
+
+test.skip(!user.available, 'a real click on the button closes the open menu (no close and reopen)', async () => {
+    const el = await ready(markup);
+    await user.click(el.button);
+    truthy(open(el));
+    await user.click(el.button);
+    await tick(50);
+    truthy(!open(el));
+});
+
+test.skip(!user.available, 'openby=focus: a real click focuses and opens, and the menu stays open', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=focus>'));
+    await user.click(el.button);
+    await tick(50);
+    truthy(open(el));
+});
+
+test.skip(!user.available, 'openby=hover: a click while hovered keeps the menu open', async () => {
+    const el = await ready(markup.replace('<u2-menubutton>', '<u2-menubutton openby=hover>'));
+    await user.hover(el.button);
+    await until(() => open(el), 'opened by hovering');
+    await user.click(el.button);
+    await tick(50);
+    truthy(open(el));
 });
