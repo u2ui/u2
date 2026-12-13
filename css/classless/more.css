@@ -10,26 +10,19 @@ https://www.tjvantoll.com/2013/04/15/list-of-pseudo-elements-to-style-form-contr
 
 /* li::marker { content: "• "; } /* ::marker is bad, its shown even if list-style:none */
 
-@layer normalize {
-
 /*****************/
 /* custom select */
 /*****************/
-:where(select:not([size], [multiple])) {
-	appearance: none;
-	background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='4'><path d='M4 0h6L7 4'/></svg>");
-	background-repeat: no-repeat;
-	background-position: 100% 50%;
-	background-size: 1em;
-	padding-right: 1.3em !important;
-	/*
-	only possible if in :where() so background-color can be overwritten
-	xbackground: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='4'%3E%3Cpath d='M4 0h6L7 4'/%3E%3C/svg%3E") no-repeat right center / 1em;
-	xtext-overflow: ellipsis;
-	*/
+@layer normalize {
+	:where(select:not([size], [multiple])) {
+		appearance: none;
+		background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='4'><path d='M4 0h6L7 4'/></svg>");
+		background-repeat: no-repeat;
+		background-position: 100% 50%;
+		background-size: 1em;
+	}
 }
-
-}
+select:not([size], [multiple]) { padding-inline-end: 1.5em; }
 
 /***************************/
 /* custom check-/radiobox  */
