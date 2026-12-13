@@ -14,11 +14,11 @@ const css = `
 [part=row] {
     display: flex;
     align-items: center;
-    padding-inline-start: calc( var(--indent) * (var(--level) - 1) );
     min-height: 1.8em;
     gap: .3em;
 }
 .arrow {
+    margin-inline-start: calc( var(--indent) * (var(--level) - 1) );
     font-weight:normal !important;
     min-width:1.1em;
     text-align:center;

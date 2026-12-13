@@ -38,7 +38,8 @@ document.addEventListener('dragover', e => {
     if (!allowed) return indicateDrop(null);
     e.preventDefault();
     e.dataTransfer.dropEffect = 'move';
-    indicateDrop(region, row, { box: 'content' });
+    const left = row.firstElementChild.getBoundingClientRect().left;
+    indicateDrop(region, { top: r.top, bottom: r.bottom, left, width: r.right - left, height: r.height });
 });
 
 document.addEventListener('drop', () => {

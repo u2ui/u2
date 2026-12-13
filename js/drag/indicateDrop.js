@@ -58,10 +58,10 @@ export function indicateDrop(position, element, { box = 'border' } = {}) {
         document.body.appendChild(indicator);
     }
 
-    const rect = element.getBoundingClientRect();
+    const rect = element.getBoundingClientRect?.() ?? element;
     const s = indicator.style;
     let top = rect.top, bottom = rect.bottom, left = rect.left, width = rect.width, height = rect.height;
-    if (box === 'content') {  // real content box, all sides treated the same
+    if (box === 'content' && element instanceof Element) {  // real content box, all sides treated the same
         const cs = getComputedStyle(element);
         const [pt, pr, pb, pl] = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs['padding' + k]) || 0);
         top += pt; bottom -= pb; left += pl; width -= pl + pr; height -= pt + pb;

@@ -21,6 +21,23 @@ test('roles and levels: a tree of treeitems', () => {
     equal([tree.ariaLevel, n.A.ariaLevel, n.A1.ariaLevel], ['1', '2', '3']);
 });
 
+test('styling ::part(row) padding does not flatten level indentation', () => {
+    const style = document.createElement('style');
+    style.textContent = 'u2-tree::part(row) { padding: 4px 8px; }';
+    document.head.append(style);
+    try {
+        const tree = fixture(markup);
+        const n = nodes(tree);
+        tree.click();
+        n.A.click();
+        const arrowX = el => el.shadowRoot.querySelector('.arrow').getBoundingClientRect().left;
+        truthy(arrowX(n.A) > arrowX(n.Root), 'level 2 stays indented past level 1');
+        truthy(arrowX(n.A1) > arrowX(n.A), 'level 3 stays indented past level 2');
+    } finally {
+        style.remove();
+    }
+});
+
 test('items with children are expandable and start collapsed, leaves are not', () => {
     const n = nodes(fixture(markup));
     equal(n.A.ariaExpanded, 'false');
