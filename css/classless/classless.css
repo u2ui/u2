@@ -96,6 +96,9 @@ input, textarea, select, button, .btn, u2-input {
     border-color:var(--color-line);
     /* min-height:1.3em; todo? for select, input same height in chrome, firefox has same height if they have borders? or line-height: 1.2;? line-height can not be set on select */
 }
+input:is([type=number], [type=date], [type=time], [type=datetime-local], [type=month], [type=week], [type=search]) {
+    padding-inline-end: var(--control-padding-y, .3em);
+}
 
 /* ::file-selector-button, ::-webkit-file-upload-button, select[size], / * chrome * / select[multiple] { */
 select[size], /* chrome */ select[multiple] {
