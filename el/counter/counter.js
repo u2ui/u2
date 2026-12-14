@@ -3,7 +3,9 @@ export default class U2Counter extends HTMLElement {
         super();
 
         this._start = 0;
-        this._end = Number(this.innerHTML.replaceAll("'",''));
+        const content = this.innerHTML.replaceAll("'",'').trim();
+        this._end = Number(content);
+        this._minDigits = (content.split('.')[1] ?? '').length; // as with the value attribute: 1234.5 keeps its decimal
 
         this.animatedValue = 0;
 

@@ -60,7 +60,8 @@ export default class U2Responsive extends HTMLElement {
 
             if (growCheck) {
                 this.lastGrowingCheckAt = width; // reset by trying
-                this.applyStrategies(--this.currentLevel); // try
+                do this.applyStrategies(--this.currentLevel); // try, and while it fits the next one: one big resize can free several
+                while (this.currentLevel > 0 && this.scrollWidth <= this.clientWidth);
             }
 
         } else {

@@ -108,7 +108,7 @@ class DevIframe extends HTMLElement {
                         <option value=rtl>right to left</option>
                     </select>
                 </label>
-                <button type=button onclick="this.getRootNode().host.requestFullscreen()">
+                <button type=button id=fullscreen>
                     <u2-ico icon=fullscreen></u2-ico>
                     <u2-tooltip>Fullscreen</u2-tooltip>
                 </button>
@@ -126,6 +126,7 @@ class DevIframe extends HTMLElement {
             </u2-tabs>
             `;
 
+        shadow.getElementById('fullscreen').addEventListener('click', () => this.requestFullscreen()); // no inline handler: strict CSP blocks it
         const frame = shadow.querySelector('iframe');
         const form = shadow.getElementById('tools');
     

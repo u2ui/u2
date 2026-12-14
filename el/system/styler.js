@@ -482,7 +482,7 @@ class ColorSystemStyler extends HTMLElement {
                     <summary>Styler</summary>
                     <div class=details-content>
                         <label>
-                            Darkmode <input type=checkbox onclick="document.documentElement.setAttribute('u2-skin', this.checked?'dark':'light')">
+                            Darkmode <input type=checkbox id=darkmode>
                         </label>
                     </div>
                 </details>
@@ -491,6 +491,7 @@ class ColorSystemStyler extends HTMLElement {
             </div>`;
 
         // Event Listener
+        this.shadowRoot.getElementById('darkmode').addEventListener('click', e => document.documentElement.setAttribute('u2-skin', e.target.checked ? 'dark' : 'light')); // no inline handler: strict CSP blocks it
         const computed = getComputedStyle(this.targetElement);
         this.shadowRoot.querySelectorAll('input, select').forEach(input => {
             if (input.classList.contains('disable-toggle')) {

@@ -84,7 +84,7 @@ export default class U2Tabs extends HTMLElement {
         this.setAttribute('selected', index);
     }
     _selectTab(idx = null) { // todo? merge into `set selected()`?
-        for (let i = 0, tab; tab = this.tabs[i]; ++i) {
+        for (let i = 0, tab; tab = this.tabs?.[i]; ++i) { // before the first _update(): no tabs yet
             let select = i === idx;
             tab.tabIndex = select ? 0 : -1;
             tab.ariaSelected = select;
@@ -106,7 +106,7 @@ export default class U2Tabs extends HTMLElement {
     connectedCallback() {
         for (let child of this.children) if (tagToTab[child.tagName]) child.slot = 'title';
         this._update();
-        this.selected = this._findFirstSelectedTab() || 0;
+        this.selected = this.hasAttribute('selected') ? this._selected : this._findFirstSelectedTab() || 0; // the host attribute is the initial selection
     }
 
     _onTitleClick(e) {

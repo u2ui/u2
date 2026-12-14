@@ -29,8 +29,10 @@ function _importCss(url, options){
         // lines[0] === 'Error' && lines.shift();
         // const calledFile = lines[1].match(/[a-z]+:[^?:]+/);
         // url = new URL(calledFile[0]+'/.'+url).toString();
-        const e = new Error();
-        const calledFile = e.stack.split('\n')[2].match(/[a-z]+:[^:]+/);
+        const own = import.meta.url.split('?')[0];
+        const calledFile = new Error().stack.split('\n') // the first file in the stack that is not this one: any engine, also with a port
+            .map(line => line.match(/(?:https?|file):\/\/[^\s)]+?(?=:\d+:\d+)/)?.[0])
+            .find(file => file && file.split('?')[0] !== own);
         const calledUrl = new URL(calledFile);
         calledUrl.search = '';
         url = new URL(url, calledUrl).toString();

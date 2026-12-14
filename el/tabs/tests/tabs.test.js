@@ -95,7 +95,7 @@ test('a tab added later becomes a tab', async () => {
     equal(tabs.panels.length, 4);
 });
 
-test.todo('the selected attribute on the host is the initial selection', async () => {
+test('the selected attribute on the host is the initial selection', async () => {
     const tabs = fixture(markup.replace('<u2-tabs>', '<u2-tabs selected=1>'));
     equal(tabs.selected, 1);
 });

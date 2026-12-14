@@ -45,7 +45,7 @@ test('growing again removes them, step by step', async () => {
     await until(() => !states(el).length, 'none left');
 });
 
-test.todo('one big resize removes every strategy that is no longer needed', async () => {
+test('one big resize removes every strategy that is no longer needed', async () => {
     const el = responsive(1000, 400);
     el.style.width = '120px';
     await until(() => states(el).length === 2);
