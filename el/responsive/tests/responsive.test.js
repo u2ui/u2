@@ -79,7 +79,7 @@ test('debug(): a bar above it, a marker per strategy at the width it was needed'
     await until(() => equalStates(el, ['small', 'tiny']), 'both strategies');
     const timers = [], setInterval_ = globalThis.setInterval;
     globalThis.setInterval = (...a) => { const id = setInterval_(...a); timers.push(id); return id; };
-    after(() => timers.forEach(clearInterval)); // debug() keeps no handle (TODO.md)
+    after(() => timers.forEach(clearInterval)); // debug() keeps no handle (docs/feedback.md)
     const before = document.body.lastElementChild;
     try { el.debug(); } finally { globalThis.setInterval = setInterval_; }
     const bar = document.body.lastElementChild;
