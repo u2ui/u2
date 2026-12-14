@@ -32,6 +32,11 @@ withItemJs('a new item attribute shows the other value', async () => {
     await until(() => el.innerText === 'a');
     el.setAttribute('item', 'localStorage.u2-out-b');
     await until(() => el.innerText === 'b');
+    localStorage.setItem('u2-out-a', 'a2'); // the item before
+    const { local } = await import(new URL('adapter/storage.js', itemJs).href);
+    local.item('u2-out-a').value = 'a2';
+    await new Promise(r => setTimeout(r, 50));
+    equal(el.innerText, 'b', 'the item before writes no more');
 });
 
 // todo: item.js has no navigator store any more (drivers/navigator.js is gone, there is no adapter for it)

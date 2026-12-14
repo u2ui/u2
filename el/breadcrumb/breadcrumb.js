@@ -40,10 +40,11 @@ export default class U2Breadcrumb extends HTMLElement {
         if (this.hasAttribute('auto')) {
             import('../../js/navigator/url-change-event.js');
             this.generateFromLocation();
+            this._abort = new AbortController();
             addEventListener('u2-url-change', ({detail})=>{
                 if (detail.sameDocument) return;
                 setTimeout(()=> this.generateFromLocation() ,20);
-            })
+            }, { signal: this._abort.signal });
         }
     }
     generateFromLocation() {
@@ -67,6 +68,7 @@ export default class U2Breadcrumb extends HTMLElement {
     }
     disconnectedCallback() {
         this.observer.disconnect();
+        this._abort?.abort();
     }
 
     render() {
@@ -99,7 +101,7 @@ export default class U2Breadcrumb extends HTMLElement {
                 "@type": "ListItem",
                 "position": index + 1,
                 "name": link.textContent.trim(),
-                "item": new URL(link.href, location.origin).href
+                "item": new URL(link.getAttribute('href') ?? link.dataset.href ?? '', location.href).href // the current page has its href in data-href after the first render
             }))
         };
         this.ldScript.textContent = JSON.stringify(breadcrumbData, null, 2);

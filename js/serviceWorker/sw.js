@@ -56,7 +56,7 @@ async function cleanupOldCaches() {
 // ============================================================
 
 self.addEventListener('fetch', e => {
-  if (!isHttpRequest(e.request)) return;
+  if (e.request.method !== 'GET' || !isHttpRequest(e.request)) return;
   const assetType = getAssetType(e.request.url);
   const strategy = CONFIG.cacheStrategies[assetType]?.mode || 'network-first';
   e.respondWith(handleFetch(e.request, strategy, assetType, e.preloadResponse));
@@ -143,7 +143,9 @@ async function saveToCache(req, res) {
   if (!isValidResponse(res)) return;
   if (await isResponseTooLarge(res)) return;
   const cache = await caches.open(CACHE_NAMES.dynamic);
-  await cache.put(req, res);
+  const headers = new Headers(res.headers);
+  headers.set('sw-cached-at', new Date().toUTCString()); // read by isCacheExpired()
+  await cache.put(req, new Response(res.body, { status: res.status, statusText: res.statusText, headers }));
 }
 
 function isValidResponse(res) {
@@ -192,7 +194,8 @@ async function clearAllCaches() {
 // ============================================================
 
 self.addEventListener('push', e => {
-  const data = e.data?.json() || {};
+  let data;
+  try { data = e.data?.json() || {}; } catch { data = { body: e.data?.text() }; }
   e.waitUntil(
     self.registration.showNotification(data.title || 'Notification', {
       body: data.body || 'New notification',

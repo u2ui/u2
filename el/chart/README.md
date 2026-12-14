@@ -37,10 +37,10 @@ customElements.define("u2-chart", U2Chart);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/chart/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/chart/tests/minimal.html)  
-[changeAttributes.html](http://gcdn.li/u2ui/u2@main/el/chart/tests/changeAttributes.html)  
-[engines.html](http://gcdn.li/u2ui/u2@main/el/chart/tests/engines.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/chart/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/chart/tests/minimal.html)  
+[changeAttributes.html](https://gcdn.li/u2ui/u2@main/el/chart/tests/changeAttributes.html)  
+[engines.html](https://gcdn.li/u2ui/u2@main/el/chart/tests/engines.html)  
 
 ## About
 

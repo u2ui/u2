@@ -81,7 +81,8 @@ export default class U2Table extends HTMLElement {
             const headCheckAdjust = () => {
                 const checks = this.querySelectorAll(':scope > table > tbody > tr > td > input[type="checkbox"]');
                 const checked = [...checks].filter(c => c.checked);
-                const allChecked = checked.length === checks.length;
+                if (!summaryCheck) return; // no thead
+                const allChecked = checks.length > 0 && checked.length === checks.length; // no rows: not all checked
                 summaryCheck.checked = allChecked;
                 summaryCheck.indeterminate = !allChecked && checked.length > 0;
             };
@@ -117,8 +118,8 @@ export default class U2Table extends HTMLElement {
         if (this.hasAttribute('autoformat')) {
             import('./ext/autoFormatTable.js').then(({ autoFormatTable }) => {
                 this._isUpdating = true;
-                autoFormatTable(this.table)
-                queueMicrotask(() => this._isUpdating = false)
+                try { autoFormatTable(this.table) }
+                finally { queueMicrotask(() => this._isUpdating = false) } // an error must not leave it updating forever
             });
         }
 
@@ -138,10 +139,12 @@ export default class U2Table extends HTMLElement {
         if (firstFootTr) {
             const colCells = td => this.columns.item(this.columns.indexOf(td)).cellsByGroup(this.table.tBodies[0]);
             for (const td of firstFootTr.children) {
-                if (td.hasAttribute('data-sum')) td.textContent = colCells(td).reduce((a, b) => a + tdValue(b), 0);
+                // sum and average only over numbers: an empty or text cell must not make them NaN
+                const numbers = () => colCells(td).map(tdValue).filter(Number.isFinite);
+                if (td.hasAttribute('data-sum')) td.textContent = numbers().reduce((a, b) => a + b, 0);
                 if (td.hasAttribute('data-avg')) {
-                    const cells = colCells(td);
-                    td.textContent = cells.reduce((a, b) => a + tdValue(b), 0) / cells.length;
+                    const values = numbers();
+                    td.textContent = values.length ? values.reduce((a, b) => a + b, 0) / values.length : '';
                 }
                 if (td.hasAttribute('data-count')) td.textContent = colCells(td).filter(td => tdValue(td) !== null).length;
             }

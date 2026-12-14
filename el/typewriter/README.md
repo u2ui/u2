@@ -55,8 +55,8 @@ customElements.define("u2-typewriter", U2Typewriter);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/typewriter/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/typewriter/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/typewriter/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/typewriter/tests/minimal.html)  
 
 ## About
 

@@ -36,7 +36,7 @@ import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/cu
 
 ## Demos
 
-[playground.html](http://gcdn.li/u2ui/u2@main/js/customAttribute/tests/playground.html)
+[playground.html](https://gcdn.li/u2ui/u2@main/js/customAttribute/tests/playground.html)
 
 ## As customElements
 

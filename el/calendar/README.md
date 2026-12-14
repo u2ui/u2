@@ -57,8 +57,8 @@ customElements.define("u2-calendar-item", U2CalendarItem);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/calendar/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/calendar/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/calendar/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/calendar/tests/minimal.html)  
 
 ## Todo
 

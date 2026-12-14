@@ -48,13 +48,15 @@ export default class U2Chart extends HTMLElement {
         });
     }
     async _build() {
+        const build = this._builds = (this._builds || 0) + 1; // a newer build makes this one stale
         this.engineInstance?.destroy();
         this.engineInstance = null;
 
         this.container.innerHTML = ''; // Clear container
 
         const extracted = await this._extractData();
-        if (!extracted?.data) { console.error('No data found'); return; }
+        if (build !== this._builds) return;
+        if (!extracted?.data?.length) { console.error('No data found'); return; }
         let { rows, cols, data } = extracted;
 
         const type = this.getAttribute('type') || 'line';
@@ -95,12 +97,14 @@ export default class U2Chart extends HTMLElement {
 
         try {
             const engineModule = await import(`./engines/${engine}.js`);
-            this.engineInstance = await engineModule.render(this.container, { rows, cols, data }, {
+            const instance = await engineModule.render(this.container, { rows, cols, data }, {
                 type,
                 options,
                 getColor,
                 renderer
             });
+            if (build !== this._builds || !this.isConnected) { instance?.destroy(); return; } // an older build must not win
+            this.engineInstance = instance;
         } catch (e) {
             console.error(`Failed to load engine ${engine}`, e);
         }
@@ -126,7 +130,7 @@ function extractTableData(table) {
         }
     }
 
-    const hasRowHeaders = trs[0].firstElementChild.tagName === 'TH';
+    const hasRowHeaders = trs[0]?.firstElementChild?.tagName === 'TH';
 
     const rowHeaders = [];
     let colHeaders = [];
@@ -141,7 +145,7 @@ function extractTableData(table) {
         colHeaders = [...headTr.children].map(cell => cell.textContent.trim());
         if (hasRowHeaders) colHeaders.shift();
     } else {
-        colHeaders = Array.from({ length: data[0].length }, (_, i) => 'Col ' + (i + 1));
+        colHeaders = Array.from({ length: data[0]?.length ?? 0 }, (_, i) => 'Col ' + (i + 1));
     }
 
     return { cols: colHeaders, rows: rowHeaders, data };

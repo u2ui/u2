@@ -37,7 +37,7 @@ test('out of view it shows the final value', async () => {
     equal(el.textContent, '77');
 });
 
-test.todo('formatted in the language of the element', async () => {
+test('formatted in the language of the element', async () => {
     const el = fixture('<u2-counter lang=de>1234.5</u2-counter>');
     await until(() => el.textContent === '1.234,5', () => `German separators (is ${el.textContent})`, 4000);
 });

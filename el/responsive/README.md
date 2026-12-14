@@ -35,9 +35,9 @@ customElements.define("u2-responsive", U2Responsive);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/responsive/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/responsive/tests/minimal.html)  
-[grid.html](http://gcdn.li/u2ui/u2@main/el/responsive/tests/grid.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/responsive/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/responsive/tests/minimal.html)  
+[grid.html](https://gcdn.li/u2ui/u2@main/el/responsive/tests/grid.html)  
 
 ## About
 

@@ -22,6 +22,10 @@ test.skip(!('serviceWorker' in navigator), 'network first: a GET is answered and
     const data = await (await win.fetch('data.json')).json();
     equal(data, { hello: 'world' });
     await until(async () => (await cachedUrls()).includes('data.json'), 'in the cache');
+    const cache = await caches.open(CACHE);
+    const kept = await cache.match((await cache.keys()).find(r => r.url.endsWith('data.json')));
+    truthy(kept.headers.get('sw-cached-at'), 'with the time it was cached, so it can expire');
+    equal(await kept.json(), { hello: 'world' }, 'the body is kept');
 });
 
 test.skip(!('serviceWorker' in navigator), 'a failed response is not cached', async () => {
@@ -31,7 +35,7 @@ test.skip(!('serviceWorker' in navigator), 'a failed response is not cached', as
     truthy(!(await cachedUrls()).includes('missing.json'));
 });
 
-test.todo('a POST passes through: its successful response stays successful (cache.put throws for a POST)', async () => {
+test('a POST passes through: its successful response stays successful (cache.put throws for a POST)', async () => {
     const win = await controlledFrame();
     const res = await win.fetch('data.json', { method: 'POST', body: 'x' });
     equal(res.status, 200);

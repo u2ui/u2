@@ -63,7 +63,7 @@ test('the text goes into an empty element, a given text is kept', async () => {
     equal(given.textContent, 'Mine');
 });
 
-test.todo('the text is in the language of the element', async () => {
+test('the text is in the language of the element', async () => {
     register('test.lang', { text: { en: 'Close', de: 'Schliessen' } });
     const el = fixture('<button lang=de u2-behavior=test.lang></button>');
     await until(() => el.textContent);

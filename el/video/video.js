@@ -360,6 +360,7 @@ export default class U2Video extends HTMLElement {
                 case '5': case '6': case '7': case '8': case '9':
                     e.preventDefault();
                     const percent = parseInt(e.key) / 10;
+                    if (!Number.isFinite(this._video.duration)) break; // unknown duration (stream, not loaded): no NaN
                     this._video.currentTime = this._video.duration * percent;
                     this.showOverlay(`${e.key}0%`);
                     break;
@@ -369,8 +370,7 @@ export default class U2Video extends HTMLElement {
 
     togglePlay() {
         if (this._video.paused) {
-            this._video.play().catch(() => {});
-            this.showOverlay(svg.play);
+            this._video.play().then(() => this.showOverlay(svg.play), () => {}); // refused (autoplay policy, no source): no play overlay
         } else {
             this._video.pause();
             this.showOverlay(svg.pause);
@@ -399,7 +399,7 @@ export default class U2Video extends HTMLElement {
     }
 
     updateProgress() {
-        const percent = (this._video.currentTime / this._video.duration) * 100;
+        const percent = this._video.duration > 0 ? (this._video.currentTime / this._video.duration) * 100 : 0; // no NaN%
         this.$('progressFilled').style.width = `${percent}%`;
         this.updateTimeDisplay();
     }
@@ -407,7 +407,8 @@ export default class U2Video extends HTMLElement {
     updateBuffered() {
         if (!this._video.buffered.length) return;
         const bufferedEnd = this._video.buffered.end(this._video.buffered.length - 1);
-        this.$('progressBuffered').style.width = `${(bufferedEnd / this._video.duration) * 100}%`;
+        const duration = this._video.duration;
+        this.$('progressBuffered').style.width = `${duration > 0 ? (bufferedEnd / duration) * 100 : 0}%`; // no NaN%
     }
 
     updateTimeDisplay() {

@@ -27,8 +27,8 @@ customElements.define("u2-fields", U2Fields);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/fields/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/fields/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/fields/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/fields/tests/minimal.html)  
 
 ## About
 

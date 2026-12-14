@@ -10,7 +10,7 @@
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/ai-texter/tests/test.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/ai-texter/tests/test.html)  
 
 ## About
 

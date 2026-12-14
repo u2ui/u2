@@ -19,7 +19,7 @@ export default class U2Counter extends HTMLElement {
     static observedAttributes = ['value', 'from', 'no-grouping', 'once'];
     attributeChangedCallback(name, oldValue, newValue) {
         if (name === 'value') this.value = newValue;
-        if (name === 'from') this._start = parseFloat(newValue);
+        if (name === 'from') this._start = parseFloat(newValue) || 0;
         if (name === 'no-grouping') this.noGrouping = newValue!==null;
     }
     set value(value){
@@ -27,7 +27,7 @@ export default class U2Counter extends HTMLElement {
         const [, digits = ''] = value.split('.');
         this._minDigits = digits.length;
 
-        this._end = Number(value);
+        this._end = Number(value) || 0; // missing or invalid: 0, not NaN
         // todo: recalculate finalWidth
         this._animate(this.animatedValue, this._end);
     }
@@ -55,19 +55,18 @@ export default class U2Counter extends HTMLElement {
         this._stop();
         this.animatedValue = from;
         let start = performance.now();
-        this._interval = setInterval(()=>{
+        const step = () => { // one step per frame, not more often than painted
             let now = performance.now();
             let progress = Math.min((now - start) / duration, 1);
             this.animatedValue = from + diff * easeOutCubic(progress);
-            if (progress >= 1) {
-                this.animatedValue = to;
-                this._stop();
-            }
+            if (progress >= 1) this.animatedValue = to;
+            else this._frame = requestAnimationFrame(step);
             this._draw()
-        },15)
+        };
+        this._frame = requestAnimationFrame(step);
     }
     _stop() {
-        clearInterval(this._interval);
+        cancelAnimationFrame(this._frame);
     }
     _reset() {
         this._stop();
@@ -87,9 +86,10 @@ function easeOutCubic(x) {
 const formatters = new Map(); // creating a formatter per frame is expensive
 function format(el, val){
     const digits = el._minDigits || 0;
-    const key = digits + (el.noGrouping ? '-' : '+');
+    const lang = el.closest('[lang]')?.lang || undefined; // as u2-number: the language of the element
+    const key = lang + digits + (el.noGrouping ? '-' : '+');
     let f = formatters.get(key);
-    if (!f) formatters.set(key, f = new Intl.NumberFormat(undefined, {
+    if (!f) formatters.set(key, f = new Intl.NumberFormat(lang, {
         minimumFractionDigits: digits,
         maximumFractionDigits: digits,
         useGrouping: !el.noGrouping

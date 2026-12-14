@@ -19,21 +19,16 @@ customElements.define("u2-bytes", U2Bytes);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/bytes/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/bytes/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/bytes/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/bytes/tests/minimal.html)  
 
 ## Attributes
 
 Attribute        | Options                      | Default         | Description
 ---              | ---                          | ---             | ---
 `lang`           | language                     | parent lang     | If not present navigator.language is used
-`value`          | bytes                       |                 | The bytes to display
-`digits`         | bytes                       |                 | The bytes of digits after the decimal point
-`currency`       | string                       |                 | The currency of the bytes
-`unit`           | string                       |                 | The unit of the bytes
-`percent`        | boolean                      |                 | The bytes is a percentage
-
-`currency`, `unit` and `percent` are mutually exclusive.
+`value`          | bytes                        |                 | The bytes to display
+`digits`         | number                       | 3               | Maximum significant digits
 
 innerHTML is evaluated as value if value-attribute is not present, else its simply a fallback for when no javascript is available
 

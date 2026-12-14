@@ -252,7 +252,7 @@ rootEl.popover = 'auto';
 // todo: key navigation
 function focusNext(direction){
     const root = menuContainer.shadowRoot || document;
-    const activeLi = root.activeElement.closest('li');
+    const activeLi = root.activeElement?.closest('li');
     let next = activeLi;
     while (next) {
         if (direction==='next') next = next.nextElementSibling;
@@ -314,10 +314,11 @@ document.documentElement.addEventListener('contextmenu', e=>{
     // pointerup still pending (not on Windows): capture it, so it does not light-dismiss the popover
     if (e.buttons) rootEl.setPointerCapture(e.pointerId);
 
-    rootEl.querySelector('button').focus();
+    rootEl.querySelector('button')?.focus(); // a custom html menu may have none
 
-    rootEl.style.top  = Math.min(innerHeight - rootEl.offsetHeight, e.clientY + 2) + 'px';
-    rootEl.style.left = Math.min(innerWidth  - rootEl.offsetWidth, e.clientX + 2) + 'px';
+    // inside the viewport, also when the menu is larger than it
+    rootEl.style.top  = Math.max(0, Math.min(innerHeight - rootEl.offsetHeight, e.clientY + 2)) + 'px';
+    rootEl.style.left = Math.max(0, Math.min(innerWidth  - rootEl.offsetWidth, e.clientX + 2)) + 'px';
 });
 
 

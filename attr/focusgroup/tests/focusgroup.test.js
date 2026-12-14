@@ -29,6 +29,11 @@ test('moving', () => {
     truthy(!press($(f, 'a'), 'ArrowUp') && focused() === $(f, 'a'), 'at the start: stays');
 });
 
+test('hidden and inert items are skipped', () => {
+    const f = group(`<div u2-focusgroup><button id=a>a</button><button id=b hidden>b</button><span inert><button id=c>c</button></span><button id=d>d</button></div>`);
+    truthy(press($(f, 'a'), 'ArrowRight') && focused() === $(f, 'd'));
+});
+
 test('modifier keys, keys taken before and other keys do nothing', () => {
     const f = group(`<div u2-focusgroup><button id=a>a</button><button id=b>b</button></div>`);
     for (const key of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {

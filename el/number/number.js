@@ -8,7 +8,7 @@ export default class U2Number extends HTMLElement {
     }
     connectedCallback() {
         this.render();
-        this.observer.observe(this, {childList: true, characterData: true});
+        this.observer.observe(this, {childList: true, characterData: true, subtree: true}); // characterData of the text node needs subtree
     }
     disconnectedCallback() {
         this.observer.disconnect();
@@ -34,7 +34,12 @@ export default class U2Number extends HTMLElement {
         if (percent) options.style = 'percent';
 
         const locales = localesFromElement(this);
-        const formatter = new Intl.NumberFormat(locales, options);
+        let formatter;
+        try { formatter = new Intl.NumberFormat(locales, options); }
+        catch (e) { // invalid unit, currency or digits: the plain number instead of nothing
+            console.warn('u2-number:', e.message, this);
+            formatter = new Intl.NumberFormat(locales);
+        }
 
         this.outEl.innerHTML = formatter.formatToParts(value).map(p => `<span part="${p.type}">${p.value}</span>`).join('');
     }

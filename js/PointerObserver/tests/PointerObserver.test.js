@@ -103,3 +103,14 @@ test('scrolling while dragging counts as a move of the page position', () => {
     equal(log.at(-1), ['move', 0, 100, 0]);
     scrollTo({ top: 0, behavior: 'instant' });
 });
+
+test('disconnect(): no new gesture starts, a running one ends', () => {
+    const el = fixture('<div style="width:100px;height:100px"></div>');
+    const [o, log] = observer(el);
+    mouse(el, 'mousedown', 10, 10);
+    o.disconnect();
+    mouse(document, 'mousemove', 15, 12);
+    mouse(el, 'mousedown', 10, 10);
+    equal(log, ['start']);
+    truthy(!o.running);
+});

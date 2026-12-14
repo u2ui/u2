@@ -7,8 +7,15 @@ export function importCss(url, options={}) {
         const link = _importCss(url, options);
         if (link==null) resolve({available:true}); // already loaded
         else {
-            link.onload  = () => resolve({available:false}); // todo, remove eventlisteners?
-            link.onerror = () => reject();
+            const settle = () => link.onload = link.onerror = null; // once settled the handlers are done
+            link.onload  = () => { settle(); resolve({available:false}); };
+            link.onerror = () => { // a later call may try again: no longer "imported"
+                settle();
+                link.remove();
+                delete cssImported[url];
+                delete cssImported[link.href]; // the key, if the url was resolved
+                reject(new Error('could not load css ' + url)); // which url failed
+            };
         }
     });
 }

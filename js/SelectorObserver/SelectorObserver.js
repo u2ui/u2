@@ -112,6 +112,10 @@ export class SelectorObserver {
     disconnect() {
         this.targets.clear();
         observers.delete(this);
+        if (![...observers].some(o => o.root === this.root)) { // the last one of its root: the root (e.g. a removed shadow root) is freed
+            roots.get(this.root)?.disconnect();
+            roots.delete(this.root);
+        }
         //this.aniObserver && this.aniObserver.disconnect();
     }
 

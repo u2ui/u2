@@ -52,9 +52,11 @@ export default class U2Typewriter extends HTMLElement {
 
     connectedCallback() {
         this.reset();
+        if (this.hasAttribute('autoplay')) this.intersectionObserver.observe(this);
     }
     disconnectedCallback() {
         this.pause();
+        this.intersectionObserver.unobserve(this);
     }
 
     play(){
@@ -81,6 +83,7 @@ export default class U2Typewriter extends HTMLElement {
         clearTimeout(this.playInterval);
     }
     next() {
+        if (!this.activeChar) return false;
         this.activeChar.classList.add('-Active');
         const next = findNextChar(this, this.activeChar);
         if (!next) return false;
@@ -92,7 +95,7 @@ export default class U2Typewriter extends HTMLElement {
         this.querySelectorAll('.-Symbol').forEach(char => char.classList.remove('-Active'));
         let next = findNextChar(this, this);
         this.activeChar = next;
-        next.append(this.caretElement)
+        next?.append(this.caretElement)
     }
 
 }

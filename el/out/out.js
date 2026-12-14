@@ -6,14 +6,15 @@ export default class U2Out extends HTMLElement {
         const item = this._item;
         const {effect} = await import(itemJsRoot+'item.js');
         item.read(); // async stores (cookie) load on demand
-        effect(async ()=>{
+        this._dispose?.(); // the effect of the item before: it must not write anymore
+        this._dispose = effect(async ()=>{
             this.innerText = item.value;
         });
     }
     static observedAttributes = ['item'];
     attributeChangedCallback(name, oldValue, newValue) {
         if (oldValue === newValue) return;
-        this._setPath(newValue);
+        this._setPath(newValue).catch(e => console.error('u2-out:', e, this)); // not an unhandled rejection
     }
     async _setPath(string) {
         let item;

@@ -52,8 +52,8 @@ customElements.define("u2-splitpanel", U2Splitpanel);
 
 ## Demos
 
-[tests.html](http://gcdn.li/u2ui/u2@main/el/splitpanel/tests/tests.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/splitpanel/tests/minimal.html)  
+[tests.html](https://gcdn.li/u2ui/u2@main/el/splitpanel/tests/tests.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/splitpanel/tests/minimal.html)  
 
 ## About
 

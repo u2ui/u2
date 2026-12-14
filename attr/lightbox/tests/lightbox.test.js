@@ -70,3 +70,11 @@ test.skip(!user.available, 'real: a click opens it, the arrow keys go through th
     await user.press('Escape');
     truthy(!open(), 'closed');
 });
+
+test('closing returns focus to the link', async () => {
+    const a = fixture(`<a u2-lightbox href="${img}bg.jpg">x</a>`);
+    click(a);
+    await until(() => overlay().querySelector('u2-carousel').active);
+    overlay().hidePopover();
+    await until(() => document.activeElement === a, 'focus is back on the link');
+});

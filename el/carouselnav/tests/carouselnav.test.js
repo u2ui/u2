@@ -35,7 +35,7 @@ test('without a carousel it warns instead of throwing', async () => {
     await until(() => calls.some(c => c.text.includes('no related u2-carousel')));
 });
 
-test.todo('a reconnected nav does not duplicate its dots', async () => {
+test('a reconnected nav does not duplicate its dots', async () => {
     const box = fixture(markup);
     const nav = box.lastElementChild;
     await until(() => nav.children.length === 3);
@@ -43,6 +43,19 @@ test.todo('a reconnected nav does not duplicate its dots', async () => {
     box.append(nav);
     await new Promise(r => setTimeout(r, 50));
     equal(nav.children.length, 3);
+});
+
+test('slides added or removed later: the dots follow, the active one stays marked', async () => {
+    const box = fixture(markup);
+    const [carousel, nav] = box.children;
+    await until(() => nav.children.length === 3 && carousel.active);
+    nav.children[1].click();
+    carousel.append(Object.assign(document.createElement('div'), { textContent: '4' }));
+    await until(() => nav.children.length === 4, 'a dot for the new slide');
+    equal([...nav.children].map(d => d.classList.contains('-active') ? 1 : 0).join(''), '0100');
+    carousel.lastElementChild.remove();
+    carousel.lastElementChild.remove();
+    await until(() => nav.children.length === 2, 'removed ones go');
 });
 
 test('sync: the nav controls the carousels of its group', async () => {

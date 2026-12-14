@@ -18,6 +18,12 @@ test('the digits attribute', () => {
     equal(shown(fixture('<u2-bytes lang=en digits=1 value=1536></u2-bytes>')), '2 kB');
 });
 
+test('invalid digits: a warning and the value without them, not nothing', () => {
+    const calls = watchConsole('warn');
+    equal(shown(fixture('<u2-bytes lang=en digits=0 value=1536></u2-bytes>')), '1.5 kB');
+    truthy(calls.some(c => c.text.includes('u2-bytes')));
+});
+
 test('the language of the element: separators, units, spaces', () => {
     equal(bytes(1536, 'de'), '1,54 kB');
     equal(bytes(1, 'de'), '1 Byte');

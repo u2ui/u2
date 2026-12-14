@@ -23,10 +23,10 @@ customAttributes.define("u2-navigable", navigable);
 
 ## Demos
 
-[U1TargetObserver.html](http://gcdn.li/u2ui/u2@main/attr/navigable/tests/U1TargetObserver.html)  
-[test.html](http://gcdn.li/u2ui/u2@main/attr/navigable/tests/test.html)  
-[targetObserver.html](http://gcdn.li/u2ui/u2@main/attr/navigable/tests/targetObserver.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/navigable/tests/minimal.html)  
+[U1TargetObserver.html](https://gcdn.li/u2ui/u2@main/attr/navigable/tests/U1TargetObserver.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/navigable/tests/test.html)  
+[targetObserver.html](https://gcdn.li/u2ui/u2@main/attr/navigable/tests/targetObserver.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/navigable/tests/minimal.html)  
 
 ## About
 

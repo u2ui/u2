@@ -13,8 +13,8 @@ import * as module from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/rte/rte.js"
 
 ## Demos
 
-[webkit-data-image-drag.html](http://gcdn.li/u2ui/u2@main/js/rte/tests/webkit-data-image-drag.html)  
-[index.html](http://gcdn.li/u2ui/u2@main/js/rte/tests/index.html)  
+[webkit-data-image-drag.html](https://gcdn.li/u2ui/u2@main/js/rte/tests/webkit-data-image-drag.html)  
+[index.html](https://gcdn.li/u2ui/u2@main/js/rte/tests/index.html)  
 
 ## Start here
 

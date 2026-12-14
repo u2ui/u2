@@ -87,8 +87,9 @@ class SelectHandler extends TypeHandler {
         if (src) {
             if (selectCache.has(src)) options = [...selectCache.get(src)]; // a copy: local options are added below
             else {
-                fetch(src).then(r => r.json()).then(options => {
+                fetch(src).then(r => { if (!r.ok) throw new Error(r.status + ' ' + src); return r.json(); }).then(options => {
                     selectCache.set(src, options);
+                    if (this.element.getAttribute('src') !== src) return; // src changed meanwhile: an older answer must not win
                     this.renderOptions(options);
                 }).catch(err => console.warn('u2-input: Failed to load remote options, falling back to local', err));
             }
@@ -360,6 +361,7 @@ class FileHandler extends TypeHandler {
 
     showPreview() {
         const preview = this.shadow.getElementById('previewTable');
+        preview.querySelectorAll('img').forEach(img => URL.revokeObjectURL(img.src)); // the old previews, also those not loaded yet
         preview.innerHTML = '';
 
         for (let file of this.realInput.files) {
@@ -384,7 +386,7 @@ class FileHandler extends TypeHandler {
                 const img = document.createElement('img');
                 img.src = URL.createObjectURL(file);
                 img.alt = file.name;
-                img.onload = () => URL.revokeObjectURL(img.src);
+                img.onload = img.onerror = () => URL.revokeObjectURL(img.src);
                 tr.querySelector('.img').append(img);
             }
 

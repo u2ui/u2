@@ -73,9 +73,11 @@ export default class U2Ico extends HTMLElement {
             svg = svg.replace(/<\?xml.*?\?>|<!--.*?-->|<!DOCTYPE.*?>/gs, ''); // remove xml header, comments and doctype
 
             requestAnimationFrame(()=>{
+                if (this._lastLoading !== pathStr) return; // icon changed meanwhile
                 this.innerHTML = svg; // requestAnimationFrame??
                 this.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id')); // remove ids
                 const svgEl = this.firstElementChild;
+                if (!svgEl) return this.setAttribute('state','fail'); // an empty answer
                 if (!svgEl.hasAttribute('viewBox')) { // SF Symbol
                     const width = parseFloat(svgEl.getAttribute('width')) || 24;
                     const height = parseFloat(svgEl.getAttribute('height')) || 24;
@@ -88,6 +90,7 @@ export default class U2Ico extends HTMLElement {
             });
 
         }).catch(err=>{
+            if (this._lastLoading !== pathStr) return; // icon changed meanwhile
             console.error(err, this);
             requestAnimationFrame(() => this.setAttribute('state','fail')); // after 'loading', which waits for the frame too
         });

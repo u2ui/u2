@@ -160,3 +160,9 @@ it('the Google Consent Mode extension: denied by default (necessary granted), up
     await until(() => consent('update')?.analytics_storage === 'granted', 'updated');
     equal([consent('update').ad_storage, consent('update').functionality_storage], ['denied', 'granted']);
 });
+
+test('withdrawn consent also deletes data matching a known pattern (_ga_*)', async () => {
+    document.cookie = '_ga_TEST123=1; path=/';
+    dispatchEvent(new CustomEvent('u2-cookiebanner-consent', { detail: { consent: { necessary: true }, isUpdate: true } }));
+    await until(() => !document.cookie.includes('_ga_TEST123'), 'deleted');
+});

@@ -58,7 +58,7 @@ test('removed: its label goes too', () => {
     truthy(!button.hasAttribute('aria-labelledby'));
 });
 
-test.todo('an existing aria-labelledby is kept', () => {
+test('an existing aria-labelledby is kept', () => {
     const button = fixture('<button aria-labelledby=other>b<u2-tooltip>help</u2-tooltip></button>');
     truthy(button.getAttribute('aria-labelledby').split(' ').includes('other'));
 });

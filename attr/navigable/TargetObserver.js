@@ -40,7 +40,7 @@ export class TargetObserver {
      */
     _testOn(el){
         this.opts.on && this._matches(el) && this.opts.on(el);
-        if (this.opts.in && el) { // todo: && this.opts.matches ??
+        if (this.opts.in && this.opts.matches && el) { // without matches there is nothing to be in
             let closest = el.closest(this.opts.matches);
             while (closest) {
                 this.opts.in(closest);
@@ -67,8 +67,15 @@ export class TargetObserver {
 
 let active = null;
 
+// like :target, the fragment is percent-decoded first (spaces, unicode); a malformed one is used raw
+function targetOf(raw) {
+    let id = raw;
+    try { id = decodeURIComponent(raw); } catch {}
+    return document.getElementById(id) || document.getElementById(raw);
+}
+
 function checkTarget(e) {
-    const target = location.hash ? document.getElementById(location.hash.substring(1)) : false;
+    const target = location.hash ? targetOf(location.hash.substring(1)) : false;
     const changed = e ? e.oldURL !== e.newURL : target !== active; // test url vs old-url because it can have lost a trigger when changed using replaceState
     if (!changed) return;
     for (const observer of observers) {

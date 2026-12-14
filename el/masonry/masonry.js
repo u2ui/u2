@@ -27,7 +27,8 @@ export default class U2Masonry extends HTMLElement{
         const columnWidth = (widthContainer - columnGap * (columns - 1)) / columns;
         const columnHeights = Array.from({length: columns}, (_, i) => [i, 0]);
 
-        requestAnimationFrame(() => { // todo: prevent reflow: set all widths first
+        cancelAnimationFrame(this._frame); // several observer calls in a frame: one layout
+        this._frame = requestAnimationFrame(() => { // todo: prevent reflow: set all widths first
             for (const current of this.children){
                 if (current.offsetParent === null) continue;
                 current.style.width = columnWidth + 'px';
@@ -37,7 +38,7 @@ export default class U2Masonry extends HTMLElement{
                 columnHeights.sort(sortByHeight);
                 this.rObserver.observe(current); // performance ok?
             }
-            this.style.height = columnHeights[columns - 1][1] - rowGap + 'px';
+            this.style.height = Math.max(0, columnHeights[columns - 1][1] - rowGap) + 'px'; // only hidden children: 0, not -rowGap
         });
     }    
 }

@@ -8,7 +8,7 @@ import * as module from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/serviceWork
 
 ## Demos
 
-[index.html](http://gcdn.li/u2ui/u2@main/js/serviceWorker/tests/index.html)  
+[index.html](https://gcdn.li/u2ui/u2@main/js/serviceWorker/tests/index.html)  
 
 ## About
 

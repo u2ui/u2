@@ -41,3 +41,13 @@ test('a disconnected copy stops syncing', async () => {
     await new Promise(r => setTimeout(r, 30));
     equal(copy.textContent, 'a');
 });
+
+test('for changed while the old target is still missing: the old one does not win when it comes', async () => {
+    const copy = fixture('<u2-copy for=copy-race-a></u2-copy>');
+    copy.setAttribute('for', 'copy-race-b');
+    fixture('<div id=copy-race-b><p>b</p></div>');
+    await until(() => copy.querySelector('p')?.textContent === 'b');
+    fixture('<div id=copy-race-a><p>a</p></div>');
+    await new Promise(r => setTimeout(r, 50));
+    equal(copy.querySelector('p').textContent, 'b');
+});

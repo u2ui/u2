@@ -106,7 +106,9 @@ export default class U2Alert extends U2Element {
         const variant = variantOf(this);
         if (name === 'variant') this.shadowRoot.getElementById('container').role = variantData[variant]?.role || 'status'; // better to set role to host?
         const icon = this.getAttribute('icon') || variantData[variant]?.icon || 'info';
-        this.shadowRoot.querySelector('[name=icon]').innerHTML = `<u2-ico icon=${icon}></u2-ico>`;
+        const slot = this.shadowRoot.querySelector('[name=icon]');
+        slot.innerHTML = '<u2-ico></u2-ico>';
+        slot.firstChild.setAttribute('icon', icon); // an attribute, never markup
     }
 
     hide() {
@@ -125,6 +127,7 @@ export default class U2Alert extends U2Element {
         clearTimeout(this.hideTimeout);
         if (hasActions) this.role = 'alertdialog';
         else this.hideTimeout = setTimeout(() => this.hide(), duration);
+        this.resolve?.(); // shown again: the earlier promise ends, it must not stay pending forever
         return new Promise(resolve => this.resolve = resolve);
     }
 }

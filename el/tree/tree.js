@@ -157,7 +157,7 @@ export default class U2Tree extends HTMLElement {
     }
     prevFocusable(){ // previous visible row: previous item (its last child if expanded), else parent
         let prev = this.prev();
-        if (prev?.isExpanded()) prev = prev.items().at(-1);
+        while (prev?.isExpanded() && prev.items().length) prev = prev.items().at(-1); // down to the deepest visible
         return prev || this.parentNode;
     }
     isExpanded() {
@@ -176,7 +176,7 @@ export default class U2Tree extends HTMLElement {
         if (this.ariaLive && this.ariaBusy !== 'true') {
 
             event.load = callback=>{
-                const promise = callback(this);
+                const promise = new Promise(resolve => resolve(callback(this))); // a value or a throw from a synchronous loader too
                 this.ariaBusy = true;
                 promise.then(data => {
                     this.ariaLive = null;

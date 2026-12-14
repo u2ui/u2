@@ -50,7 +50,7 @@ test.todo('contained: opens inside its container, marked while open (beforetoggl
     truthy(el.classList.contains('xOpen'), 'open');
 });
 
-test.todo('contained: moving it in the document does not break it', () => {
+test('contained: moving it in the document does not break it', () => {
     const box = fixture('<div><u2-drawer contained>menu</u2-drawer></div>');
     const el = box.firstElementChild;
     el.remove();

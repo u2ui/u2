@@ -172,6 +172,7 @@ contain: layout style paint;  /* Neu ok? */
 		if (!U2Carousel.mode[mode]) mode = 'slide';
 		this.setAttribute('mode', mode);
 		this.handler = U2Carousel.mode[mode];
+		if (this._onScrollMode && mode !== 'scroll') this.slider.removeEventListener('scroll', this._onScrollMode); // only scroll mode follows manual scrolling
 		this.handler.init?.call(this);
 	}
 	get mode(){
@@ -242,6 +243,7 @@ contain: layout style paint;  /* Neu ok? */
 		const unit = speed.match(/[^0-9]*$/)[0];
 		speed = parseFloat(speed);
 		if (unit === 's') speed *= 1000;
+		if (!(speed > 0)) speed = 6000; // invalid or not positive: no 0 ms loop
 
 		this._nextDelayedTimeout = setTimeout(()=>{
 			if (this.contains(document.activeElement)) return;
@@ -278,8 +280,8 @@ U2Carousel.mode.scroll = {
 	init:function(){
 		this.slider.style.transform = ''; // if changed from mode=slide
 
-		// todo: init() runs on every mode change, so this stacks
-		this.slider.addEventListener('scroll',()=>{ // trigger on manual scroll
+		// init() runs on every mode change: one listener per carousel, not one per change
+		this.slider.addEventListener('scroll', this._onScrollMode ??= ()=>{ // trigger on manual scroll
 			clearTimeout(this.scroll_sliding_timeout);
 			this.scroll_sliding_timeout = setTimeout(()=>{
 				const rect = this.slider.getBoundingClientRect();

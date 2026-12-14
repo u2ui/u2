@@ -52,9 +52,9 @@ customElements.define("u2-accordion", U2Accordion);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/accordion/tests/test.html)  
-[styled.html](http://gcdn.li/u2ui/u2@main/el/accordion/tests/styled.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/accordion/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/accordion/tests/test.html)  
+[styled.html](https://gcdn.li/u2ui/u2@main/el/accordion/tests/styled.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/accordion/tests/minimal.html)  
 
 ## About
 

@@ -32,8 +32,8 @@ customElements.define("u2-menubutton", U2Menubutton);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/menubutton/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/menubutton/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/menubutton/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/menubutton/tests/minimal.html)  
 
 ## About
 

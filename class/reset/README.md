@@ -38,7 +38,7 @@ h1 {
 
 ## Demos
 
-[minimal.html](http://gcdn.li/u2ui/u2@main/class/reset/tests/minimal.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/class/reset/tests/minimal.html)  
 
 ## About
 

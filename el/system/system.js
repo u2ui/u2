@@ -37,7 +37,7 @@ export default class U2System extends HTMLElement {
             demoEl.id = 'u2SystemHtmlDemo';
             document.body.append(demoEl);
             demoEl.style = 'inset:1rem; height:fit-content; max-height:calc(100vh - 2rem); width:calc(100vw - 2rem); max-width:60rem';
-            const html = await fetch(baseUrl + 'demoHtml.html').then(res => res.text());
+            const html = await fetch(baseUrl + 'demoHtml.html').then(res => { if (!res.ok) throw new Error(res.status + ' demoHtml.html'); return res.text(); }); // never error html as demo
             
             demoEl.innerHTML = `
             <style>

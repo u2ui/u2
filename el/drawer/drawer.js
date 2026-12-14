@@ -11,6 +11,8 @@ export default class U2Drawer extends HTMLElement {
 
     connectedCallback() {
         if (!this.hasAttribute('popover')) this.setAttribute('popover', 'auto');
+        if (this._setUp) return; // moved in the document: shadow root and listeners exist already
+        this._setUp = true;
         this.update();
         this.setupSwipe();
     }
@@ -124,7 +126,7 @@ export default class U2Drawer extends HTMLElement {
             }
         }, { passive: true });
 
-        this.addEventListener('touchend', () => {
+        const end = () => {
             if (!this.isDragging) return;
             const placement = this.placement;
             this.isDragging = false;
@@ -146,6 +148,12 @@ export default class U2Drawer extends HTMLElement {
             } else {
                 this.style.transform = placement === 'right' || placement === 'left' ? 'translateX(0)' : 'translateY(0)';
             }
+        };
+        this.addEventListener('touchend', end);
+        this.addEventListener('touchcancel', () => { // interrupted swipe: no distance, back to the open position
+            this.currentX = this.startX;
+            this.currentY = this.startY;
+            end();
         });
     }
 }

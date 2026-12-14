@@ -43,10 +43,10 @@ customElements.define("u2-carousel", U2Carousel);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/carousel/tests/test.html)  
-[nested.html](http://gcdn.li/u2ui/u2@main/el/carousel/tests/nested.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/carousel/tests/minimal.html)  
-[experiments.html](http://gcdn.li/u2ui/u2@main/el/carousel/tests/experiments.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/carousel/tests/test.html)  
+[nested.html](https://gcdn.li/u2ui/u2@main/el/carousel/tests/nested.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/carousel/tests/minimal.html)  
+[experiments.html](https://gcdn.li/u2ui/u2@main/el/carousel/tests/experiments.html)  
 
 ## About
 

@@ -22,7 +22,7 @@ function keydown(e, container) {
 
 	const direction = e.code === 'ArrowLeft' || e.code === 'ArrowUp' ? -1 : 1;
 
-	const items = groupItems(container);
+	const items = groupItems(container).filter(el => el === target || el.checkVisibility() && !el.closest('[inert]')); // hidden or inert ones can not take the focus
 	if (items.length < 2) return;
 
 	const index = items.indexOf(target);

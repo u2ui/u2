@@ -30,8 +30,8 @@ customElements.define("u2-time", U2Time);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/time/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/time/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/time/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/time/tests/minimal.html)  
 
 ## Attributes
 
@@ -58,7 +58,7 @@ Attribute        | Options                                      | Default       
 
 Attribute        | Options                                      | Default       | Description
 ---              | ---                                          | ---           | ---
-`mode`           | narrow, short, long                          | short         | `28 minutes ago` , `29 min. ago`
+`mode`           | narrow, short, long                          | long          | `28 minutes ago` , `29 min. ago`
 
 ## Todo
 

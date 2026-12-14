@@ -37,9 +37,9 @@ customAttributes.define("u2-parallax", parallax);
 
 ## Demos
 
-[performance.html](http://gcdn.li/u2ui/u2@main/attr/parallax/tests/performance.html)  
-[test.html](http://gcdn.li/u2ui/u2@main/attr/parallax/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/parallax/tests/minimal.html)  
+[performance.html](https://gcdn.li/u2ui/u2@main/attr/parallax/tests/performance.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/parallax/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/parallax/tests/minimal.html)  
 
 ## Also interesting
 

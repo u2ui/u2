@@ -63,12 +63,12 @@ checkTargets();
 // togglelParam
 export function toggleParam(id, force, replace){
 	const url = new URL(location);
-	const targets = new Set((url.searchParams.get('u2-target')||'').split(' '));
+	const targets = new Set((url.searchParams.get('u2-target')||'').split(' ').filter(Boolean)); // no empty token
     const isPresent = targets.has(id);
     const shouldAdd = force ?? !isPresent;
     if (shouldAdd === isPresent) return;
     shouldAdd ? targets.add(id) : targets.delete(id);
-    url.searchParams.set('u2-target', [...targets].join(' '));
+    targets.size ? url.searchParams.set('u2-target', [...targets].join(' ')) : url.searchParams.delete('u2-target'); // no empty ?u2-target=
     //console.log('u2targetobserver navigates:', {replace, url:url.href})
     history[replace?'replaceState':'pushState']({source:'u2-target'}, '', url.href);
     checkTargets();

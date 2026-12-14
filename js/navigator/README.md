@@ -14,10 +14,10 @@ import * as module from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/navigator/n
 
 ## Demos
 
-[about.html](http://gcdn.li/u2ui/u2@main/js/navigator/tests/about.html)  
-[contact.html](http://gcdn.li/u2ui/u2@main/js/navigator/tests/contact.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/js/navigator/tests/minimal.html)  
-[index.html](http://gcdn.li/u2ui/u2@main/js/navigator/tests/index.html)  
+[about.html](https://gcdn.li/u2ui/u2@main/js/navigator/tests/about.html)  
+[contact.html](https://gcdn.li/u2ui/u2@main/js/navigator/tests/contact.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/js/navigator/tests/minimal.html)  
+[index.html](https://gcdn.li/u2ui/u2@main/js/navigator/tests/index.html)  
 
 ## About
 

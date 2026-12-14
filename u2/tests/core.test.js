@@ -113,6 +113,10 @@ test('importCss(): media and a failing url', async () => {
     let failed = false;
     await importCss(root + 'class/missing/missing.css').catch(() => failed = true);
     truthy(failed, 'rejects on a 404');
+    failed = false;
+    await importCss(root + 'class/missing/missing.css').catch(() => failed = true);
+    truthy(failed, 'a later call tries again instead of "available"');
+    truthy(!document.querySelector('link[href$="missing.css"]'), 'the failed link is gone');
 });
 
 

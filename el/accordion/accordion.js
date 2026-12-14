@@ -85,6 +85,12 @@ export default class U2Accordion extends U2Element {
         this.mutationObserver.disconnect();
     }
 
+    static observedAttributes = ['icon'];
+    attributeChangedCallback(name, oldValue, value) { // the existing items follow a changed icon
+        if (oldValue === value) return;
+        this.shadowRoot?.querySelectorAll('.icon u2-ico').forEach(ico => ico.setAttribute('icon', value || 'expand-more'));
+    }
+
     _build() {
         const container = this.shadowRoot.getElementById('items');
         const icon = this.getAttribute('icon') || 'expand-more';
@@ -110,7 +116,7 @@ export default class U2Accordion extends U2Element {
                         <span class=trigger id=title${index} role=button part=trigger tabindex=0 aria-controls=content${index} aria-expanded=false>
                             <slot class=title part=title></slot>
                             <slot class=icon part=icon>
-                                <u2-ico icon=${icon}>▾</u2-ico>
+                                <u2-ico>▾</u2-ico>
                             </slot>
                         </span>
                         <div class=wrapper part=wrapper id=content${index} role=region hidden=until-found aria-hidden=true aria-labelledby=title${index}>
@@ -120,6 +126,7 @@ export default class U2Accordion extends U2Element {
                         </div>
                     `;
                     // chrome needs this extra <div style="overflow:hidden">
+                    item.querySelector('u2-ico').setAttribute('icon', icon); // an attribute, never markup
                     item.querySelector('.trigger').addEventListener("mousedown", e => {
                         if (e.detail === 2) e.preventDefault(); // double click
                     });
@@ -140,9 +147,8 @@ export default class U2Accordion extends U2Element {
         const path = event.composedPath();
         const rootIndex = path.indexOf(this.shadowRoot);
         if (rootIndex === -1) return;
-        const target = path[rootIndex - 3];
-        if (!target?.classList.contains('trigger')) return;
-        return target;
+        // the trigger of this accordion, wherever inside it the event started (icon, svg, nested accordion)
+        return path.slice(0, rootIndex).findLast(n => n.classList?.contains('trigger') && n.getRootNode() === this.shadowRoot);
     }
 
     _focusItem(index) {

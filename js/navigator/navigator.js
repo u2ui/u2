@@ -249,8 +249,11 @@ class CacheManager {
 
 
 // ==================== PAGE NAVIGATION ====================
+let loads = 0; // a newer navigation makes an older one stale
 async function loadPage(url, shouldUpdateHistory = true) {
+    const load = ++loads;
     const html = await CacheManager.fetchPage(url);
+    if (load !== loads) return; // fast clicks / back: an older page must not be shown last
     if (!html) {
         location.href = url;
         return;
@@ -275,9 +278,10 @@ class Prefetch {
 
         for (const link of document.querySelectorAll('a[href]')) {
             const href = link.href;
-            if (!href || !Utils.isInternalLink(href)) continue;
+            if (!href || !Utils.isInternalLink(href) || link.hasAttribute('download')) continue;
 
             const url = new URL(href, location.origin).href;
+            if (url.split('#')[0] === location.href.split('#')[0]) continue; // the page itself (hash link)
             if (state.pageCache.has(url)) continue;
 
             const rect = link.getBoundingClientRect();
@@ -292,7 +296,7 @@ class Prefetch {
     }
 
     static async prefetchLinks() {
-        if (!state.isIdle) return;
+        if (!state.isIdle || navigator.connection?.saveData) return; // the user asked to save data
 
         const links = this.getAllInternalLinks();
         links.sort((a, b) => a.distance - b.distance);
@@ -336,12 +340,12 @@ class Prefetch {
 class EventHandlers {
     static setupLinkInterception() {
         document.addEventListener('click', (e) => {
-            if (e.ctrlKey || e.shiftKey) return;
+            if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return; // native: new tab, window, download …
 
             const link = e.target.closest('a');
             const href = link?.href;
 
-            if (!href || link.target || !Utils.isInternalLink(href)) return;
+            if (!href || link.target || link.hasAttribute('download') || link.relList.contains('external') || link.isContentEditable || !Utils.isInternalLink(href)) return;
 
             const sameDoc = location.href.replace(/#.*$/, '') === href.replace(/#.*$/, '');
 

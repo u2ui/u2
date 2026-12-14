@@ -28,8 +28,8 @@ customElements.define("u2-number", U2Number);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/number/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/number/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/number/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/number/tests/minimal.html)  
 
 ## Attributes
 

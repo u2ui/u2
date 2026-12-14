@@ -1,7 +1,7 @@
 // lightbox.js
 import * as u2 from "../../u2/u2.js";
 
-let overlay, carousel, ready;
+let overlay, carousel, ready, trigger;
 
 // the overlay, at the first click: importing the module adds nothing to the page
 function create() {
@@ -67,11 +67,13 @@ function create() {
 
     overlay.addEventListener('click', e => e.target === overlay && overlay.hidePopover() );
     overlay.querySelector('.-close').addEventListener('click', ()=>overlay.hidePopover());
+    overlay.addEventListener('toggle', e => e.newState === 'closed' && trigger?.focus());
 }
 
 function click(e, el) {
     if (el.localName !== 'a') return;
     overlay ?? create();
+    trigger = el;
     
     const groupName = el.getAttribute('u2-lightbox');
     const src = el.href;

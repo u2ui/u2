@@ -39,9 +39,9 @@ customElements.define("u2-tooltip", U2Tooltip);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/tooltip/tests/test.html)  
-[position-anchor.experiments.html](http://gcdn.li/u2ui/u2@main/el/tooltip/tests/position-anchor.experiments.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/tooltip/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/tooltip/tests/test.html)  
+[position-anchor.experiments.html](https://gcdn.li/u2ui/u2@main/el/tooltip/tests/position-anchor.experiments.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/tooltip/tests/minimal.html)  
 
 ## Todo
 

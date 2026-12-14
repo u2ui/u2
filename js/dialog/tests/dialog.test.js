@@ -139,6 +139,15 @@ test.skip(!user.available, 'prompt: typing and Enter', async () => {
     equal(await answer, 'Ann');
 });
 
+test.skip(!user.available, 'form: Enter in a field submits with the values (implicit submission clicks OK)', async () => {
+    const answer = form('<input name=a>');
+    const d = await open();
+    await user.click(d.querySelector('input'));
+    await user.type('x');
+    await user.press('Enter');
+    equal(await answer, { a: 'x' });
+});
+
 test('audio: a sound with the dialog, its own or the default one', async () => {
     const played = [], play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () { played.push(this.src.split('/').pop()); return Promise.resolve(); };

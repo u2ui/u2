@@ -41,15 +41,18 @@ export default class U2Textfit extends HTMLElement {
 
     connectedCallback() {
         addEventListener('load',this.render); // e.g. font switch
+        document.fonts?.addEventListener('loadingdone', this.render); // a web font loaded later
         this.render();
         this._rObserver.observe(this);
     }
     disconnectedCallback() {
         removeEventListener('load',this.render); // e.g. font switch
+        document.fonts?.removeEventListener('loadingdone', this.render);
         this._rObserver.disconnect();
     }
 
     render(){
+        if (!this.isConnected) return; // a throttled call after removal
         const style = getComputedStyle(this);
         c2d ??= document.createElement('canvas').getContext('2d');
         c2d.direction = 'ltr';
@@ -65,6 +68,7 @@ export default class U2Textfit extends HTMLElement {
         this.slotEl.style.marginLeft = left/100 + 'em';
 
         const widthAt100px = right + left;
+        if (!(widthAt100px > 0) || !space) return; // empty or hidden: no Infinity/NaN/0 font-size
         let fs = (space / widthAt100px) * 100;
 
         this.style.setProperty('--js-font-size', fs+'px');

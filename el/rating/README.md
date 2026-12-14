@@ -27,8 +27,8 @@ customElements.define("u2-rating", U2Rating);
 
 ## Demos
 
-[tests.html](http://gcdn.li/u2ui/u2@main/el/rating/tests/tests.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/rating/tests/minimal.html)  
+[tests.html](https://gcdn.li/u2ui/u2@main/el/rating/tests/tests.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/rating/tests/minimal.html)  
 
 ## About
 

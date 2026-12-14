@@ -38,6 +38,7 @@ test('a link added later is listed', async () => {
     el.insertBefore(Object.assign(document.createElement('a'), { href: '/x/', textContent: 'X' }), el.querySelector('script'));
     await until(() => el.shadowRoot.querySelectorAll('li').length === 4);
     equal(ld(el).itemListElement.length, 4);
+    equal(ld(el).itemListElement[2].item, here, 'rendered again: the current page keeps its url');
 });
 
 test('auto: built from the path of the url', () => {

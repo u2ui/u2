@@ -2,7 +2,7 @@
 
 const myUrl = new URL(import.meta.url);
 let debug = myUrl.searchParams.has('debug');
-const root = new URL(myUrl.origin + myUrl.pathname + '/../../'); //console.log('%cuncomment localhost!','color:red;font-size:1.2em');
+const root = new URL('../', myUrl); //console.log('%cuncomment localhost!','color:red;font-size:1.2em');
 const rootUrl = root.href;
 
 if (root.host === 'localhost') debug = true;
@@ -84,11 +84,13 @@ addEventListener('keydown', e => {
 
 /* save all */
 function mergeNewlyNeeded(){
-    const allNeeded = JSON.parse(localStorage.getItem('u2-needed')) || {};
-    Object.assign(allNeeded.js ||= {}, needed.js);
-    Object.assign(allNeeded.css ||= {}, needed.css);
-    //Object.assign(allNeeded, needed);
-    localStorage.setItem('u2-needed', JSON.stringify(allNeeded));
+    try { // invalid JSON, SecurityError or QuotaExceeded must not break the page
+        const allNeeded = JSON.parse(localStorage.getItem('u2-needed')) || {};
+        Object.assign(allNeeded.js ||= {}, needed.js);
+        Object.assign(allNeeded.css ||= {}, needed.css);
+        //Object.assign(allNeeded, needed);
+        localStorage.setItem('u2-needed', JSON.stringify(allNeeded));
+    } catch (e) { console.warn('u2: could not save needed files', e); }
 }
 
 document.addEventListener('DOMContentLoaded',mergeNewlyNeeded);

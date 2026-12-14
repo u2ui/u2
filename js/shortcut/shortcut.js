@@ -29,7 +29,7 @@ export function listen(combination, callback, options = {}) {
     const keys = combination.split('+').map(normalizeKey);
     let activeIndex = -1;
 
-    target.addEventListener('keydown', function (event) {
+    const onKeydown = function (event) {
         if (event.repeat) return;
         const key = normalizeKey(event.key);
         const expectedKey = keys[activeIndex + 1];
@@ -40,12 +40,20 @@ export function listen(combination, callback, options = {}) {
         } else {
             activeIndex = -1;
         }
-    });
-
-    target.addEventListener('keyup', function (event) {
+    };
+    const onKeyup = function (event) {
         const key = normalizeKey(event.key);
         const expectedKey = keys[activeIndex];
         if (expectedKey === key) activeIndex--; // when the last one is released, position one step back
         else activeIndex = -1; // if any other one is released, reset
-    });
+    };
+    const onBlur = () => activeIndex = -1; // keyups while the window has no focus never arrive
+    target.addEventListener('keydown', onKeydown);
+    target.addEventListener('keyup', onKeyup);
+    addEventListener('blur', onBlur);
+    return () => { // unsubscribe
+        target.removeEventListener('keydown', onKeydown);
+        target.removeEventListener('keyup', onKeyup);
+        removeEventListener('blur', onBlur);
+    };
 }

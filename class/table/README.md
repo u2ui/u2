@@ -47,9 +47,9 @@ Better tables
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/class/table/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/class/table/tests/minimal.html)  
-[fields.experiments.html](http://gcdn.li/u2ui/u2@main/class/table/tests/fields.experiments.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/class/table/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/class/table/tests/minimal.html)  
+[fields.experiments.html](https://gcdn.li/u2ui/u2@main/class/table/tests/fields.experiments.html)  
 
 ## About
 

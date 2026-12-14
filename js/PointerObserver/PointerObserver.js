@@ -25,6 +25,12 @@ export class PointerObserver {
 		el.addEventListener('mousedown', this.start);  // why mousedown when only options.touch? To be able to change options after creating the observer?
         el.addEventListener('touchstart', this.start, {passive: this.options.passive});
     }
+	disconnect() { // stops observing, also a running gesture
+		this.el.removeEventListener('mousedown', this.start);
+		this.el.removeEventListener('touchstart', this.start);
+		this.abortCtrl?.abort();
+		this.running = false;
+	}
 	start(e) {
 		if (this.running) return;
 		if (e.type === 'mousedown' && (e.button !== 0 || !this.options.mouse)) return;
@@ -55,7 +61,7 @@ export class PointerObserver {
         this.pos      = { ...initial };
         this.last     = { ...initial };
 		/* */
-		this.posStart = this.pos = {
+		this.posStart = this.pos = this.last = { // last too: diff is 0, not NaN, before the first move
 			x:pointer.pageX,
 			y:pointer.pageY,
 			time:e.timeStamp,
@@ -73,6 +79,7 @@ export class PointerObserver {
 		if (this.options.touch) {
 			d.addEventListener('touchmove', this.move, {signal, passive: this.options.passive});
             d.addEventListener('touchend' , this.stop, {signal});
+            d.addEventListener('touchcancel', this.stop, {signal}); // the system took the touch over
             //d.addEventListener('touchstart', gstart);
 		}
 		d.addEventListener('scroll', this.scroll, {signal, passive: true, capture: true});

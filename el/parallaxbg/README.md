@@ -42,10 +42,10 @@ customElements.define("u2-parallaxbg", U2ParallaxBg);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/test.html)  
-[visible.html](http://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/visible.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/minimal.html)  
-[demo.html](http://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/demo.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/test.html)  
+[visible.html](https://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/visible.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/minimal.html)  
+[demo.html](https://gcdn.li/u2ui/u2@main/el/parallaxbg/tests/demo.html)  
 
 ## Also interesting
 

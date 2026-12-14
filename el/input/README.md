@@ -29,13 +29,13 @@ customElements.define("u2-input", U2Input);
 
 ## Demos
 
-[types.html](http://gcdn.li/u2ui/u2@main/el/input/tests/types.html)  
-[select.html](http://gcdn.li/u2ui/u2@main/el/input/tests/select.html)  
-[style.html](http://gcdn.li/u2ui/u2@main/el/input/tests/style.html)  
-[test.html](http://gcdn.li/u2ui/u2@main/el/input/tests/test.html)  
-[compare.html](http://gcdn.li/u2ui/u2@main/el/input/tests/compare.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/input/tests/minimal.html)  
-[formParticipation.html](http://gcdn.li/u2ui/u2@main/el/input/tests/formParticipation.html)  
+[types.html](https://gcdn.li/u2ui/u2@main/el/input/tests/types.html)  
+[select.html](https://gcdn.li/u2ui/u2@main/el/input/tests/select.html)  
+[style.html](https://gcdn.li/u2ui/u2@main/el/input/tests/style.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/input/tests/test.html)  
+[compare.html](https://gcdn.li/u2ui/u2@main/el/input/tests/compare.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/input/tests/minimal.html)  
+[formParticipation.html](https://gcdn.li/u2ui/u2@main/el/input/tests/formParticipation.html)  
 
 ## About
 

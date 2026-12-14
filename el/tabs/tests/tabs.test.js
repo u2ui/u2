@@ -25,6 +25,18 @@ test('the first tab is selected by default, the other panels stay findable', () 
     equal(panelsOf(tabs).map(p => p.hidden), [false, 'until-found', 'until-found']);
 });
 
+test('a click on something inside a tab selects it', () => {
+    const tabs = fixture(markup.replace('<h2>Two</h2>', '<h2><span>Two</span></h2>'));
+    tabs.tabs[1].firstElementChild.click();
+    equal(tabs.selected, 1);
+});
+
+test('more tabs than panels does not break it', () => {
+    const tabs = fixture('<u2-tabs><h2>One</h2><div>first</div><h2>Two</h2></u2-tabs>');
+    tabs.tabs[1].click();
+    equal(tabs.selected, 1);
+});
+
 test('a tab with [selected] is selected initially', () => {
     const tabs = fixture(markup.replace('<h2>Two</h2>', '<h2 selected>Two</h2>'));
     equal(tabs.selected, 1);

@@ -1,3 +1,5 @@
+let updateInterval;
+
 // central registration - call only once
 export async function register(options = {}) {
     if (!('serviceWorker' in navigator)) return null;
@@ -18,10 +20,11 @@ export async function register(options = {}) {
         console.log('   Active:', registration.active?.state);
 
 
-        navigator.serviceWorker.ready.then(() => registration.navigationPreload.enable());
+        navigator.serviceWorker.ready.then(() => registration.navigationPreload?.enable()).catch(() => {});
 
         registration.update(); // check for updates, does that make sense?
-        setInterval(() => registration.update(), 30 * 1000); // regularly
+        clearInterval(updateInterval); // register() twice: one polling, not two
+        updateInterval = setInterval(() => registration.update(), 30 * 1000); // regularly
 
         return registration;
     } catch (error) {
@@ -33,6 +36,7 @@ export async function register(options = {}) {
 export function onUpdateAvailable(callback) {
     if (!('serviceWorker' in navigator)) return;
 
+    const abort = new AbortController(), signal = abort.signal;
     navigator.serviceWorker.ready.then(registration => {
         // update found
         registration.addEventListener('updatefound', () => {
@@ -44,8 +48,8 @@ export function onUpdateAvailable(callback) {
                     // new SW is waiting, the old one is still active
                     callback(newWorker);
                 }
-            });
-        });
+            }, { signal });
+        }, { signal });
 
         // check for updates manually right away??
     });
@@ -54,7 +58,8 @@ export function onUpdateAvailable(callback) {
     navigator.serviceWorker.addEventListener('controllerchange', () => {
         console.log('🔄 Controller changed - reloading');
         //callback();
-    });
+    }, { signal });
+    return () => abort.abort(); // unsubscribe
 }
 
 // activate the new update
@@ -71,8 +76,10 @@ export function skipWaiting() {
 export function onCacheServed(callback) {
   if (!('serviceWorker' in navigator)) return;
 
-  navigator.serviceWorker.addEventListener('message', (event) => {
+  const onMessage = event => {
     if (event.data?.type === 'CACHE_SERVED') callback(event.data);
-  });
+  };
+  navigator.serviceWorker.addEventListener('message', onMessage);
+  return () => navigator.serviceWorker.removeEventListener('message', onMessage);
 }
 

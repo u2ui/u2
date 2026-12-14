@@ -17,8 +17,8 @@ export function init(el) {
         <div class=-main>
             <div>
                 <span class=-message>${escapeHtml(message)}</span>
-                ${policyLink
-                    ? `<a href="${escapeHtml(policyLink)}" target="_blank">${getText(el, 'policy')}</a>`
+                ${isWebUrl(policyLink)
+                    ? `<a href="${escapeHtml(policyLink)}" target="_blank" rel="noopener">${getText(el, 'policy')}</a>`
                     : ''}
             </div>
             <div class=-buttons>
@@ -87,6 +87,8 @@ export function init(el) {
 
 }
 
+// only http(s) links, also relative ones: no javascript:, data: …
+const isWebUrl = str => { try { return !!str && ['http:', 'https:'].includes(new URL(str, location.href).protocol); } catch { return false; } };
 const escapeHtml = str => str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]);
 
 function getText(el, key) {

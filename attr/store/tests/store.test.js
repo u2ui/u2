@@ -78,7 +78,7 @@ it('a form without an id is not stored', () => {
     equal(KEYS.filter(k => sessionStorage.getItem(k)), []);
 });
 
-todo('a broken stored value does not throw', async () => {
+it('a broken stored value does not throw', async () => {
     sessionStorage.setItem('u2-store-input', '{broken');
     const input = fixture('<input name=city u2-store>');
     type(input, 'x');

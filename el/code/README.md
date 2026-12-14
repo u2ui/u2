@@ -38,7 +38,8 @@ Attributes:
 - `trim`: This will trim empty first and last lines, and most importantly, indentation.
 - `editable`: This will make the code editable.
 - `language`: Define the code-language (auto-detect if not set)
-- `element`: ID of the element its innerHTML should be used as code.
+- `element`: ID of the element its innerHTML should be used as code.  
+  With `editable`, the edited code is written back as `innerHTML` of that element: what is typed runs in the page. Use it only for trusted editors.
 
 Slots:
 - `tools`: Elements that will be placed in the top-right corner of the code-block.
@@ -55,8 +56,8 @@ customElements.define("u2-code", U2Code);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/code/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/code/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/code/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/code/tests/minimal.html)  
 
 ## Attributes
 

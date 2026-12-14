@@ -39,10 +39,10 @@ All children except img/video/hr have padding. Child with class="-body" fills sp
 
 ## Demos
 
-[table.html](http://gcdn.li/u2ui/u2@main/class/card/tests/table.html)  
-[test.html](http://gcdn.li/u2ui/u2@main/class/card/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/class/card/tests/minimal.html)  
-[play.html](http://gcdn.li/u2ui/u2@main/class/card/tests/play.html)  
+[table.html](https://gcdn.li/u2ui/u2@main/class/card/tests/table.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/class/card/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/class/card/tests/minimal.html)  
+[play.html](https://gcdn.li/u2ui/u2@main/class/card/tests/play.html)  
 
 ## About
 

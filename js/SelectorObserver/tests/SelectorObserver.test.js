@@ -91,6 +91,17 @@ test('root: inside a shadow root, not outside it', async () => {
     equal(log, ['+in']);
 });
 
+test('a root left by its last observer works again for a new one', async () => {
+    const shadow = fixture('<div></div>').attachShadow({ mode: 'open' });
+    const first = new SelectorObserver({ on() {} });
+    first.observe('.so-12', { root: shadow });
+    first.disconnect();
+    const log = observe('.so-12', { root: shadow });
+    shadow.innerHTML = '<i id=again class=so-12></i>';
+    await flush();
+    equal(log, ['+again']);
+});
+
 test('deep: an attribute change on an ancestor rechecks the subtree', async () => {
     const root = fixture('<div id=p><i id=a></i></div>');
     const log = observe('.so-10 > i', { deep: true });

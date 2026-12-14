@@ -7,6 +7,7 @@ let currentBefore = null;
 const dropzoneHandler = {
     dragstart: () => {
         if (!dnd.dragged) return; // just handle elements for now
+        currentDropzone = currentBefore = null; // a new drag: its first dragover moves, even at the place the last one ended
         document.querySelectorAll('[u2-dropzone]').forEach(zone => {
             const valid = canDrop(zone, dnd.dragged);
             zone.classList.toggle(':drop-invalid', !valid);
@@ -304,7 +305,7 @@ function canDrop(dropzone, dragged) {
     if (selector === '*') return true;
     selector ||= ':scope > *'; // just own
     dropzone.id ||= 'u2-dropzone-tmp';
-    selector = selector.replaceAll(':scope', '#' + dropzone.id);
+    selector = selector.replaceAll(':scope', '#' + CSS.escape(dropzone.id)); // an id may hold any character
     let valid = false;
     try {
         valid = dragged.matches(selector);

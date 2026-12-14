@@ -1,5 +1,8 @@
 let store = sessionStorage;
-const readStore = key => JSON.parse(store.getItem(key) || '{}');
+const readStore = key => {
+    try { return JSON.parse(store.getItem(key) || '{}') ?? {}; }
+    catch { return {}; } // corrupt data: start fresh
+};
 
 const ready = Promise.resolve(globalThis.cookieStore?.get("u2-cookiebanner")) // cookieStore is not everywhere available
     .then(data => JSON.parse(data?.value ?? '{}'))

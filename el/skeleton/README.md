@@ -23,8 +23,8 @@ customElements.define("u2-skeleton", U2Skeleton);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/skeleton/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/skeleton/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/skeleton/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/skeleton/tests/minimal.html)  
 
 ## About
 

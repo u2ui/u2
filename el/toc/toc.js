@@ -53,7 +53,13 @@ export default class U2Toc extends HTMLElement {
         // the open lists as [level, ul]: a skipped level (h2 > h4) opens one list, not two
         const open = [];
         for (let heading of headings) {
-            heading.id ||= 'u2-toc-' + heading.textContent.trim().replace(/\s+/g, '-').toLowerCase();
+            if (!heading.id) { // unique: two headings with the same text must not share an id
+                const base = 'u2-toc-' + heading.textContent.trim().replace(/\s+/g, '-').toLowerCase();
+                const doc = heading.getRootNode();
+                let id = base, i = 1;
+                while (doc.getElementById?.(id)) id = base + '-' + ++i;
+                heading.id = id;
+            }
 
             const level = parseInt(heading.tagName[1]);
 

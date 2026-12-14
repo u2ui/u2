@@ -105,7 +105,8 @@ export class Placer {
             y += scrollY;
         }
 
-        requestAnimationFrame(()=>{
+        cancelAnimationFrame(this._frame); // an older position must not be written after a newer one
+        this._frame = requestAnimationFrame(()=>{
             this.el.style.top  = y + 'px';
             this.el.style.left = x + 'px';
         });

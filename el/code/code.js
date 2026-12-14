@@ -86,6 +86,9 @@ export default class U2Code extends HTMLElement {
     connectedCallback() {
         requestAnimationFrame(()=>this._init());
     }
+    disconnectedCallback() {
+        this.sourceMutationObserver.disconnect(); // _init observes again on connect
+    }
     _init(){
         const elementId = this.getAttribute('element');
         if (elementId) return this.setForeignElement(document.getElementById(elementId));
@@ -108,17 +111,21 @@ export default class U2Code extends HTMLElement {
     }
     setHighlightValue(value){
         if (!this.libLoaded) this.shadowRoot.getElementById('code').innerHTML = htmlEncode(value); // fast display and then highlight
+        const run = this._highlights = (this._highlights || 0) + 1; // only the latest value renders
         libPromise.then( ({default:hljs})=>{
             this.libLoaded = true;
             const language = this.language;
             requestAnimationFrame(()=>{
-                this.shadowRoot.getElementById('code').innerHTML = (
-                    language ?
-                      hljs.highlight(value, {language}) :
-                      hljs.highlightAuto(value)
-                  ).value + '<br>';
+                if (run !== this._highlights) return;
+                let html;
+                try { html = (language ? hljs.highlight(value, {language}) : hljs.highlightAuto(value)).value; }
+                catch (e) { // e.g. an unknown language: the plain code
+                    console.warn('u2-code: not highlighted', e);
+                    html = htmlEncode(value);
+                }
+                this.shadowRoot.getElementById('code').innerHTML = html + '<br>';
             });
-        });
+        }).catch(e => console.error('u2-code: highlighter not loaded', e));
     }
     setSourceValue(value){
 

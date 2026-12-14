@@ -87,3 +87,22 @@ test.skip(!user.available, 'real key presses', async () => {
     await user.press('k');
     equal(n, 1, 'k alone');
 });
+
+test('listen() returns an unsubscribe function', () => {
+    const el = target();
+    let n = 0;
+    const off = listen('Control+s', () => n++, { target: el });
+    off();
+    press(el, 'Control', 's');
+    equal(n, 0);
+});
+
+test('a lost keyup (window blur) does not leave the combination half pressed', () => {
+    const el = target();
+    let n = 0;
+    listen('Control+s', () => n++, { target: el });
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Control', bubbles: true }));
+    dispatchEvent(new Event('blur'));
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true }));
+    equal(n, 0);
+});

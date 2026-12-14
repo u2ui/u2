@@ -33,7 +33,7 @@ customElements.define("u2-maintitlebar", U2Maintitlebar);
 
 ## Demos
 
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/maintitlebar/tests/minimal.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/maintitlebar/tests/minimal.html)  
 
 ## About
 

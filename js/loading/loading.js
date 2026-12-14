@@ -1,6 +1,6 @@
 
 export function mark(el, opt) {
-    if (!el.length) return _markElement(el, opt);
+    if (el.nodeType) return _markElement(el, opt); // one element (a select or form has a length too)
     const dones = Array.from(el, el=>_markElement(el, opt));
     return ()=>{ for (let done of dones) done(); }
 }
@@ -12,6 +12,7 @@ export function done(el) {
         el.classList.remove('u2Loading');
         el.removeAttribute('aria-busy');
         //el.removeAttribute('inert');
+        if (el.u2Loading_oldCssText === undefined) return; // ended already (new content and the image load both end it): undefined would wipe the inline style
         el.style.cssText = el.u2Loading_oldCssText;
         el.u2Loading_oldCssText = undefined;
     }
@@ -59,7 +60,8 @@ function _markElement(el, {delay = 0} = {}) {
             el.style.setProperty('background-image', svg, 'important');
         },delay);
     }
-    return ()=>done(el);
+    let finished = false; // calling it twice must not end another task
+    return ()=>{ if (!finished) { finished = true; done(el); } };
 }
 
 

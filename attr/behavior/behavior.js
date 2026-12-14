@@ -15,7 +15,8 @@ export default {
         
         if (behavior.text) {
             const textEl = el.innerHTML ? el.querySelector('.-text') : el;
-            if (textEl && !textEl.innerHTML) textEl.innerHTML = behavior.text.en;
+            const lang = (el.closest('[lang]')?.lang || navigator.language || 'en').slice(0, 2).toLowerCase(); // as u2-pagination
+            if (textEl && !textEl.innerHTML) textEl.innerHTML = behavior.text[lang] ?? behavior.text.en;
         }
 
         if (!behavior.action) return;
@@ -24,7 +25,8 @@ export default {
             try {
                 const active = await behavior.action(e, el);
                 setStates(el, {active, inactive: !active, success: true, error: false});
-            } catch (e) {
+            } catch (err) {
+                console.error('u2-behavior:', err, el); // the error state alone hides the cause
                 setStates(el, {error: true, success: false});
             }
             setTimeout(()=>setStates(el, {success: false, error: false}), 2000);
@@ -153,9 +155,12 @@ register('fullscreen.toggle',{
 
 register('darkmode.toggle',{
     init: (el) => {
-        const value = localStorage.u2Skin;
-        document.documentElement.setAttribute('u2-skin', value);
-        document.documentElement.setAttribute('data-theme', value); // compatibility
+        let value;
+        try { value = localStorage.u2Skin; } catch {} // storage blocked (SecurityError)
+        if (value) { // nothing stored: leave the page as it is, no u2-skin="undefined"
+            document.documentElement.setAttribute('u2-skin', value);
+            document.documentElement.setAttribute('data-theme', value); // compatibility
+        }
         return value === 'dark';
     },
     action: (e, el) => {

@@ -20,6 +20,10 @@ test('five by default, an icon of your choice', () => {
     truthy(stars(el).every(s => s.getAttribute('icon') === 'heart'));
 });
 
+test('an invalid max falls back to five', () => {
+    for (const max of ['-3', 'Infinity', 'x']) equal(stars(fixture(`<u2-rating max=${max}></u2-rating>`)).length, 5, max);
+});
+
 test('a click sets the value', () => {
     const el = fixture('<u2-rating></u2-rating>');
     click(stars(el)[1]);
@@ -34,7 +38,14 @@ test('arrow keys change the value within 1..max', () => {
     equal(el.value, 1);
 });
 
-test.todo('arrow keys work without a start value', () => {
+test('arrow keys are taken, other keys not', () => {
+    const el = fixture('<u2-rating></u2-rating>');
+    const press = k => !el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+    truthy(press('ArrowRight'), 'no scrolling');
+    truthy(!press('a'));
+});
+
+test('arrow keys work without a start value', () => {
     const el = fixture('<u2-rating></u2-rating>');
     key(el, 'ArrowRight');
     equal(el.value, 1);

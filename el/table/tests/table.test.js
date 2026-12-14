@@ -81,6 +81,13 @@ test('u2-table check-column: a checkbox per row and one for all', async () => {
     equal(el.querySelectorAll('.row-checkbox').length, 2, 'not added again on a later check');
 });
 
+test('u2-table foot: sum and average skip empty and text cells', async () => {
+    const el = fixture(`<u2-table><table><tbody><tr><td>1<td>2</tr><tr><td>x<td></tr><tr><td>3<td>4</tr></tbody>
+        <tfoot><tr><td data-sum></td><td data-avg></td></tr></tfoot></table></u2-table>`);
+    const [sum, avg] = el.querySelectorAll('tfoot td');
+    equal([sum.textContent, avg.textContent], ['4', '3']);
+});
+
 test('u2-table foot: data-sum, data-avg, data-count over the body column (first foot row)', async () => {
     const el = fixture(`<u2-table><table><tbody><tr><td>1<td>a<td>4</tr><tr><td>2<td><td>4</tr><tr><td><input value=3><td>c<td>7</tr></tbody>
         <tfoot><tr><td data-sum></td><td data-count></td><td data-avg></td></tr></tfoot></table></u2-table>`);

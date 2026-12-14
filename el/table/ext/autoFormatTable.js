@@ -124,7 +124,7 @@ export function autoFormatTable(table) {
                 const date = new Date(cell.textContent);
                 if (!isNaN(date)) {
                     cell.setAttribute('data-sort', date.getTime());
-                    cell.textContent = date.toLocaleDateString('de-CH');
+                    cell.textContent = date.toLocaleDateString(table.closest('[lang]')?.lang || undefined); // the language of the page, not a fixed one
                 }
             });
             continue;

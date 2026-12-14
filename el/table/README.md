@@ -51,13 +51,13 @@ customElements.define("u2-table", U2Table);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/table/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/table/tests/minimal.html)  
-[multiselect.html](http://gcdn.li/u2ui/u2@main/el/table/tests/multiselect.html)  
-[drag.html](http://gcdn.li/u2ui/u2@main/el/table/tests/drag.html)  
-[autoformat.html](http://gcdn.li/u2ui/u2@main/el/table/tests/autoformat.html)  
-[observer.html](http://gcdn.li/u2ui/u2@main/el/table/tests/observer.html)  
-[columns.api.html](http://gcdn.li/u2ui/u2@main/el/table/tests/columns.api.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/table/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/table/tests/minimal.html)  
+[multiselect.html](https://gcdn.li/u2ui/u2@main/el/table/tests/multiselect.html)  
+[drag.html](https://gcdn.li/u2ui/u2@main/el/table/tests/drag.html)  
+[autoformat.html](https://gcdn.li/u2ui/u2@main/el/table/tests/autoformat.html)  
+[observer.html](https://gcdn.li/u2ui/u2@main/el/table/tests/observer.html)  
+[columns.api.html](https://gcdn.li/u2ui/u2@main/el/table/tests/columns.api.html)  
 
 ## Todo
 

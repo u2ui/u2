@@ -79,8 +79,8 @@ customElements.define("u2-alert", U2Alert);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/alert/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/alert/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/alert/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/alert/tests/minimal.html)  
 
 ## About
 

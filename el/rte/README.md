@@ -25,8 +25,8 @@ customElements.define("u2-rte", U2Rte);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/rte/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/rte/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/rte/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/rte/tests/minimal.html)  
 
 ## Behavior
 

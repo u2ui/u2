@@ -4,7 +4,7 @@ Output variables (beta)
 ## Usage
 
 ```html
-out: <u2-out value="8987.2345" digits="2">8'987.23</u2-out>
+out: <u2-out item="localStorage.u2-out-demo">fallback</u2-out>
 ```
 
 ```css
@@ -25,8 +25,8 @@ customElements.define("u2-out", U2Out);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/out/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/out/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/out/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/out/tests/minimal.html)  
 
 ## About
 

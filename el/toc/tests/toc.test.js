@@ -45,7 +45,7 @@ test('heading text is text, not markup', async () => {
     equal(ul.querySelector('a').textContent, '<img src=x onerror=alert(1)>');
 });
 
-test.todo('two headings with the same text get different ids', async () => {
+test('two headings with the same text get different ids', async () => {
     const root = fixture(`<u2-toc for=toc-dup></u2-toc><div id=toc-dup><h2>Same</h2><h2>Same</h2></div>`).parentNode;
     await tocOf(root.firstElementChild);
     const [a, b] = root.querySelectorAll('#toc-dup h2');

@@ -31,8 +31,8 @@ Vertical stack layout with consistent gap
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/class/stack/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/class/stack/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/class/stack/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/class/stack/tests/minimal.html)  
 
 ## About
 

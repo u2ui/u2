@@ -84,7 +84,9 @@ export default class U2Calendar extends U2Element {
   }
 
   _setLocale(localeStr) {
-    const loc = new Intl.Locale(localeStr || navigator.language);
+    let loc;
+    try { loc = new Intl.Locale(localeStr || navigator.language); }
+    catch { loc = new Intl.Locale(navigator.language); } // invalid lang
     this._locale = loc;
     this._weekStart = loc.getWeekInfo?.().firstDay ?? 1;
   }

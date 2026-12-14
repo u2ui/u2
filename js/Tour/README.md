@@ -48,8 +48,8 @@ import * as module from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/Tour/Tour.j
 
 ## Demos
 
-[minimal.html](http://gcdn.li/u2ui/u2@main/js/Tour/tests/minimal.html)  
-[demo.html](http://gcdn.li/u2ui/u2@main/js/Tour/tests/demo.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/js/Tour/tests/minimal.html)  
+[demo.html](https://gcdn.li/u2ui/u2@main/js/Tour/tests/demo.html)  
 
 ## About
 

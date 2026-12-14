@@ -9,8 +9,8 @@ Best practices and useful defaults
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/css/base/tests/test.html)  
-[nomotion.html](http://gcdn.li/u2ui/u2@main/css/base/tests/nomotion.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/css/base/tests/test.html)  
+[nomotion.html](https://gcdn.li/u2ui/u2@main/css/base/tests/nomotion.html)  
 
 ## Description
 

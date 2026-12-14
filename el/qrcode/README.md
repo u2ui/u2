@@ -27,8 +27,8 @@ customElements.define("u2-qrcode", U2Qrcode);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/qrcode/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/qrcode/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/qrcode/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/qrcode/tests/minimal.html)  
 
 ## About
 

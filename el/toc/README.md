@@ -19,9 +19,9 @@ customElements.define("u2-toc", U2Toc);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/toc/tests/test.html)  
-[attributes.html](http://gcdn.li/u2ui/u2@main/el/toc/tests/attributes.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/toc/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/toc/tests/test.html)  
+[attributes.html](https://gcdn.li/u2ui/u2@main/el/toc/tests/attributes.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/toc/tests/minimal.html)  
 
 ## About
 

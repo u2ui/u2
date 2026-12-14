@@ -21,8 +21,8 @@ customAttributes.define("u2-movable", movable);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/attr/movable/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/movable/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/movable/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/movable/tests/minimal.html)  
 
 ## About
 

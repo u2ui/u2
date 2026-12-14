@@ -30,8 +30,8 @@ customAttributes.define("u2-confirm", confirm);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/attr/confirm/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/confirm/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/confirm/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/confirm/tests/minimal.html)  
 
 ## About
 

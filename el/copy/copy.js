@@ -13,9 +13,10 @@ export default class U2Copy extends HTMLElement {
         if (oldValue === newValue) return;
         if (name === 'for') {
             this._targetElement = null;
-            this._targetElementPromise = promiseElementById(newValue);
+            const promise = this._targetElementPromise = promiseElementById(newValue);
             this.innerHTML = '';
-            this._targetElementPromise.then(target => {
+            promise.then(target => {
+                if (promise !== this._targetElementPromise) return; // `for` changed meanwhile: an older target must not win
                 this._targetElement = target;
                 if (!this._targetElement) return;
                 if (this.sync) this.sync = true;

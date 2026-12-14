@@ -14,7 +14,7 @@ export default class U2Time extends HTMLElement {
     disconnectedCallback() {
         clearTimeout(this.__timer);
     }
-    static observedAttributes = ['datetime', 'lang', 'type', 'weekday', 'year', 'month', 'day', 'hour', 'minute', 'second', 'mode'];
+    static observedAttributes = ['datetime', 'lang', 'type', 'weekday', 'year', 'month', 'day', 'hour', 'minute', 'second', 'timezonename', 'mode'];
     attributeChangedCallback(name, old, value) {
         if (old === value) return;
         this.reset();

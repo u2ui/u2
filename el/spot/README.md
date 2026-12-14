@@ -29,8 +29,8 @@ customElements.define("u2-spot", U2Spot);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/spot/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/spot/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/spot/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/spot/tests/minimal.html)  
 
 ## About
 

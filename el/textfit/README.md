@@ -27,8 +27,8 @@ customElements.define("u2-textfit", U2Textfit);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/textfit/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/textfit/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/textfit/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/textfit/tests/minimal.html)  
 
 ## About
 

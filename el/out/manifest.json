@@ -6,11 +6,14 @@
         "path": "out.js",
         "declarations": [{
             "kind": "class",
-            "description": "Displays formatted outs",
+            "description": "Output variables (beta)",
             "name": "U2Out",
             "members": [],
             "events": [],
-            "attributes": [],
+            "attributes": [{
+                "name": "item",
+                "description": "Path of the item to output: localStorage.key, cookie.name or navigator.prop (item.js)"
+            }],
             "cssProperties": [],
             "cssParts": [],
             "superclass": { "name": "HTMLElement" },

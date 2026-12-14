@@ -29,14 +29,16 @@ await Promise.all(['attr', 'class', 'el', 'css', 'js', 'theme'].map(async catego
 
 }));
 
-await Deno.writeTextFile(base+"u2/projects.json", JSON.stringify(repos, null, '  '));
+// a crash while writing must not leave a half written catalog: write a temporary file, then replace
+const writeAtomic = async (path, text) => { await Deno.writeTextFile(path + '.tmp', text); await Deno.rename(path + '.tmp', path); };
+await writeAtomic(base+"u2/projects.json", JSON.stringify(repos, null, '  '));
 // what enhance() loads needs only this: which assets (css, js) a project has, for the categories it loads
 const assets = {};
 for (const category of ['el', 'class', 'attr']) {
     assets[category] = {};
     for (const [name, {css, js}] of Object.entries(repos[category])) assets[category][name] = [css && 'css', js && 'js'].filter(Boolean).join(' ');
 }
-await Deno.writeTextFile(base+"u2/assets.json", JSON.stringify(assets));
+await writeAtomic(base+"u2/assets.json", JSON.stringify(assets));
 console.log("Files written!");
 
 console.log(repos);
@@ -235,7 +237,7 @@ async function demoPart(category, entry){
         tests = tests.filter(test=>test.isFile && test.name.endsWith('.html'));
         return tests.map(test=>{
 
-            return `[${test.name}](http://gcdn.li/u2ui/u2@main/${category}/${entry.name}/tests/${test.name})  `
+            return `[${test.name}](https://gcdn.li/u2ui/u2@main/${category}/${entry.name}/tests/${test.name})  `
 
             //return `[${test.name}](https://raw.githack.com/u2ui/${entry.name}/main/tests/${test.name})  `
 

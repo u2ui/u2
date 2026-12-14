@@ -61,10 +61,12 @@ export default class U2Rating extends U2Element {
             this.value = this.#stars().indexOf(item) + 1;
         });
         this.addEventListener('keydown', (e)=>{
-            const value = e.key === 'ArrowRight' ? Math.min(this.value + 1, this.starsEl.children.length)
-                : e.key === 'ArrowLeft' ? Math.max(this.value - 1, 1)
+            const current = this.value || 0; // no start value: NaN
+            const value = e.key === 'ArrowRight' ? Math.min(current + 1, this.starsEl.children.length)
+                : e.key === 'ArrowLeft' ? Math.max(current - 1, 1)
                 : null;
             if (value == null) return;
+            e.preventDefault(); // the key is taken: no scrolling
             this.#stars().forEach(star => star.classList.remove('preview'));
             this.value = value;
         });
@@ -79,10 +81,12 @@ export default class U2Rating extends U2Element {
         this.value = this.getAttribute('value');
     }
     render(){
-        const max = parseFloat(this.getAttribute('max')) || 5;
+        let max = parseFloat(this.getAttribute('max'));
+        if (!(max > 0 && max < Infinity)) max = 5; // also negative, Infinity, NaN
         const icon = this.getAttribute('icon') ?? 'star';
 
-        this.starsEl.innerHTML = `<u2-ico icon=${icon}></u2-ico>`.repeat(Math.max(0, Math.ceil(max)));
+        this.starsEl.innerHTML = '<u2-ico></u2-ico>'.repeat(Math.ceil(max));
+        for (const ico of this.starsEl.children) ico.setAttribute('icon', icon); // an attribute, never markup
 
         this._internals.ariaLabel = translate('Rating');
         this._internals.ariaValueMin = 1;

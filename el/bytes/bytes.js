@@ -8,7 +8,7 @@ export default class U2Bytes extends HTMLElement {
     }
     connectedCallback() {
         this.render();
-        this.observer.observe(this, {childList: true, characterData: true});
+        this.observer.observe(this, {childList: true, characterData: true, subtree: true}); // characterData of the text node needs subtree
     }
     disconnectedCallback() {
         this.observer.disconnect();
@@ -24,11 +24,17 @@ export default class U2Bytes extends HTMLElement {
 
         const digits = this.getAttribute('digits') || 3;
         const locales = localesFromElement(this);
-        const formatter = new Intl.NumberFormat(locales, {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 1,
-            maximumSignificantDigits: digits,
-        });
+        let formatter;
+        try {
+            formatter = new Intl.NumberFormat(locales, {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 1,
+                maximumSignificantDigits: digits,
+            });
+        } catch (e) { // invalid digits: without them instead of nothing, as u2-number does
+            console.warn('u2-bytes:', e.message, this);
+            formatter = new Intl.NumberFormat(locales, { maximumFractionDigits: 1 });
+        }
 
         const {number, compact, unit, space} = convertBytes(value, {binary: false, locale: locales[0]});
         let html = formatter.formatToParts(number).map(part => `<span part="${part.type}">${part.value}</span>`).join('');

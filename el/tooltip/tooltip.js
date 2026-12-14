@@ -15,15 +15,15 @@ export default class U2Tooltip extends HTMLElement {
 
         if (!this.id) { // if no id is set, set one an make it the tooltip for its parent
             this.id = 'u2-tooltip-' + idCounter++;
-            this.parentNode.setAttribute('aria-labelledby', this.id);
+            setLabelledBy(this.parentNode, ids => [...ids, this.id]); // keep an existing label
             //this.parentNode.ariaLabelledByElements = [this]; // new variant, todo if supported everywhere
             this.connectedByChildhood = this.parentNode;
         }
     }
     disconnectedCallback() {
         if (this.connectedByChildhood) {
+            setLabelledBy(this.connectedByChildhood, ids => ids.filter(id => id !== this.id));
             this.removeAttribute('id');
-            this.connectedByChildhood.removeAttribute('aria-labelledby');
         }
     }
     _showFor(el){
@@ -96,11 +96,17 @@ function getTooltipForElement(el) {
     const tt = el.ariaLabelledByElements?.find(tt => tt.tagName === 'U2-TOOLTIP') || el.ariaDescribedByElements?.find(tt => tt.tagName === 'U2-TOOLTIP');
     if (tt) return tt;
     // zzz fallback remove if supported everywhere
-    const id = el.getAttribute('aria-labelledby') || el.getAttribute('aria-describedby');
-    if (!id) return;
-    const tooltip = document.getElementById(id);
-    if (!tooltip || tooltip.tagName !== 'U2-TOOLTIP') return;
-    return tooltip;
+    const ids = (el.getAttribute('aria-labelledby') || el.getAttribute('aria-describedby') || '').split(/\s+/);
+    for (const id of ids) {
+        const tooltip = id && document.getElementById(id);
+        if (tooltip?.tagName === 'U2-TOOLTIP') return tooltip;
+    }
+}
+
+// aria-labelledby is a list of ids: change only the own token
+function setLabelledBy(el, fn) {
+    const ids = fn((el.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean));
+    ids.length ? el.setAttribute('aria-labelledby', ids.join(' ')) : el.removeAttribute('aria-labelledby');
 }
 
 

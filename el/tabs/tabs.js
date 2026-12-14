@@ -88,8 +88,10 @@ export default class U2Tabs extends HTMLElement {
             let select = i === idx;
             tab.tabIndex = select ? 0 : -1;
             tab.ariaSelected = select;
-            this.panels[i].tabIndex = select ? 0 : -1; // chrome needs tabindex=-1 for scrollable areas
-            this.panels[i].hidden = select ? false : 'until-found';
+            const panel = this.panels[i];
+            if (!panel) continue; // more tabs than panels
+            panel.tabIndex = select ? 0 : -1; // chrome needs tabindex=-1 for scrollable areas
+            panel.hidden = select ? false : 'until-found';
         }
     }
 
@@ -107,8 +109,9 @@ export default class U2Tabs extends HTMLElement {
         this.selected = this._findFirstSelectedTab() || 0;
     }
 
-    _onTitleClick({ target }) {
-        if (target.slot === 'title') { // todo closest?
+    _onTitleClick(e) {
+        const target = e.target.closest?.('[slot=title]'); // also a click on an icon or span inside the tab
+        if (target && this.tabs.includes(target)) {
 
             // beta, should not be here but in "_selectTab"?
             let event = new CustomEvent('u2-activate', { bubbles: true, cancelable: true });

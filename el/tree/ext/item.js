@@ -29,7 +29,7 @@ function syncTreeItem(treeElement, item, render) {
 
     // add new & sync all
     subItems.forEach(subItem => {
-        const child = treeElement.querySelector(`:scope > u2-tree[data-key="${subItem.key}"]`) ?? treeElement.appendChild(createTreeItem(treeElement, subItem, render));
+        const child = treeElement.querySelector(`:scope > u2-tree[data-key="${CSS.escape(subItem.key)}"]`) ?? treeElement.appendChild(createTreeItem(treeElement, subItem, render));
         syncTreeItem(child, subItem, render);
     });
 }

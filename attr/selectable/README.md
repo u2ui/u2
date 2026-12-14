@@ -35,9 +35,9 @@ customAttributes.define("u2-selectable", selectable);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/attr/selectable/tests/test.html)  
-[SelectionManager.html](http://gcdn.li/u2ui/u2@main/attr/selectable/tests/SelectionManager.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/selectable/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/selectable/tests/test.html)  
+[SelectionManager.html](https://gcdn.li/u2ui/u2@main/attr/selectable/tests/SelectionManager.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/selectable/tests/minimal.html)  
 
 ## About
 

@@ -36,8 +36,8 @@ customAttributes.define("u2-draghandle", draghandle);
 
 ## Demos
 
-[shadowdom.html](http://gcdn.li/u2ui/u2@main/attr/draghandle/tests/shadowdom.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/draghandle/tests/minimal.html)  
+[shadowdom.html](https://gcdn.li/u2ui/u2@main/attr/draghandle/tests/shadowdom.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/draghandle/tests/minimal.html)  
 
 ## About
 

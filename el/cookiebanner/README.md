@@ -5,7 +5,7 @@ Cookie banner for consent management.
 
 - Lightweight!
 - Easy to use!
-- Known cookie cleanup
+- Known cookie cleanup (known cookies and storage keys on withdrawal; scripts already running are not stopped)
 - Responsive design
 - 23 Languages (request for more)
 - Customizable
@@ -59,8 +59,8 @@ customElements.define("u2-cookiebanner", U2Cookiebanner);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/el/cookiebanner/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/el/cookiebanner/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/el/cookiebanner/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/el/cookiebanner/tests/minimal.html)  
 
 ## Extensions
 

@@ -92,6 +92,8 @@ addEventListener('u2-cookiebanner-consent', ({ detail: { consent } }) => {
       }
       if (consent[category]) {
         const newScript = document.createElement('script');
+        for (const {name, value} of script.attributes) if (name !== 'type') newScript.setAttribute(name, value); // async, defer, integrity, crossorigin …
+        newScript.nonce = script.nonce; // the nonce attribute reads empty after parsing
         if (script.src) newScript.src = script.src;
         else newScript.textContent = script.textContent;
         newScript.type = 'text/javascript';
@@ -103,7 +105,6 @@ addEventListener('u2-cookiebanner-consent', ({ detail: { consent } }) => {
 
 
 // delete known data
-// todo: respect wildcards
 // todo: delete cookies better
 addEventListener('u2-cookiebanner-consent', async ({detail: {consent, isUpdate}}) => {
     if (!isUpdate) return;
@@ -122,16 +123,21 @@ addEventListener('u2-cookiebanner-consent', async ({detail: {consent, isUpdate}}
       });
     }
 
-    const { cookies, localStorage, sessionStorage } = await import('./knownItems.js');
-    Object.entries(cookies).forEach(([cookie, { category }]) => {
-        if (!consent[category]) deleteCookie(cookie);
-    });
-    Object.entries(localStorage).forEach(([key, { category }]) => {
-        if (!consent[category]) window.localStorage.removeItem(key);
-    });
-    Object.entries(sessionStorage).forEach(([key, { category }]) => {
-        if (!consent[category]) window.sessionStorage.removeItem(key);
-    });
+    // a known name may be a pattern like _ga_*: it applies to every existing name it matches
+    const matching = (pattern, names) => {
+        if (!pattern.includes('*')) return [pattern];
+        const re = new RegExp('^' + pattern.split('*').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+        return names.filter(name => re.test(name));
+    };
+    const cookieNames = document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(Boolean);
+
+    const clean = (known, names, remove) => {
+        for (const [key, { category }] of Object.entries(known)) if (!consent[category]) matching(key, names).forEach(remove);
+    };
+    const known = await import('./knownItems.js');
+    clean(known.cookies, cookieNames, deleteCookie);
+    clean(known.localStorage, Object.keys(localStorage), k => localStorage.removeItem(k));
+    clean(known.sessionStorage, Object.keys(sessionStorage), k => sessionStorage.removeItem(k));
 });
 
 

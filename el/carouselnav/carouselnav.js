@@ -45,21 +45,34 @@ export default class U2CarouselNav extends HTMLElement {
 			const SS = refSlideshows(this)[0];
 			if (!SS) return console.warn('u2-carouselnav: no related u2-carousel', this);
 
-			const items = SS._items();
-
-			if (items.length < 2) this.style.display = 'none';
-
-			items.forEach((item, index)=>{
-				const button = document.createElement('span');
-				button.addEventListener('click',()=>SS.slideTo(index));
-				button.innerHTML = index+1;
-				this.append(button);
-			});
+			// a reconnect builds anew: the old dots and the old slide listener go
+			this._abort?.abort();
+			this._abort = new AbortController();
+			const build = () => {
+				const items = SS._items();
+				this.style.display = items.length < 2 ? 'none' : '';
+				this._buttons?.forEach(button => button.remove());
+				this._buttons = items.map((item, index)=>{
+					const button = document.createElement('span');
+					button.addEventListener('click',()=>SS.slideTo(index));
+					button.innerHTML = index+1;
+					button.classList.toggle('-active', item === SS.active); // rebuilt later: the active one stays marked
+					this.append(button);
+					return button;
+				});
+			};
+			build();
+			const observer = new MutationObserver(build); // slides added or removed later
+			observer.observe(SS, { childList: true });
+			this._abort.signal.addEventListener('abort', () => observer.disconnect());
 			SS.addEventListener('u2-carousel.slide', e=>{
 				Array.from(this.children).forEach((button, index)=>{
 					button.classList.toggle('-active', e.detail.index === index);
 				});
-			});
+			}, { signal: this._abort.signal });
 		})
+	}
+	disconnectedCallback() {
+		this._abort?.abort();
 	}
 }

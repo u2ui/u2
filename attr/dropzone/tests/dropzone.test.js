@@ -108,6 +108,20 @@ test('--u2-dropzone-strategy: move places the element while dragging, cancel put
     await until(() => texts(zone) === 'abc', 'back where it was');
 });
 
+test('--u2-dropzone-strategy: move, cancelled and dragged again to the same place: it moves again', async () => {
+    const zone = list(' style="--u2-dropzone-strategy:move"');
+    const [a, , c] = zone.children;
+    let d = dragging(a);
+    d.over(zone, c, 'after');
+    await until(() => texts(zone) === 'bca');
+    d.end(false);
+    await until(() => texts(zone) === 'abc');
+    d = dragging(a);
+    d.over(zone, c, 'after');
+    await until(() => texts(zone) === 'bca', 'the first dragover of the new drag moves');
+    d.end(false);
+});
+
 test('--u2-dropzone-strategy: ghost shows a copy where it would land, the drop puts the element there', async () => {
     const zone = list(' style="--u2-dropzone-strategy:ghost"');
     const [a, b, c] = zone.children;

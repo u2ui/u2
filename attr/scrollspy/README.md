@@ -37,8 +37,8 @@ customAttributes.define("u2-scrollspy", scrollspy);
 
 ## Demos
 
-[test.html](http://gcdn.li/u2ui/u2@main/attr/scrollspy/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/scrollspy/tests/minimal.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/scrollspy/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/scrollspy/tests/minimal.html)  
 
 ## About
 

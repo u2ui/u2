@@ -23,11 +23,11 @@ customAttributes.define("u2-dropzone", dropzone);
 
 ## Demos
 
-[shadowdom.html](http://gcdn.li/u2ui/u2@main/attr/dropzone/tests/shadowdom.html)  
-[board.html](http://gcdn.li/u2ui/u2@main/attr/dropzone/tests/board.html)  
-[test.html](http://gcdn.li/u2ui/u2@main/attr/dropzone/tests/test.html)  
-[minimal.html](http://gcdn.li/u2ui/u2@main/attr/dropzone/tests/minimal.html)  
-[strategies.html](http://gcdn.li/u2ui/u2@main/attr/dropzone/tests/strategies.html)  
+[shadowdom.html](https://gcdn.li/u2ui/u2@main/attr/dropzone/tests/shadowdom.html)  
+[board.html](https://gcdn.li/u2ui/u2@main/attr/dropzone/tests/board.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/attr/dropzone/tests/test.html)  
+[minimal.html](https://gcdn.li/u2ui/u2@main/attr/dropzone/tests/minimal.html)  
+[strategies.html](https://gcdn.li/u2ui/u2@main/attr/dropzone/tests/strategies.html)  
 
 ## About
 

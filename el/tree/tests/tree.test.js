@@ -75,6 +75,16 @@ test('keyboard: up/down through the visible items, right/left expand, collapse a
     press(tree, 'Home'); equal(focused(tree), 'Root');
 });
 
+test('keyboard: up from below a nested expanded branch goes to its deepest visible item', () => {
+    const tree = fixture(`<u2-tree>Root
+        <u2-tree aria-expanded=true>A<u2-tree aria-expanded=true>A1<u2-tree>A1a</u2-tree></u2-tree></u2-tree>
+        <u2-tree>B</u2-tree>
+    </u2-tree>`);
+    tree.click();
+    nodes(tree).B.focus();
+    press(tree, 'ArrowUp'); equal(focused(tree), 'A1a');
+});
+
 test('keyboard: Enter and Space select, typing a letter jumps', () => {
     const tree = fixture(markup);
     const n = nodes(tree);

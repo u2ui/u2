@@ -9,12 +9,12 @@ Applies color vars and minimal styling to plain HTML — buttons, links, typogra
 
 ## Demos
 
-[list-bullet.html](http://gcdn.li/u2ui/u2@main/css/classless/tests/list-bullet.html)  
-[test.html](http://gcdn.li/u2ui/u2@main/css/classless/tests/test.html)  
-[aria.html](http://gcdn.li/u2ui/u2@main/css/classless/tests/aria.html)  
-[variables.html](http://gcdn.li/u2ui/u2@main/css/classless/tests/variables.html)  
-[more.html](http://gcdn.li/u2ui/u2@main/css/classless/tests/more.html)  
-[simple.html](http://gcdn.li/u2ui/u2@main/css/classless/tests/simple.html)  
+[list-bullet.html](https://gcdn.li/u2ui/u2@main/css/classless/tests/list-bullet.html)  
+[test.html](https://gcdn.li/u2ui/u2@main/css/classless/tests/test.html)  
+[aria.html](https://gcdn.li/u2ui/u2@main/css/classless/tests/aria.html)  
+[variables.html](https://gcdn.li/u2ui/u2@main/css/classless/tests/variables.html)  
+[more.html](https://gcdn.li/u2ui/u2@main/css/classless/tests/more.html)  
+[simple.html](https://gcdn.li/u2ui/u2@main/css/classless/tests/simple.html)  
 
 ## Resources
 
