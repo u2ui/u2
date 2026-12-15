@@ -27,17 +27,17 @@
             font-size: max(.8rem, 13px);
             font-size: clamp(12px, .8rem, 1em);
         }
-        #nav h2 {
-            margin-top:1rem;
-            margin-bottom: .3rem;
-            padding-bottom: .3rem;
-            border-bottom: 1px solid var(--color-line);
-            font-weight:600;
-        }
         #repos {
             --u2-Items-width:15rem;
             margin-block:2rem;
             grid-auto-flow: row;
+        }
+        #repos > h2 {
+            grid-column: 1 / -1;
+            margin-top:4rem;
+            padding:.5rem;
+            border-bottom:1px solid var(--color-line);
+            text-align:center;
         }
         #repos > div {
             display:grid;
@@ -48,10 +48,6 @@
             box-shadow: 0 0 .5rem #0002;
             overflow:clip;
             border-radius: .4rem;
-
-            &[hidden] {
-                display:none;
-            }
         }
         #repos > div > .demo {
             overflow:auto;
@@ -135,6 +131,24 @@
             & h3 {
                 font-size:1.3rem;
             }
+            & > a {
+                display:block;
+                padding:.5rem;
+                color:inherit;
+                text-decoration:none;
+                font-weight:100;
+            }
+            & dialog {
+                background:var(--color-bg);
+                width:var(--width);
+                max-width:100%;
+                height:100vh;
+                max-height:none;
+                inset:0;
+                margin:0 auto;
+                font-size:1rem;
+                text-align:left;
+            }
         }
         #repos > div:has(>header:hover) > u2-code {
             opacity:1;
@@ -151,7 +165,7 @@
 <body>
 
     <header style="text-align:center; margin-top:2rem;">
-        <img src="../../../u2/u2/tools/logo/u1.svg" width=259 height=114 style="width: 8rem" alt="u2-logo">
+        <img src="../tools/logo/u1.svg" width=259 height=114 style="width: 8rem" alt="u2-logo">
         <h1 class="u2-width" style="align-items: baseline;">
             <u2-textfit style="flex:1 1 20rem">U2-Pattern-Library</u2-textfit>
             <u2-textfit style="flex:1 1 12rem; font-weight:100">progressive, accessible, easy, opensource, toolingless</u2-textfit>
@@ -184,104 +198,52 @@
                 };
 
                 //let str = '';
-                let navStr = '';
                 for (const [ext, catName] of Object.entries(extToName)) {
-                    const entries = repos[ext];
+                    const plural = catName.at(-1) === 's' ? catName+'es' : catName+'s';
+                    reposEl.insertAdjacentHTML('beforeend', `<h2>${plural}</h2>`);
 
-                    const div = document.createElement('div');
-                    const catNamePlural = catName.at(-1) === 's' ? catName+'es' : catName+'s';
-                    div.innerHTML = `<h2>${catNamePlural}</h2>`;
-                    div.style.gridColumn = '1 / -1';
-                    div.style.padding = '.5rem';
-                    div.style.marginTop = '4rem';
-                    div.style.aspectRatio = 'auto';
-                    div.style.boxShadow = 'none';
-                    div.style.borderBottom = '1px solid var(--color-line)';
-                    div.style.background = 'transparent';
-                    div.style.textAlign = 'center';
-                    reposEl.append(div);
-
-                    for (let [name, repo] of Object.entries(entries)) {
+                    for (const [name, repo] of Object.entries(repos[ext])) {
                         if (repo.beta) continue;
                         const div = document.createElement('div');
-                        div.id = 'repo_'+catName+'-'+name;
-                        div.setAttribute('data-repo', name);
-                        div.setAttribute('data-type', ext);
+                        div.id = `repo_${ext}-${name}`;
+                        div.dataset.repo = name;
+                        div.dataset.type = ext;
                         reposEl.append(div);
 
-
-                        (async function(){
-
-                            const localUrl = '../../' + ext + '/' + name;
-
-                            let exampleCodeUrl = localUrl+`/tests/minimal.html`;
-
-                            let parts = await fetch(exampleCodeUrl).then(res=>res.text()).then(source=>{
-                                // parse the example code
-                                const parser = new DOMParser();
-                                const doc = parser.parseFromString(source, 'text/html');
-                                //const html = source.match(/<section\>([\s\S]*)<\/section>/)?.[1]; // raw content
-                                const html = doc.querySelector('section.main').innerHTML; // raw content
-                                return {
-                                    //html:doc.querySelector('section')?.innerHTML,
-                                    html,
-                                    style:doc.querySelector('style.main')?.innerHTML,
-                                    script:doc.querySelector('script:not([src])')?.innerHTML,
-                                }
-                            });
-
-                            if (ext === 'el') {
-                                const tag = 'u2-'+repo.name.replace(/\.el$/,'');
-                                parts.html ??= `<${tag}>Content</${tag}>`;
-                                parts.style ??= `${tag} {}`;
-                            }
-                            if (ext === 'attr') {
-                                const attr = 'u2-'+repo.name.replace(/\.attr$/,'');
-                                parts.html ??= `<div ${attr}>hello</div>`;
-                                parts.style ??= `[${attr}] {}`;
-                            }
+                        (async () => {
+                            const path = `../../${ext}/${name}`;
+                            const res = await fetch(`${path}/tests/minimal.html`);
+                            const doc = new DOMParser().parseFromString(res.ok ? await res.text() : '', 'text/html');
+                            //const html = source.match(/<section\>([\s\S]*)<\/section>/)?.[1]; // raw content
+                            //html:doc.querySelector('section')?.innerHTML,
+                            let html = doc.querySelector('section.main')?.innerHTML; // raw content
+                            if (ext === 'el') html ??= `<u2-${name}>Content</u2-${name}>`;
+                            if (ext === 'attr') html ??= `<div u2-${name}>hello</div>`;
+                            if (html == null) return div.remove();
 
                             /* */
-                            const str =
-                            `
-                            <header>
-                                <div style="flex:1 1 auto;">
-                                    <a href="#${div.id+'_dialog'}" class="-play" style="font-weight:100; color:inherit; text-decoration:none; font-size:1rem; padding:.5rem; display:block;">
-                                        <h3>u2-${repo.name}</h3>
-                                    </a>
-                                    <dialog class=-playground u2-navigable u2-intersect id=${div.id+'_dialog'} style="background:var(--color-bg); width:var(--width); max-width:100%; height:100vh; max-height:none; border:0; inset:0; margin:0 auto; font-size:1rem; text-align:left">
-                                        <template>
-                                            <header class=u2-flex style="margin-bottom:2rem">
-                                                <div style="flex:1">
-                                                    <h2 style="margin-bottom:0">u2-${repo.name} ${catName}</h2>
-                                                    <p>${repo.description}</p>
-                                                </div>
-                                                <a href="https://github.com/u2ui/u2/tree/main/${ext}/${repo.name}" target=github rel=noopener><u2-ico>github</u2-ico></a>
-                                            </header>
-                                            <ce-inspector manifest="../../${ext}/${repo.name}/manifest.json">${parts.html}</ce-inspector>
-                                            <dev-iframe src="../../${ext}/${repo.name}/tests/minimal.html"></dev-iframe>
-                                        </template>
-                                        <u2-skeleton template="h4 p table(4x3)"></u2-skeleton>
-                                    </dialog>
-                                </div>
-                            </header>
-                            <div class=demo>
-                                <div>
-                                    ${parts.html}
-                                </div>
-                            </div>
-                            <u2-code trim>
-                                <script type=html>
-                                    ${parts.html.replaceAll('=""','')}
-                                <\/script>
-                            </u2-code>
-                            `;
-
                             //requestAnimationFrame(()=>div.innerHTML = str);
-                            div.innerHTML = str;
-
+                            div.innerHTML = `
+                            <header>
+                                <a href="#${div.id}_dialog"><h3>u2-${name}</h3></a>
+                                <dialog class=-playground u2-navigable u2-intersect id=${div.id}_dialog>
+                                    <template>
+                                        <header class=u2-flex style="margin-bottom:2rem">
+                                            <div style="flex:1">
+                                                <h2 style="margin-bottom:0">u2-${name} ${catName}</h2>
+                                                <p>${repo.description.replaceAll('<','&lt;')}</p>
+                                            </div>
+                                            <a href="https://github.com/u2ui/u2/tree/main/${ext}/${name}" target=github rel=noopener>GitHub <u2-ico>open_in_new</u2-ico></a>
+                                        </header>
+                                        <ce-inspector manifest="${path}/manifest.json">${html}</ce-inspector>
+                                        <dev-iframe src="${path}/tests/minimal.html"></dev-iframe>
+                                    </template>
+                                    <u2-skeleton template="h4 p table(4x3)"></u2-skeleton>
+                                </dialog>
+                            </header>
+                            <div class=demo><div>${html}</div></div>
+                            <u2-code trim><script type=html>${html.replaceAll('=""','')}<\/script></u2-code>`;
                         })();
-
                     }
                 }
 
@@ -290,11 +252,8 @@
                     if (!dialog.matches('.-playground')) return;
                     const template = dialog.querySelector('template');
                     if (!template) return;
-                    await Promise.all([
-                        import('../tools/ce-inspector.js'),
-                        import("../tools/dev-iframe.js")
-                    ]);
-                    dialog.innerHTML = dialog.querySelector('template').innerHTML;
+                    await Promise.all([import('../tools/ce-inspector.js'), import('../tools/dev-iframe.js')]);
+                    dialog.innerHTML = template.innerHTML;
                 });
 
             </script>

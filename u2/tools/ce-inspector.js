@@ -14,9 +14,6 @@ const tabsCss = import.meta.resolve('../../el/tabs/tabs.css');
 const tableCss = import.meta.resolve('../../class/table/table.css');
 
 
-import {attributes} from 'https://cdn.jsdelivr.net/gh/nuxodin/item.js@main/old/old-adapters/htmlElementAttributes.js';
-import {effect} from 'https://cdn.jsdelivr.net/gh/nuxodin/item.js@main/item.js';
-import {render, html, htmlFor} from 'https://unpkg.com/uhtml@4.4.7/keyed.js';
 
 class CeInspector extends HTMLElement {
     constructor() {
@@ -73,6 +70,7 @@ class CeInspector extends HTMLElement {
     }
     async createUi() {
         const manifest = await this.manifest();
+        const decl = manifest.modules?.[0]?.declarations?.[0] ?? {};
         const shadow = this.shadowRoot;
 
         const ce = this._element;
@@ -84,7 +82,7 @@ class CeInspector extends HTMLElement {
 
         /* events */
         const eventsEl = shadow.getElementById('events');
-        const events = manifest.modules[0].declarations[0].events?.map(e => e.name);
+        const events = decl.events?.map(e => e.name);
         eventsEl.closest('u2-tabs > *').previousElementSibling.hidden = !events?.length;
         if (events?.length) {
             const eExplorer = new EventsExplorer(eventsEl, ce, events);
@@ -97,47 +95,22 @@ class CeInspector extends HTMLElement {
 
         /* attributes */
         const attributesEl = shadow.getElementById('attributes');
-        const attrSchemes = manifest.modules[0].declarations[0].attributes;
-        const root = attributes(ce);
-        attrSchemes.push({
-            name: 'style',
-            description: 'Inline style',
+        const attrSchemes = [...decl.attributes ?? [], { name: 'style', description: 'Inline style' }];
+        const inputs = attrSchemes.map(attr => {
+            const {input, datalist} = toInput(attr);
+            input.oninput = () => {
+                const value = input.type === 'checkbox' ? input.checked && '' : input.value || false;
+                value === false ? ce.removeAttribute(attr.name) : ce.setAttribute(attr.name, value);
+            };
+            row(attributesEl, attr).append(input, datalist ?? '');
+            return input;
         });
-        attrSchemes.forEach(attr => {
-            const {input,datalist} = toInput(attr);
-            input.oninput = ({target}) => {
-                if (target.type === 'checkbox' && !target.checked) {
-                    root.item(attr.name).remove();
-                } else {
-                    root.item(attr.name).set(target.value);
-                }
-            }
-            attr.input = input;
-            attr.datalist = datalist;
+        const sync = () => inputs.forEach(input => {
+            const value = ce.getAttribute(input.name);
+            input.type === 'checkbox' ? input.checked = value !== null : input.value = value ?? '';
         });
-        effect(() => {
-            render(attributesEl, html`
-                ${attrSchemes.map(attr => {
-                    const item = root.item(attr.name);
-                    console.log(item.value)
-                    //attr.input.value = item.value ?? null;
-                    if (attr.input.type==='checkbox') {
-                        attr.input.checked = item.value !== null;
-                    } else {
-                        attr.input.value = item.value ?? '';
-                    }
-                    return html`
-                        <tr>
-                            <td style="flex-basis:15rem; flex-grow:4">
-                                ${item.key}
-                                <br><small>${attr?.description ?? ''}</small>
-                            <td style="flex-basis:9rem">
-                                ${attr.input} ${attr.datalist}
-                            ${/*<td style="flex:0 0 auto"><button style="all:unset" onclick="${()=>{item.remove()}}" u2-confirm><u2-ico>delete</u2-ico></button>*/null}
-                    `;
-                })}
-            `);
-        });
+        sync();
+        new MutationObserver(sync).observe(ce, { attributes: true });
 
         // const attributesEl = shadow.getElementById('attributes');
         // const attributes = manifest.modules[0].declarations[0].attributes;
@@ -170,10 +143,8 @@ class CeInspector extends HTMLElement {
 
         /* css */
         const cssPropertiesEl = shadow.getElementById('cssProperties');
-        const css = manifest.modules[0].declarations[0].cssProperties;
+        const css = decl.cssProperties;
         css?.length && css.forEach(prop => {
-            const tr = document.createElement('tr');
-            cssPropertiesEl.appendChild(tr);
             const {input, datalist} = toInput(prop);
             input.addEventListener('input', () => {
                 if (input.value === '') {
@@ -183,29 +154,21 @@ class CeInspector extends HTMLElement {
                 }
             });
             input.value = ce.style.getPropertyValue(prop.name);
-
-            tr.innerHTML = 
-                `<td style="flex-basis:15rem; flex-grow:4">
-                    ${prop.name}<br><small>${prop.description ?? ''}</small>
-                <td style="flex-basis:9rem">`;
-            tr.lastElementChild.appendChild(input);
-            if (datalist) tr.lastElementChild.appendChild(datalist);
+            row(cssPropertiesEl, prop).append(input, datalist ?? '');
         });
         cssPropertiesEl.closest('u2-tabs > *').previousElementSibling.hidden = !css?.length;
 
         const cssPartsEl = shadow.getElementById('cssParts');
-        const parts = manifest.modules[0].declarations[0].cssParts;
+        const parts = decl.cssParts;
         parts?.length && parts.forEach(part => {
             if (!part.name) return;
-            const tr = document.createElement('tr');
-            tr.style.setProperty('align-items', 'center');
-            cssPartsEl.appendChild(tr);
-            tr.innerHTML = 
-                `<td style="flex-basis:15rem; flex-grow:4">
-                    ${part.name}<br><small>${part.description ?? ''}</small>
-                <td style="flex-basis:9rem">
-                    <u2-code name="${part.name}" editable style="padding:.6em; border:1px solid; min-width:10rem; min-height:3rem"></u2-code>
-                `;
+            const code = document.createElement('u2-code');
+            code.setAttribute('name', part.name);
+            code.setAttribute('editable', '');
+            code.style.cssText = 'padding:.6em; border:1px solid; min-width:10rem; min-height:3rem';
+            const td = row(cssPartsEl, part);
+            td.parentNode.style.alignItems = 'center';
+            td.append(code);
         });
         if (!ce.id) ce.id = 'ce-' + Math.random().toString(36).substring(2);
         const style = document.createElement('style');
@@ -263,7 +226,7 @@ class CeInspector extends HTMLElement {
         if (!url.startsWith('http')) {
             url = new URL(url, document.baseURI).href;
         }
-        return await fetch(url).then(r => r.json());
+        return await fetch(url).then(r => r.ok ? r.json() : {});
     }
     connectedCallback() {
         this._element = this.firstElementChild;
@@ -274,6 +237,19 @@ class CeInspector extends HTMLElement {
 customElements.define('ce-inspector', CeInspector);
 
 
+
+/* table row with name and description, returns the cell for the control */
+function row(tbody, {name, description}) {
+    const tr = tbody.insertRow();
+    const info = tr.insertCell();
+    info.style.cssText = 'flex-basis:15rem; flex-grow:4';
+    const small = document.createElement('small');
+    small.textContent = description ?? '';
+    info.append(name, document.createElement('br'), small);
+    const cell = tr.insertCell();
+    cell.style.flexBasis = '9rem';
+    return cell;
+}
 
 function toInput(attr) {
     let input = document.createElement('input');
