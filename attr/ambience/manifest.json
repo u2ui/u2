@@ -1,0 +1,35 @@
+{
+    "schemaVersion": "1.0.0",
+    "readme": "README.md",
+    "modules": [{
+        "kind": "javascript-module",
+        "path": "ambience.js",
+        "declarations": [{
+            "description": "Reads the colors of an image inside and shares them as custom properties",
+            "name": "u2-ambience",
+            "members": [],
+            "events": [{
+                "name": "u2-ambience.change",
+                "description": "Fired when the colors are read, detail: {palette, accent}"
+            }],
+            "attributes": [{
+                "name": "u2-ambience",
+                "description": "Selector for the source; empty: the first visible img, video or canvas inside",
+                "u2Examples": ["", ".cover", "video"]
+            }],
+            "cssProperties": [
+                { "name": "--u2-ambience-1", "description": "Leading color, by area and colorfulness (-2 … -5: the next ones)", "syntax": "<color>" },
+                { "name": "--u2-ambience-accent", "description": "Most vivid color", "syntax": "<color>" }
+            ],
+            "attributeName": "u2-ambience"
+        }],
+        "exports": [{
+            "kind": "custom-attribute-definition",
+            "name": "u2-ambience",
+            "declaration": {
+                "name": "u2-ambience",
+                "module": "ambience.js"
+            }
+        }]
+    }]
+}

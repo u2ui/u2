@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>ambience attribute test | U2-design-system</title>
+    <script src="../../../u2/tests/test-init.js" type=module async></script>
+
+    <script type=module>
+        import { customAttributes } from '../../../js/customAttribute/customAttribute.js';
+        import ambience from '../ambience.js';
+        customAttributes.define('u2-ambience', ambience);
+    </script>
+
+<body>
+
+    <section class=main>
+        <figure u2-ambience style="background:linear-gradient(var(--u2-ambience-1), var(--u2-ambience-2), var(--u2-ambience-3)); color:contrast-color(var(--u2-ambience-3)); padding:1rem;">
+            <img src="https://raw.githubusercontent.com/u2ui/u2/main/el/parallaxbg/tests/bg.jpg" alt="Landscape" crossorigin=anonymous width=80>
+            <figcaption>Colored by its image</figcaption>
+        </figure>
+    </section>

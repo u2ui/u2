@@ -88,6 +88,14 @@
       "css": false,
       "js": true
     },
+    "ambience": {
+      "name": "ambience",
+      "description": "Reads the colors of an image inside and shares them as custom properties",
+      "beta": false,
+      "deprecated": false,
+      "css": false,
+      "js": true
+    },
     "dropzone": {
       "name": "dropzone",
       "description": "Dropzone for draggable elements. <div u2-dropzone=\":scope selektor\">",

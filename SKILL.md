@@ -11,6 +11,7 @@ https://github.com/u2ui/u2
 
 **`attr/`** - Add behavior via HTML attributes
 
+- **ambience** - Shares the colors of the visible image inside as `--u2-ambience-1..5` and `-accent`. `u2-ambience=".selector"` picks the source
 - **behavior** - Assigns a predefined action to a button, e.g., behavior="share" (beta) *(beta)*
 - **confirm** - Shows a confirmation dialog on clicks or before form submits and only proceeds if confirmed.
 - **disableif** - Disable form-elements (like inputs, buttons, fieldsets) based on a condition

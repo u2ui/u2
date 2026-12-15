@@ -1,0 +1,100 @@
+<!DOCTYPE HTML>
+<html lang=en>
+
+<head>
+    <meta charset="utf-8">
+    <meta name=viewport content="width=device-width">
+    <title>u2-ambience Demos</title>
+    <script src="../../../u2/tests/test-init.js" type=module async></script>
+    <script src="../../../u2/auto.js" type=module async></script>
+
+    <link rel=stylesheet href="../../../css/classless/simple.css">
+
+
+
+<body>
+
+<u2-system></u2-system>
+
+
+<style>
+@property --u2-ambience-1 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --u2-ambience-2 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --u2-ambience-3 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --u2-ambience-4 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --u2-ambience-5 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --u2-ambience-accent { syntax: '<color>'; inherits: true; initial-value: #888; }
+[u2-ambience] {
+  background: var(--u2-ambience-1);
+  color: contrast-color(var(--u2-ambience-1));
+  padding: 1rem;
+  max-width: 30rem;
+  transition: --u2-ambience-1 1s, --u2-ambience-2 1s, --u2-ambience-3 1s, --u2-ambience-4 1s, --u2-ambience-5 1s, --u2-ambience-accent 1s;
+}
+[u2-ambience] img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.swatches {
+  display: flex;
+}
+.swatches > * {
+  flex: 1;
+  padding: .5rem;
+  background: var(--c);
+  color: contrast-color(var(--c));
+}
+</style>
+
+
+<h1>u2-ambience Demos</h1>
+
+<h2>Default (first visible image)</h2>
+<div u2-ambience>
+  <img src="../../../el/parallaxbg/tests/bg1.jpg" alt="">
+  <div class=swatches>
+    <span style="--c:var(--u2-ambience-1)">1</span>
+    <span style="--c:var(--u2-ambience-2)">2</span>
+    <span style="--c:var(--u2-ambience-3)">3</span>
+    <span style="--c:var(--u2-ambience-4)">4</span>
+    <span style="--c:var(--u2-ambience-5)">5</span>
+    <span style="--c:var(--u2-ambience-accent)">accent</span>
+  </div>
+</div>
+
+<h2>Hidden images are skipped</h2>
+<div u2-ambience>
+  <img src="../../../el/parallaxbg/tests/bg1.jpg" alt="" hidden>
+  <img src="../../../el/parallaxbg/tests/bg.jpg" alt="">
+</div>
+
+<h2>Selector (u2-ambience=".cover")</h2>
+<div u2-ambience=".cover">
+  <img src="../../../el/parallaxbg/tests/bg.jpg" alt="" style="width:4rem">
+  <img src="../../../el/parallaxbg/tests/bg2.jpg" alt="" class=cover>
+</div>
+
+<h2>Carousel (the visible slide)</h2>
+<div u2-ambience>
+  <u2-carousel autoplay controls style="aspect-ratio:16/9">
+    <img src="../../../el/parallaxbg/tests/bg.jpg" alt="">
+    <img src="../../../el/parallaxbg/tests/bg1.jpg" alt="">
+    <img src="../../../el/parallaxbg/tests/bg2.jpg" alt="">
+  </u2-carousel>
+  <div class=swatches>
+    <span style="--c:var(--u2-ambience-1)">1</span>
+    <span style="--c:var(--u2-ambience-2)">2</span>
+    <span style="--c:var(--u2-ambience-3)">3</span>
+    <span style="--c:var(--u2-ambience-4)">4</span>
+    <span style="--c:var(--u2-ambience-5)">5</span>
+    <span style="--c:var(--u2-ambience-accent)">accent</span>
+  </div>
+</div>
+
+<h2>New src</h2>
+<div u2-ambience>
+  <img src="../../../el/parallaxbg/tests/bg.jpg" alt="" id=swap>
+  <button onclick="swap.src = swap.src.includes('bg2') ? '../../../el/parallaxbg/tests/bg.jpg' : '../../../el/parallaxbg/tests/bg2.jpg'">Swap image</button>
+</div>
