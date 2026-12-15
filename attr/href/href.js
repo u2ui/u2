@@ -1,3 +1,6 @@
+// what a link may open; the page's own protocol keeps relative urls working everywhere (file:, app wrappers)
+const protocols = new Set(['http:', 'https:', 'mailto:', 'tel:', location.protocol]);
+
 export default {
 	events: {
 		click(e, a) { // a: the closest element with u2-href, this registry responsible for it
@@ -14,7 +17,7 @@ export default {
 			if (getSelection().toString().trim()) return; // not when text is selected, all ranges
 
 			const url = URL.parse(href, a.baseURI); // against <base> too; an invalid url is no link
-			if (!url || url.protocol === 'javascript:') return; // security check, as its not a standard attribute, purifiers will probably not remove it
+			if (!url || !protocols.has(url.protocol)) return; // security check, as its not a standard attribute, purifiers will probably not remove it
 
 			const target = e.ctrlKey || e.metaKey ? '_blank' : a.getAttribute('u2-href-target');
 			if (target) {

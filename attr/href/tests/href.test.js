@@ -68,6 +68,16 @@ test('javascript: urls are never followed', () => {
     truthy(!window.u2HrefHacked);
 });
 
+test('only known protocols are followed, relative urls always', () => {
+    const calls = stubOpen();
+    const follows = url => {
+        click(fixture(`<div u2-href="${url}" u2-href-target=_blank>x</div>`));
+        return !!calls.pop();
+    };
+    for (const url of ['page', '../page', '/page', '?a=1', '#a', 'https://a.ch', 'mailto:a@a.ch', 'tel:+41']) truthy(follows(url), url);
+    for (const url of ['data:text/html,x', 'JavaScript:0', 'some-app:x']) truthy(!follows(url), url);
+});
+
 test('inside a shadow root: found there, its interactive content keeps its click', () => {
     resetHash();
     const root = fixture('<div></div>').attachShadow({ mode: 'open' });

@@ -155,7 +155,16 @@ test('onUpdateAvailable(): an update without an installing worker, a controller 
 
 /* sw.js itself, in a real worker */
 const LOGO = new URL('../../../u2/tools/logo/u1.svg', import.meta.url).href;
-const OFFLINE = 'http://127.0.0.1:49151/'; // nothing listens there (and not a port browsers block): the network fails
+const OFFLINE = { cache: 'only-if-cached', mode: 'same-origin' }; // never requested before: the network fails, as offline
+
+test.skip(!('serviceWorker' in navigator), 'range requests and event streams are left to the browser', async () => {
+    const win = await controlledFrame();
+    await win.fetch('data.json?range', { headers: { range: 'bytes=0-1' } });
+    await win.fetch('data.json?stream', { headers: { accept: 'text/event-stream' } });
+    await win.fetch('data.json');
+    await until(async () => (await cachedUrls()).includes('data.json'), 'the plain one is kept');
+    equal((await cachedUrls()).filter(name => name === 'data.json').length, 1, 'only that one');
+});
 
 test.skip(!('serviceWorker' in navigator), 'images are cache first: a cached one is served from the cache', async () => {
     const win = await controlledFrame();
@@ -167,12 +176,12 @@ test.skip(!('serviceWorker' in navigator), 'images are cache first: a cached one
 
 test.skip(!('serviceWorker' in navigator), 'offline: a cached response, else 503 (an html request gets "Offline")', async () => {
     const win = await controlledFrame();
-    const data = await win.fetch(OFFLINE + 'data.json', { mode: 'no-cors' });
+    const data = await win.fetch('gone.json', OFFLINE);
     equal([data.status, await data.text()], [503, 'Resource unavailable']);
-    const page = await win.fetch(OFFLINE + 'page', { mode: 'no-cors', headers: { accept: 'text/html' } });
+    const page = await win.fetch('gone', { ...OFFLINE, headers: { accept: 'text/html' } });
     equal([page.status, await page.text()], [503, 'Offline']);
-    await (await caches.open(CACHE)).put(OFFLINE + 'kept.json', new Response('{"kept":1}'));
-    equal(await (await win.fetch(OFFLINE + 'kept.json', { mode: 'no-cors' })).text(), '{"kept":1}', 'network first, then the cache');
+    await (await caches.open(CACHE)).put(SCOPE + 'kept.json', new Response('{"kept":1}'));
+    equal(await (await win.fetch('kept.json', OFFLINE)).text(), '{"kept":1}', 'network first, then the cache');
 });
 
 test.skip(!('serviceWorker' in navigator), 'activate removes old versions of its caches, CLEAR_CACHE all of them', async () => {
@@ -193,7 +202,7 @@ test.skip(!('serviceWorker' in navigator), 'scripts and styles are kept; a respo
     for (const url of Object.values(files)) equal((await win.fetch(url)).status, 200, url);
     await until(async () => (await cachedUrls()).includes('base.css') && (await cachedUrls()).includes('serviceWorker.js'), 'script and style kept');
     truthy(!(await cachedUrls()).includes('highlight.min.js'), 'too large to keep');
-    equal((await win.fetch(OFFLINE + 'app.js', { mode: 'no-cors' })).status, 503, 'a script offline and not cached: 503');
+    equal((await win.fetch('gone.js', OFFLINE)).status, 503, 'a script offline and not cached: 503');
 });
 
 test.skip(!('serviceWorker' in navigator), 'SKIP_WAITING is answered without harm when nothing waits', async () => {
@@ -221,7 +230,7 @@ test.skip(!('serviceWorker' in navigator), 'an api call is network first (a 404 
     const win = await controlledFrame();
     equal((await win.fetch(new URL('/api/u2-test', location.origin))).status, 404, 'the network answer, not kept');
     truthy(!(await cachedUrls()).includes('u2-test'));
-    const image = await win.fetch(OFFLINE + 'logo.png', { mode: 'no-cors' });
+    const image = await win.fetch('gone.png', OFFLINE);
     equal([image.status, await image.text()], [503, 'Resource unavailable']);
 });
 

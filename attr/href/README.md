@@ -30,7 +30,7 @@ customAttributes.define("u2-href", href);
 This attribute allows you to turn any element into a link by simply adding the `u2-href` attribute to it.
 `Ctrl + click` will open the link in a new tab.
 Clicks on interactive elements inside the pseudo-link element prevent the link from being opened.
-XSS attacks are prevented by disallowing the `javascript:` protocol.
+Relative urls and the protocols `http:`, `https:`, `mailto:` and `tel:` are followed, any other (`javascript:`, `data:`, app schemes …) is ignored.
 
 ## Note
 

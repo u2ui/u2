@@ -78,7 +78,7 @@ function serve() {
         try {
             const file = (await stat(path)).isDirectory() ? join(path, 'index.html') : path;
             const body = await readFile(file);
-            res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
+            res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
             res.end(req.method === 'HEAD' ? undefined : body);
         } catch { res.writeHead(404).end(); }
     });

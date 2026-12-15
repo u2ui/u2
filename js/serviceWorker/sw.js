@@ -56,15 +56,13 @@ async function cleanupOldCaches() {
 // ============================================================
 
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || !isHttpRequest(e.request)) return;
-  const assetType = getAssetType(e.request.url);
+  const { method, url, headers } = e.request;
+  if (method !== 'GET' || new URL(url).origin !== location.origin) return;
+  if (headers.has('range') || headers.get('accept') === 'text/event-stream') return; // partial or endless: left to the browser
+  const assetType = getAssetType(url);
   const strategy = CONFIG.cacheStrategies[assetType]?.mode || 'network-first';
-  e.respondWith(handleFetch(e.request, strategy, assetType, e.preloadResponse));
+  e.respondWith(handleFetch(e, strategy, assetType));
 });
-
-function isHttpRequest(req) {
-  return new URL(req.url).protocol.startsWith('http');
-}
 
 function getAssetType(url) {
   const path = new URL(url).pathname.toLowerCase();
@@ -74,50 +72,45 @@ function getAssetType(url) {
   return path.startsWith('/api/') ? 'api' : 'html';
 }
 
-async function handleFetch(req, strategy, assetType, preloadRes) {
-  if (strategy === 'cache-first') return cacheFirst(req, assetType, preloadRes);
-  return strategy === 'network-first' ? networkFirst(req, assetType, preloadRes) : fetchWithFallback(req);
+async function handleFetch(e, strategy, assetType) {
+  if (strategy === 'cache-first') return cacheFirst(e, assetType);
+  return strategy === 'network-first' ? networkFirst(e) : fetchWithFallback(e.request);
 }
 
 // ============================================================
 // CACHE STRATEGIES
 // ============================================================
 
-async function cacheFirst(req, assetType, preloadRes) {
+async function cacheFirst(e, assetType) {
+  const req = e.request;
   // 1. Try cache (if not expired)
   const cached = await caches.match(req);
   if (cached && !isCacheExpired(cached, assetType)) return cached;
   
   // todo x: never runs: a preload exists only for navigations, and those are html = network first
   // 2. Try preload
-  const preloaded = await preloadRes;
+  const preloaded = await e.preloadResponse;
   if (preloaded) {
-    await saveToCache(req, preloaded.clone());
+    e.waitUntil(saveToCache(req, preloaded.clone()));
     return preloaded;
   }
   
   // 3. Fetch from network
   try {
     const res = await fetch(req);
-    if (res?.ok) await saveToCache(req, res.clone());
+    if (res?.ok) e.waitUntil(saveToCache(req, res.clone())); // in the background: the page gets its answer at once
     return res;
   } catch (err) {
     return cached || getOfflineFallback(req);
   }
 }
 
-async function networkFirst(req, assetType, preloadRes) {
-  // 1. Try preload
-  const preloaded = await preloadRes;
-  if (preloaded) {
-    if (preloaded.ok) await saveToCache(req, preloaded.clone());
-    return preloaded;
-  }
-  
-  // 2. Fetch from network
+async function networkFirst(e) {
+  const req = e.request;
   try {
-    const res = await fetch(req);
-    if (res?.ok) await saveToCache(req, res.clone());
+    // 1. Try preload (rejects when offline), 2. Fetch from network
+    const res = await e.preloadResponse || await fetch(req);
+    if (res?.ok) e.waitUntil(saveToCache(req, res.clone())); // in the background: the page gets its answer at once
     return res;
   } catch (err) {
     // 3. Fallback to cache
@@ -149,7 +142,7 @@ async function saveToCache(req, res) {
 }
 
 function isValidResponse(res) {
-  return res?.status === 200 && res.type === 'basic';
+  return res?.status === 200 && res.type === 'basic' && !/no-store/i.test(res.headers.get('cache-control'));
 }
 
 async function isResponseTooLarge(res) {
