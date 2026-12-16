@@ -115,7 +115,7 @@ Changing a module: run its browser tests, `node u2/tools/test.mjs <name>` (all: 
 
 ## Feedback
 
-Gaps, bugs or friction found while using u2 go to `u2/docs/feedback.md`, with a link to where they were found. Already listed: add the location (upvote).
+Gaps, bugs or friction found while using u2 go to `u2/docs/feedback/` (`issues.md`, `performance.md`, `a11y.md`, `security.md`, `ideas.md`), with a link to where they were found. Already listed: add the location (upvote).
 
 ## Installation
 
