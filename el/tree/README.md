@@ -1,5 +1,5 @@
 # &lt;u2-tree&gt; - element
-Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`
+Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`; `draggable` (DnD), `tristate` (checkbox tree)
 
 ## Features
 
