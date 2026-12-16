@@ -1,5 +1,5 @@
 # [u2-ambience] - attribute
-Reads the colors of an image inside and shares them as custom properties
+Shares the colors of the visible image inside as `--u2-ambience-1..5` and `-accent`. `u2-ambience=".selector"` picks the source
 
 ## Features
 

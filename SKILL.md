@@ -95,6 +95,7 @@ https://github.com/u2ui/u2
 **`js/`** - JavaScript ES modules
 
 - **contextmenu** - context menus, simple and highly customisable
+- **customAttribute** - Custom attributes, defined like custom elements (beta) *(beta)*
 - **dialog** - alert, prompt, confirm but async
 - **drag**
 - **loading**
@@ -129,6 +130,15 @@ Gaps, bugs or friction found while using u2 go to `u2/docs/feedback/` (`issues.m
 <script type=module>
 import U2Time from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/el/time/time.js";
 customElements.define("u2-time", U2Time);
+</script>
+```
+
+**One attribute without auto.js:** the file only exports its definition, define it yourself (plus its css, if it has one):
+```html
+<script type=module>
+import { customAttributes } from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/js/customAttribute/customAttribute.js";
+import confirm from "https://cdn.jsdelivr.net/gh/u2ui/u2@main/attr/confirm/confirm.js";
+customAttributes.define("u2-confirm", confirm);
 </script>
 ```
 

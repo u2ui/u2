@@ -75,6 +75,10 @@ function generateSkillContent(repos) {
 
         Changing a module: run its browser tests, \`node u2/tools/test.mjs <name>\` (all: \`npm test\`, headless Chrome and Firefox). Tests live in \`{category}/{name}/tests/{name}.test.js\` (harness: \`u2/tests/harness.js\`, see \`u2/tests/README.md\`); known bugs are \`test.todo\`.
 
+        ## Feedback
+
+        Gaps, bugs or friction found while using u2 go to \`u2/docs/feedback/\` (\`issues.md\`, \`performance.md\`, \`a11y.md\`, \`security.md\`, \`ideas.md\`), with a link to where they were found. Already listed: add the location (upvote).
+
         ## Installation
 
         **Prototyping (auto-loads all):**
