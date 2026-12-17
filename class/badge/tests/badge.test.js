@@ -6,7 +6,7 @@ const style = html => getComputedStyle(fixture(html));
 test('a pill: centered content, rounded, at least as wide as high', () => {
     const el = fixture('<span class=u2-badge>3</span>');
     const s = getComputedStyle(el);
-    equal([s.display, s.justifyContent, s.alignItems], ['inline-flex', 'center', 'center']);
+    equal([s.display, s.alignContent, s.textAlign], ['inline-block', 'center', 'center']);
     truthy(el.offsetWidth >= el.offsetHeight - 1, 'a single digit is a circle');
 });
 

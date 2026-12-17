@@ -2,27 +2,25 @@
     background-color:var(--color, CanvasText);
     color:var(--color-bg, Canvas);
 
-    display:inline-flex;
+    display:inline-block;
+    align-content: center;
+    text-box: trim-both cap alphabetic;
     border-radius:1em;
     line-height: var(--line-height);
     --line-height:1.1;
     font-weight:normal;
 
     min-width:  1.6em;
-    min-height: 1.6em;
-    padding-inline: .6em;
-    padding-block: .25em;
-    justify-content: center;
-    align-items: center;
+    min-width: calc(1cap + .74em);
+    padding-inline: .55em;
+    padding-block: .37em;
     text-align: center;
-
     box-sizing: border-box;
-
+    /* todo: consider :not(sup, sub) { vertical-align: center; } once widely supported */
 }
 
 .u2-badge:empty {
-    min-width:  .6em;
-    min-height: .6em;
+    min-width:  .7em;
+    min-height: .7em;
     padding:0;
-    /* margin-left:-.1em; */
 }
