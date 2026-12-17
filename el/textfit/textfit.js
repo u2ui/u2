@@ -15,7 +15,7 @@ slot {
 export default class U2Textfit extends HTMLElement {
     static #ro = new ResizeObserver(entries => {
         for (const { target: el, contentBoxSize } of entries) {
-            const w = contentBoxSize?.[0]?.inlineSize ?? el.clientWidth;
+            const w = contentBoxSize[0].inlineSize;
             const d = w - el.#width;
             if (Math.abs(d) < .5) continue;
             const now = performance.now();
@@ -29,11 +29,10 @@ export default class U2Textfit extends HTMLElement {
     });
 
     #raf = 0;
-    #width = -1;
+    #width = 0;
     #flips = 0;
     #lastDelta = 0;
     #lastResize = 0;
-    #prev;
     #slot;
     #mo;
 
@@ -47,7 +46,7 @@ export default class U2Textfit extends HTMLElement {
 
     connectedCallback() {
         if (document.readyState !== 'complete') addEventListener('load', this.schedule, { once: true });
-        document.fonts?.addEventListener('loadingdone', this.schedule);
+        document.fonts.addEventListener('loadingdone', this.schedule);
         U2Textfit.#ro.observe(this);
         this.#mo.observe(this, { characterData: true, childList: true, subtree: true });
         this.render();
@@ -55,13 +54,9 @@ export default class U2Textfit extends HTMLElement {
 
     disconnectedCallback() {
         removeEventListener('load', this.schedule);
-        document.fonts?.removeEventListener('loadingdone', this.schedule);
+        document.fonts.removeEventListener('loadingdone', this.schedule);
         U2Textfit.#ro.unobserve(this);
         this.#mo.disconnect();
-        cancelAnimationFrame(this.#raf);
-        this.#width = -1;
-        this.#raf = this.#flips = this.#lastDelta = 0;
-        this.#prev = null;
     }
 
     schedule = () => {
@@ -72,30 +67,37 @@ export default class U2Textfit extends HTMLElement {
     };
 
     render() {
-        if (!this.isConnected) return;
+        const width = this.#width = this.clientWidth;
+        if (!width) return; // hidden or removed
         const style = getComputedStyle(this);
-        const clientW = this.clientWidth;
-        const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
-        const curFs = parseFloat(style.fontSize) || 0;
+        const read = () => ['paddingLeft', 'paddingRight', 'letterSpacing', 'wordSpacing'].map(p => parseFloat(style[p]) || 0);
 
-        let pEm = 0;
-        if (this.#prev && Math.abs(clientW - this.#prev[2]) < 1) {
-            const dFs = curFs - this.#prev[0];
-            const dPad = pad - this.#prev[1];
-            if (Math.abs(dFs) > .5 && dPad * dFs > 0) pEm = dPad / dFs; // padding depends on em
-        }
-        const avail = clientW - (pad - pEm * curFs);
-        if (!(avail > 0)) return;
-        this.#width = Math.max(0, clientW - pad);
-        this.#prev = [curFs, pad, clientW];
+        // fixed lengths stay, em lengths grow with the font: reading at 0 and 100px tells them apart
+        const probe = this.animate({ fontSize: ['0px', '100px'] }, { duration: 1, fill: 'both' });
+        probe.pause();
+        const [l0, r0, letter0, word0] = read();
+        probe.currentTime = 1;
+        const [l, r, letter, word] = read();
+        probe.cancel();
 
         c2d ??= Object.assign(document.createElement('canvas').getContext('2d'), { direction: 'ltr' });
         c2d.font = `${style.fontStyle} ${style.fontWeight} 100px ${style.fontFamily}`;
-        const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = c2d.measureText(this.innerText);
-        if (!(right + left > 0)) return;
+        c2d.fontVariantCaps = style.fontVariantCaps;
+        const measure = (letter, word) => {
+            c2d.letterSpacing = letter + 'px';
+            c2d.wordSpacing = word + 'px';
+            const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = c2d.measureText(this.innerText);
+            return [left, left + right];
+        };
+        const [left, ink] = measure(letter - letter0, word - word0);
+        const fixed = measure(letter, word)[1] - ink;
+        const space = width - l0 - r0;
+        const pad = l + r - l0 - r0;
+        const fontSize = (space - fixed) / (ink + pad) * 100;
+        if (!(ink > 0 && fontSize > 0)) return; // empty or no space
 
+        this.#width = space - pad * fontSize / 100;
         this.#slot.style.marginLeft = left / 100 + 'em';
-        this.style.setProperty('--js-font-size', avail / ((right + left) / 100 + pEm) + 'px');
+        this.style.setProperty('--js-font-size', fontSize + 'px');
     }
 }
-

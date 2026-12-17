@@ -15,6 +15,11 @@ u2-textfit {
 }
 ```
 
+`letter-spacing`, `word-spacing`, `font-variant-caps` and horizontal padding are taken into account, in fixed and in `em` units.
+
+Limits: the text is measured as a single line in the font of the element itself.
+Children with their own font or size may overflow, and text with `<br>` gets smaller than necessary.
+
 ## Install
 
 ```html
