@@ -17,10 +17,74 @@
 <body>
 
     <section>
-
+        <h2>Stacked (editable)</h2>
         <div style="max-width:10rem; margin:auto; background-color:#eee; padding:1em">
             <u2-textfit contenteditable>CSS IS</u2-textfit>
             <u2-textfit contenteditable style="font-weight:bold">AWESOME</u2-textfit>
         </div>
+    </section>
 
+    <section>
+        <h2>Aligned with image</h2>
+        <div style="display:flex; gap:1rem; align-items:start; max-width:30rem; margin:auto">
+            <img src="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' fill='%23369'/></svg>" width="120" height="120" alt="" style="flex:none">
+            <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:.5rem">
+                <u2-textfit style="background:#eee">FLUSH TOP</u2-textfit>
+                <p style="margin:0">Aligned flush with the top edge of the image without extra half-leading above the headline.</p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>text-box comparison</h2>
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; max-width:36rem; margin:auto; align-items:start">
+            <div style="display:flex; flex-direction:column; gap:.5rem">
+                <small>default (<code>trim-both cap text</code>)</small>
+                <u2-textfit style="background:#eee">Äg AWESOME</u2-textfit>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:.5rem">
+                <small><code>trim-both cap alphabetic</code></small>
+                <u2-textfit style="background:#eee; text-box:trim-both cap alphabetic">Äg AWESOME</u2-textfit>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:.5rem">
+                <small><code>normal</code></small>
+                <u2-textfit style="background:#eee; text-box:normal">Äg AWESOME</u2-textfit>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>With border &amp; padding</h2>
+        <div style="max-width:24rem; margin:auto; display:flex; flex-direction:column; gap:1rem">
+            <u2-textfit style="background:#eee; border:12px solid #369; padding:1rem 3rem; box-sizing:border-box">BORDER-BOX</u2-textfit>
+            <u2-textfit style="background:#eee; border:12px solid #369; padding:1rem 3rem; box-sizing:content-box">CONTENT-BOX</u2-textfit>
+        </div>
+    </section>
+
+    <section>
+        <h2>Edge cases (display &amp; em-padding loop)</h2>
+        <div style="max-width:24rem; margin:auto; display:flex; flex-direction:column; gap:1rem">
+            <div>
+                <small><code>display: inline-block; width: 14rem</code></small><br>
+                <u2-textfit style="display:inline-block; width:14rem; background:#eee">INLINE-BLOCK</u2-textfit>
+            </div>
+            <div>
+                <small><code>padding-inline: .4em; box-sizing: border-box</code> (em-padding oscillation)</small>
+                <u2-textfit style="width:15rem; box-sizing:border-box; padding-inline:.4em; background:#eee">HI</u2-textfit>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>Programmatic text change &amp; resize</h2>
+        <div style="max-width:24rem; margin:auto; display:flex; flex-direction:column; gap:.5rem">
+            <div style="resize:horizontal; overflow:hidden; width:100%; min-width:8rem; border:1px dashed #999; padding:.5rem">
+                <u2-textfit id="dyn" style="background:#eee">SHORT</u2-textfit>
+            </div>
+            <div>
+                <button onclick="dyn.textContent='SHORT'">Short</button>
+                <button onclick="dyn.textContent='MUCH LONGER TEXT'">Longer</button>
+                <button onclick="dyn.textContent=''">Empty</button>
+            </div>
+        </div>
     </section>

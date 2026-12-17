@@ -1,77 +1,101 @@
 let c2d;
-const throttle = (func, ms) => {
-    let timeOut;
-    return (...args) => {
-        if (timeOut) return;
-        timeOut = setTimeout(()=>{
-            requestAnimationFrame(()=>{
-                func(...args);
-                timeOut = null;
-            });
-        }, ms);
-    }
+const sheet = new CSSStyleSheet();
+sheet.replaceSync(`
+:host {
+    isolation: isolate;
+    contain: inline-size;
+    display: block;
+    max-width: 100%;
 }
+slot {
+    display: block;
+}
+`);
 
 export default class U2Textfit extends HTMLElement {
+    static #ro = new ResizeObserver(entries => {
+        for (const { target: el, contentBoxSize } of entries) {
+            const w = contentBoxSize?.[0]?.inlineSize ?? el.clientWidth;
+            const d = w - el.#width;
+            if (Math.abs(d) < .5) continue;
+            const now = performance.now();
+            el.#flips = now - el.#lastResize < 150 && d * el.#lastDelta < 0 ? el.#flips + 1 : 0;
+            if (el.#flips > 3) continue; // stop oscillating feedback loops
+            el.#lastResize = now;
+            el.#lastDelta = d;
+            el.#width = w;
+            el.schedule();
+        }
+    });
+
+    #raf = 0;
+    #width = -1;
+    #flips = 0;
+    #lastDelta = 0;
+    #lastResize = 0;
+    #prev;
+    #slot;
+    #mo;
+
     constructor() {
         super();
-        let shadowRoot = this.attachShadow({ mode: 'open' });
-        shadowRoot.innerHTML = `
-        <style>
-        :host {
-            isolation:isolate;
-            contain: inline-size;
-            display:block;
-            max-width: 100%;
-        }
-        slot {
-            display:block;
-        }
-        </style>
-        <slot></slot>
-        `;
-        this.slotEl = shadowRoot.querySelector('slot');
-
-        this.render = throttle(this.render.bind(this), 20);
-        //this.render = this.render.bind(this);
-
-        this.addEventListener('input',this.render); // contenteditable
-        this._rObserver = new ResizeObserver(this.render);  // todo? render can in turn trigger the observer, should we intercept that?
+        const root = this.attachShadow({ mode: 'open' });
+        root.adoptedStyleSheets = [sheet];
+        root.append(this.#slot = document.createElement('slot'));
+        this.#mo = new MutationObserver(this.schedule);
     }
 
     connectedCallback() {
-        addEventListener('load',this.render); // e.g. font switch
-        document.fonts?.addEventListener('loadingdone', this.render); // a web font loaded later
+        if (document.readyState !== 'complete') addEventListener('load', this.schedule, { once: true });
+        document.fonts?.addEventListener('loadingdone', this.schedule);
+        U2Textfit.#ro.observe(this);
+        this.#mo.observe(this, { characterData: true, childList: true, subtree: true });
         this.render();
-        this._rObserver.observe(this);
     }
+
     disconnectedCallback() {
-        removeEventListener('load',this.render); // e.g. font switch
-        document.fonts?.removeEventListener('loadingdone', this.render);
-        this._rObserver.disconnect();
+        removeEventListener('load', this.schedule);
+        document.fonts?.removeEventListener('loadingdone', this.schedule);
+        U2Textfit.#ro.unobserve(this);
+        this.#mo.disconnect();
+        cancelAnimationFrame(this.#raf);
+        this.#width = -1;
+        this.#raf = this.#flips = this.#lastDelta = 0;
+        this.#prev = null;
     }
 
-    render(){
-        if (!this.isConnected) return; // a throttled call after removal
+    schedule = () => {
+        this.#raf ||= requestAnimationFrame(() => {
+            this.#raf = 0;
+            this.render();
+        });
+    };
+
+    render() {
+        if (!this.isConnected) return;
         const style = getComputedStyle(this);
-        c2d ??= document.createElement('canvas').getContext('2d');
-        c2d.direction = 'ltr';
+        const clientW = this.clientWidth;
+        const pad = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const curFs = parseFloat(style.fontSize) || 0;
+
+        let pEm = 0;
+        if (this.#prev && Math.abs(clientW - this.#prev[2]) < 1) {
+            const dFs = curFs - this.#prev[0];
+            const dPad = pad - this.#prev[1];
+            if (Math.abs(dFs) > .5 && dPad * dFs > 0) pEm = dPad / dFs; // padding depends on em
+        }
+        const avail = clientW - (pad - pEm * curFs);
+        if (!(avail > 0)) return;
+        this.#width = Math.max(0, clientW - pad);
+        this.#prev = [curFs, pad, clientW];
+
+        c2d ??= Object.assign(document.createElement('canvas').getContext('2d'), { direction: 'ltr' });
         c2d.font = `${style.fontStyle} ${style.fontWeight} 100px ${style.fontFamily}`;
-        const {actualBoundingBoxLeft: left, actualBoundingBoxRight: right} = c2d.measureText(this.innerText);
-        //const ascent = measure.actualBoundingBoxAscent;
-        //const descent = measure.actualBoundingBoxDescent;
+        const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = c2d.measureText(this.innerText);
+        if (!(right + left > 0)) return;
 
-//this.style.fontSize = '1px';
-        const space = this.clientWidth; // how wide is the content, with the smallest font-size possible
-//this.style.fontSize = '';
-
-        this.slotEl.style.marginLeft = left/100 + 'em';
-
-        const widthAt100px = right + left;
-        if (!(widthAt100px > 0) || !space) return; // empty or hidden: no Infinity/NaN/0 font-size
-        let fs = (space / widthAt100px) * 100;
-
-        this.style.setProperty('--js-font-size', fs+'px');
+        this.#slot.style.marginLeft = left / 100 + 'em';
+        this.style.setProperty('--js-font-size', avail / ((right + left) / 100 + pEm) + 'px');
     }
 }
 

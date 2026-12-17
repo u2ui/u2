@@ -28,12 +28,67 @@ test('follows its width', async () => {
     await until(() => Math.abs(parseFloat(el.style.getPropertyValue('--js-font-size')) - before / 2) < 2, 'half the width, half the size');
 });
 
-test('editable: typing refits', async () => {
-    const el = fixture('<u2-textfit contenteditable style="width:400px">ab</u2-textfit>');
-    const before = await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')));
+test('programmatic text changes refit without an input event', async () => {
+    const el = fixture('<u2-textfit style="width:400px">ab</u2-textfit>');
+    const before = parseFloat(el.style.getPropertyValue('--js-font-size'));
+    truthy(before > 0, 'fitted synchronously on connect');
     el.textContent = 'abcd';
-    el.dispatchEvent(new Event('input', { bubbles: true }));
     await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')) < before * .7, 'smaller');
+});
+
+test('respects horizontal padding and border', async () => {
+    const root = fixture(
+        '<u2-textfit style="width:400px; box-sizing:border-box; font-family:monospace">Hello</u2-textfit>' +
+        '<u2-textfit style="width:400px; padding-inline:50px; box-sizing:border-box; font-family:monospace">Hello</u2-textfit>' +
+        '<u2-textfit style="width:400px; border:20px solid; padding-inline:30px; box-sizing:border-box; font-family:monospace">Hello</u2-textfit>'
+    ).parentNode;
+    const [plain, padded, bordered] = root.children;
+    const plainFs = await until(() => parseFloat(plain.style.getPropertyValue('--js-font-size')));
+    const paddedFs = await until(() => parseFloat(padded.style.getPropertyValue('--js-font-size')));
+    const borderedFs = await until(() => parseFloat(bordered.style.getPropertyValue('--js-font-size')));
+    near(paddedFs / plainFs, 300 / 400, 'fits 300px content box, not 400px', .02);
+    near(borderedFs / plainFs, 300 / 400, 'excludes border + padding (300px)', .02);
+});
+
+test('em padding converges without oscillating', async () => {
+    const el = fixture('<u2-textfit style="width:240px; box-sizing:border-box; padding-inline:.4em">HI</u2-textfit>');
+    await new Promise(r => setTimeout(r, 120));
+    const fs1 = parseFloat(el.style.getPropertyValue('--js-font-size'));
+    await new Promise(r => setTimeout(r, 120));
+    const fs2 = parseFloat(el.style.getPropertyValue('--js-font-size'));
+    truthy(Math.abs(fs1 - fs2) < .5, `stable font-size (${fs1} vs ${fs2})`);
+    truthy(el.scrollWidth <= el.clientWidth + 2, `does not overflow (${el.scrollWidth} <= ${el.clientWidth})`);
+});
+
+test('empty text does not produce NaN or Infinity and recovers', async () => {
+    const el = fixture('<u2-textfit style="width:400px"></u2-textfit>');
+    truthy(!el.style.getPropertyValue('--js-font-size'), 'stays unset when empty');
+    el.textContent = 'Hello';
+    const fs = await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')));
+    truthy(Number.isFinite(fs) && fs > 0, 'valid font size after text arrives');
+});
+
+test('height change from refit does not re-trigger ResizeObserver loop', async () => {
+    const el = fixture('<u2-textfit style="width:400px">Hello</u2-textfit>');
+    await until(() => parseFloat(el.style.getPropertyValue('--js-font-size')));
+    await new Promise(r => setTimeout(r, 80));
+    let calls = 0;
+    const orig = el.render.bind(el);
+    el.render = () => { calls++; orig(); };
+    el.textContent = 'Hello World';
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(r => setTimeout(r, 80));
+    truthy(calls === 1, `expected 1 render, got ${calls}`);
+});
+
+test('continuous shrinking over many frames keeps refitting', async () => {
+    const el = fixture('<u2-textfit style="width:400px">Hello</u2-textfit>');
+    const startFs = parseFloat(el.style.getPropertyValue('--js-font-size'));
+    for (let w = 380; w >= 200; w -= 20) {
+        el.style.width = w + 'px';
+        await new Promise(r => requestAnimationFrame(r));
+    }
+    await until(() => Math.abs(parseFloat(el.style.getPropertyValue('--js-font-size')) - startFs / 2) < 2, 'reached half size after 10 shrink steps');
 });
 
 /* real input (trusted events, by the runner) */

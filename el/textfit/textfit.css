@@ -1,6 +1,8 @@
 u2-textfit {
-    display:block;
-    white-space:nowrap;
-    font-size:var(--js-font-size);
+    display: block;
     font-size: clamp(11px, var(--js-font-size), 400px);
+    text-box: trim-both cap text;
+}
+u2-textfit:defined {
+    white-space: nowrap;
 }
