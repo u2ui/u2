@@ -67,8 +67,10 @@ export default class U2Textfit extends HTMLElement {
     };
 
     render() {
-        const width = this.#width = this.clientWidth;
+        this.#width = 0; // not fitted: any later width triggers a render
+        const width = this.clientWidth;
         if (!width) return; // hidden or removed
+        const text = this.innerText;
         const style = getComputedStyle(this);
         const read = () => ['paddingLeft', 'paddingRight', 'letterSpacing', 'wordSpacing'].map(p => parseFloat(style[p]) || 0);
 
@@ -86,7 +88,7 @@ export default class U2Textfit extends HTMLElement {
         const measure = (letter, word) => {
             c2d.letterSpacing = letter + 'px';
             c2d.wordSpacing = word + 'px';
-            const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = c2d.measureText(this.innerText);
+            const { actualBoundingBoxLeft: left, actualBoundingBoxRight: right } = c2d.measureText(text);
             return [left, left + right];
         };
         const [left, ink] = measure(letter - letter0, word - word0);

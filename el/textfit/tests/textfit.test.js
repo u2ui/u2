@@ -131,6 +131,14 @@ test('text changed while removed fits once shown again', async () => {
     await until(() => fontSize(el) < before * .6, 'smaller');
 });
 
+test('fits once padding no longer takes all the space', async () => {
+    const el = fixture('<u2-textfit style="width:200px; box-sizing:border-box; padding-left:200px">Hello</u2-textfit>');
+    await new Promise(r => setTimeout(r, 50));
+    truthy(!el.style.getPropertyValue('--js-font-size'), 'no space, no size');
+    el.style.paddingLeft = 0;
+    await until(() => el.style.getPropertyValue('--js-font-size'), 'fitted');
+});
+
 test('measuring does not disturb a font-size transition', async () => {
     const el = fixture('<u2-textfit style="width:400px; transition:font-size 10s linear">Hello</u2-textfit>');
     await new Promise(r => setTimeout(r, 50));
