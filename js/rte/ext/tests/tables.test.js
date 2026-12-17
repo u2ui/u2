@@ -1,7 +1,6 @@
 import {tableTools} from '../tables.js';
-import {Editor} from '../editor.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, Rte} from '../../rte.js';
+import {equal, same, test, truthy, withFixture} from '../../tests/harness.js';
 
 const FIXTURE = '<div contenteditable style="--u2-rte-toolbar:insertTable"><p>text</p>'
     + '<table><tbody><tr><td id=a>a</td><td id=b>b</td></tr><tr><td id=c>c</td><td id=d>d</td></tr>'

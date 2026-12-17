@@ -1,5 +1,4 @@
-import {unstyleCommand} from '../command/unstyle.js';
-import {Unstyle, defaultUnstyleLevels} from '../unstyle/unstyle.js';
+import {defaultUnstyleLevels, Unstyle, unstyleCommand} from '../rte.js';
 
 export function unstyles(levels = defaultUnstyleLevels, {
     name = 'unstyle',

@@ -1,4 +1,4 @@
-import {editingHost} from '../selection/ownership/ownership.js';
+import {editingHost} from '../rte.js';
 
 const STYLE = `
 [data-u2-rte-break-layer] {

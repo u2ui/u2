@@ -1,8 +1,7 @@
 import {editor} from './rte.js';
-import {unstyle} from './src/client/unstyle.js';
+import {unstyle} from './ext/unstyle.js';
 
-export {unstyle, unstyles} from './src/client/unstyle.js';
-export {unstyleCommand} from './src/command/unstyle.js';
-export {Unstyle, defaultUnstyle, defaultUnstyleLevels} from './src/unstyle/unstyle.js';
+export {unstyle, unstyles} from './ext/unstyle.js';
+export {Unstyle, defaultUnstyle, defaultUnstyleLevels, unstyleCommand} from './rte.js';
 
 editor.add(unstyle);

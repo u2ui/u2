@@ -1,7 +1,6 @@
 import {imageTools} from '../images.js';
-import {Editor} from '../editor.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, Rte} from '../../rte.js';
+import {equal, same, test, truthy, withFixture} from '../../tests/harness.js';
 
 const FIXTURE = '<div contenteditable style="--u2-rte-toolbar:imageOriginal">'
     + '<p>text</p><p><img id=a src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width=200 height=100></p></div>';

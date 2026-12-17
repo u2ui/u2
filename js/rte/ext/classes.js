@@ -1,5 +1,4 @@
-import {classMark} from '../mark/standard.js';
-import {valueMark} from '../command/mark.js';
+import {classMark, valueMark} from '../rte.js';
 
 // Optional content-class control. The choices come from the host's `--u2-rte-classes`, so one
 // declaration decides what the control offers, what the sanitizer keeps, and what presentation

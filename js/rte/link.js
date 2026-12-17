@@ -1,8 +1,8 @@
 import {editor} from './rte.js';
-import {link} from './src/client/link.js';
+import {link} from './ext/link.js';
 
-export {link, linkEditor} from './src/client/link.js';
-export {linkHtml} from './src/mark/standard.js';
-export {valueMark} from './src/command/mark.js';
+export {link, linkEditor} from './ext/link.js';
+export {linkHtml} from './rte.js';
+export {valueMark} from './rte.js';
 
 editor.add(link);

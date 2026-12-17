@@ -50,6 +50,8 @@ earlier RTE draft is not a reason to keep a weaker design.
   mutation, selection mapping, input routing, commands, history, sanitizing,
   browser policies, and UI remain separate modules.
 - Later layers depend on public contracts, never private implementation details.
+- `src/` is the kernel every editor loads. Extensions live in `ext/` and import only from `rte.js` and
+  `ext/`; `tests/boundaries.test.js` enforces it.
 - Browser workarounds must be feature-detected, isolated near the affected
   primitive, and covered by a named regression test. Do not branch on user-agent
   strings.

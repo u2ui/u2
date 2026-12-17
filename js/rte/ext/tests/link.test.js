@@ -1,7 +1,6 @@
 import {link, linkEditor} from '../link.js';
-import {Editor} from '../editor.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, throws, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, Rte} from '../../rte.js';
+import {equal, same, test, throws, truthy, withFixture} from '../../tests/harness.js';
 
 test('link editor: validates its fields', () => {
     throws(() => linkEditor({fields: []}), TypeError);

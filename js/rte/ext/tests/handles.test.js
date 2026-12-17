@@ -1,6 +1,6 @@
-import {Chrome} from '../chrome.js';
+import {Chrome} from '../../src/ui/chrome.js';
 import {Handles} from '../handles.js';
-import {equal, same, test, throws, truthy} from '../../../tests/harness.js';
+import {equal, same, test, throws, truthy} from '../../tests/harness.js';
 
 const DESCRIPTORS = [
     {name: 'rowAfter', label: 'Row below', text: '+'},

@@ -170,37 +170,6 @@ an application that wants different chrome builds its own on the commands, which
 is the supported path and always was. `Toolbar` already binds application-owned
 markup for exactly that reason.
 
-## Handles
-
-`Handles` is a set of buttons placed around something, with an optional frame
-drawn behind them. It owns no editor concept: a caller says where each handle
-goes and what pressing one means, so anything with a rectangle can use it —
-inside this engine or outside it.
-
-```js
-const handles = new Handles(chrome.root, {
-    name: 'tables',
-    handles: [{name: 'rowAfter', label: 'Row below', text: '+'}],
-    action: name => …,
-    press: name => …,
-});
-handles.show().place('rowAfter', x, y).disable('rowAfter', false);
-```
-
-Given a shadow root it places itself inside it and registers its stylesheet
-there. Given a document it makes an encapsulated root of its own, so it works
-just as well outside an editor.
-
-Both its listeners are on the containing root rather than the host: an event
-that is not composed never leaves the shadow tree it happened in. Pressing a
-handle prevents its default, because pointing at editor chrome must never move
-the selection it acts on.
-
-The glyph inside a handle is centred with `text-box: trim-both cap alphabetic`,
-which trims the font's leading so a bare `+` or `×` sits on its optical centre
-rather than its metric one. Where that is unsupported the flex centring alone
-still applies.
-
 ## Present or available
 
 Two different questions, answered two different ways:

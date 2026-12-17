@@ -1,8 +1,6 @@
-import {Tables} from '../command/table.js';
-import {inlineUi} from '../config/config.js';
-import {elementOf} from '../selection/ownership/ownership.js';
+import {elementOf, inlineUi, Tables} from '../rte.js';
 import {follows} from './contextual.js';
-import {Handles} from '../ui/handles.js';
+import {Handles} from './handles.js';
 
 
 // Where each handle sits: `axis` picks the edge it lines up with, `at` the

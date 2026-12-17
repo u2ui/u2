@@ -1,8 +1,6 @@
 import {aiView} from '../ai.js';
-import {Editor} from '../editor.js';
-import {NativeSanitizer} from '../../sanitize/native.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, throws, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, NativeSanitizer, Rte} from '../../rte.js';
+import {equal, same, test, throws, truthy, withFixture} from '../../tests/harness.js';
 
 test('ai client module: validates its composition and builds independent modules', () => {
     const request = () => '';
@@ -21,7 +19,7 @@ test('ai client module: asks with the surface content and applies the answer', (
         getSelection().collapse(surface.element.querySelector('p').firstChild, 1);
         surface.core.sync();
         client.toolbar.element.querySelector('[data-command=ai]').click();
-        const dialog = client.chrome.root.getElementById('ai');
+        const dialog = await appears(() => client.chrome.root.querySelector('#ai[open]'));
         truthy(dialog.open);
         equal(dialog.querySelector('.pane div').innerHTML, '<p>one</p>\n<p>two</p>');
 
@@ -50,7 +48,7 @@ test('ai client module: an answer is sanitized before it is shown', () => withAi
         getSelection().collapse(surface.element.querySelector('p').firstChild, 1);
         surface.core.sync();
         client.toolbar.element.querySelector('[data-command=ai]').click();
-        const dialog = client.chrome.root.getElementById('ai');
+        const dialog = await appears(() => client.chrome.root.querySelector('#ai[open]'));
         answer.value = '<p onclick="alert(1)">safe</p><img src="x" onerror="alert(2)"><script>alert(3)<\/script>';
         dialog.querySelector('[name=prompt]').value = 'go';
         dialog.querySelector('button[type=button]').click();
@@ -71,7 +69,7 @@ test('ai client module: cancelling leaves the surface untouched', () => withAi(
         getSelection().collapse(text, 2);
         surface.core.sync();
         client.toolbar.element.querySelector('[data-command=ai]').click();
-        const dialog = client.chrome.root.getElementById('ai');
+        const dialog = await appears(() => client.chrome.root.querySelector('#ai[open]'));
         answer.value = '<h2>edited</h2>';
         dialog.querySelector('[name=prompt]').value = 'shorten';
         dialog.querySelector('button[type=button]').click();
@@ -90,7 +88,7 @@ test('ai client module: escape closes without emptying the field', () => withAi(
         getSelection().collapse(surface.element.querySelector('p').firstChild, 1);
         surface.core.sync();
         client.toolbar.element.querySelector('[data-command=ai]').click();
-        const dialog = client.chrome.root.getElementById('ai');
+        const dialog = await appears(() => client.chrome.root.querySelector('#ai[open]'));
         const closed = closes(dialog);
         dialog.close(); // what escape does: no return value at all
         await closed;
@@ -103,7 +101,7 @@ test('ai client module: a failing request is reported instead of thrown', () => 
         getSelection().collapse(surface.element.querySelector('p').firstChild, 1);
         surface.core.sync();
         client.toolbar.element.querySelector('[data-command=ai]').click();
-        const dialog = client.chrome.root.getElementById('ai');
+        const dialog = await appears(() => client.chrome.root.querySelector('#ai[open]'));
         answer.fail = new Error('no model');
         dialog.querySelector('[name=prompt]').value = 'shorten';
         dialog.querySelector('button[type=button]').click();
@@ -125,7 +123,7 @@ test('ai client module: the diff pane is optional and follows edits to the answe
         getSelection().collapse(surface.element.querySelector('p').firstChild, 1);
         surface.core.sync();
         client.toolbar.element.querySelector('[data-command=ai]').click();
-        const dialog = client.chrome.root.getElementById('ai');
+        const dialog = await appears(() => client.chrome.root.querySelector('#ai[open]'));
         equal(dialog.querySelectorAll('.pane').length, 3);
 
         answer.value = '<p>changed</p>';
@@ -146,13 +144,26 @@ test('ai client module: the diff pane is optional and follows edits to the answe
     {diff: true},
 ));
 
+test('ai client module: a surface that is gone before the dialog has loaded opens nothing', () => withAi(
+    async ({client, core, surface}) => {
+        getSelection().collapse(surface.element.querySelector('p').firstChild, 1);
+        core.sync();
+        client.toolbar.element.querySelector('[data-command=ai]').click();
+        core.delete(surface);
+        await import('../ai-dialog.js');
+        await new Promise(resolve => setTimeout(resolve));
+        equal(client.chrome.root.querySelector('#ai'), null);
+    }
+));
+
 // close() queues its close event on the DOM manipulation task source, which is not ordered against
 // timers. Waiting for the event itself is the only deterministic way to observe what closing did.
 function closes(dialog) {
     return new Promise(resolve => dialog.addEventListener('close', () => resolve(), {once: true}));
 }
 
-// The alert's module loads on the first failure, so it shows up after some tasks, not microtasks.
+// The dialog and the alert are modules loaded on first use, so they show up after some tasks, not
+// microtasks.
 async function appears(find, tries = 100) {
     for (let i = 0; i < tries && !find(); i++) await new Promise(resolve => setTimeout(resolve, 10));
     return find();

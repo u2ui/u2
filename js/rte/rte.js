@@ -42,6 +42,7 @@ export {createHtmlModel, htmlModel} from './src/model/html/html-model.js';
 export {RepairPlanner} from './src/normalize/repair/repair-planner.js';
 export {RepairExecutor} from './src/normalize/execute/repair-executor.js';
 export {Normalizer} from './src/normalize/normalizer/normalizer.js';
+export {editingHost, elementOf} from './src/selection/ownership/ownership.js';
 export {EditRange} from './src/selection/range/edit-range.js';
 export {PointMap} from './src/selection/map/point-map.js';
 export {SelectionSnapshot} from './src/selection/snapshot.js';
@@ -51,6 +52,7 @@ export {SanitizePolicy, sanitizeDefaults, sanitizePolicy} from './src/sanitize/p
 export {Source} from './src/source/source.js';
 export {Surface} from './src/surface/surface.js';
 export {Transaction} from './src/transaction/transaction.js';
+export {panelGap, place} from './src/ui/place.js';
 export {Toolbar} from './src/ui/toolbar.js';
 export {Unstyle, defaultUnstyle, defaultUnstyleLevels} from './src/unstyle/unstyle.js';
 

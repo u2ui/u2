@@ -1,7 +1,7 @@
-import {classes} from './src/client/classes.js';
+import {classes} from './ext/classes.js';
 import {editor} from './rte.js';
 
-export {classes, classStyles} from './src/client/classes.js';
-export {classMark} from './src/mark/standard.js';
+export {classes, classStyles} from './ext/classes.js';
+export {classMark} from './rte.js';
 
 editor.add(classes);

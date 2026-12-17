@@ -82,10 +82,12 @@ consumer observes one coherent change.
 
 ## Structure
 
-Production responsibilities live under `src/`. Each one keeps its implementation,
-tests, and README together so its local contract remains visible beside the
-code. The root contains only the public entry point and project-wide clients,
-tests, and documentation.
+Every editor needs all of `src/`, the kernel; `rte.js` is its only way out. What
+an editor can do without lives in `ext/` and imports from `rte.js`, never from
+`src/`. Each responsibility keeps its implementation, tests, and README together
+so its local contract remains visible beside the code. The root contains the
+public entries: `rte.js`, and one file per extension that adds it with its
+defaults.
 
 ```text
 rte/
@@ -100,7 +102,8 @@ rte/
 ├── source.js              Optional HTML source view module and entry
 ├── tables.js              Optional table structure module and entry
 ├── unstyle.js             Optional staged remove-format module and entry
-├── src/                   Production responsibilities
+├── ext/                   The extensions themselves, to be set up by the application
+├── src/                   The kernel
 │   ├── browser/           Isolated native browser policies and fallbacks
 │   ├── client/            Lazy batteries-included editor wiring and defaults
 │   ├── command/           Registry, Enter/delete, structure, and range marks
@@ -117,7 +120,7 @@ rte/
 │   ├── surface/           State of one editable host
 │   ├── transaction/       Atomic editing changes and dirty scopes
 │   ├── unstyle/           Shared selection and external presentation policy
-│   └── ui/                Editor chrome: toolbar, handles, placement, caret
+│   └── ui/                Editor chrome: toolbar, placement, selection highlight
 ├── docs/                  Project-wide guides
 ├── playground/            Visual normalization, input, and mark inspection
 └── tests/                 Shared harness and cross-module browser cases

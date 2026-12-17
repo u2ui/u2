@@ -1,7 +1,7 @@
 import {editor} from './rte.js';
-import {images} from './src/client/images.js';
+import {images} from './ext/images.js';
 
-export {images, imageTools} from './src/client/images.js';
-export {elementAttributes, selectedElement} from './src/command/element.js';
+export {images, imageTools} from './ext/images.js';
+export {elementAttributes, selectedElement} from './rte.js';
 
 editor.add(images);

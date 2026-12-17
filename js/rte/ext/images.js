@@ -1,9 +1,7 @@
-import {elementAttributes, selectedElement} from '../command/element.js';
-import {inlineUi} from '../config/config.js';
-import {caretAfter} from '../ui/caret.js';
+import {elementAttributes, inlineUi, panelGap, place, selectedElement} from '../rte.js';
+import {caretAfter} from './caret.js';
 import {follows} from './contextual.js';
-import {Handles} from '../ui/handles.js';
-import {panelGap, place} from '../ui/place.js';
+import {Handles} from './handles.js';
 
 const STYLE = `
 #image {

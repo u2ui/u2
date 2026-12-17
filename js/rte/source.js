@@ -1,8 +1,8 @@
 import {editor} from './rte.js';
-import {sourceView} from './src/client/source.js';
+import {sourceView} from './ext/source.js';
 
-export {sourceView} from './src/client/source.js';
-export {Source} from './src/source/source.js';
+export {sourceView} from './ext/source.js';
+export {Source} from './rte.js';
 
 // Syntax highlighting is an enhancement: the dialog wraps its text area in
 // <u2-code> and works without it. This entry loads that element on first use,

@@ -1,7 +1,6 @@
 import {breakMarks, breaks} from '../breaks.js';
-import {Editor} from '../editor.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, Rte} from '../../rte.js';
+import {equal, same, test, truthy, withFixture} from '../../tests/harness.js';
 
 test('visible breaks extension: CSS default and toolbar toggle are view-only', () => withFixture(
     '<div contenteditable style="--u2-rte-show-breaks:true; --u2-rte-toolbar:breaks"><p>one<br>two</p></div>', root => {

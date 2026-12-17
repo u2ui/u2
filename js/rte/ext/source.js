@@ -1,4 +1,4 @@
-import {Source} from '../source/source.js';
+import {Source} from '../rte.js';
 
 const STYLE = `
 #source {

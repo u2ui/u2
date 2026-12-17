@@ -1,7 +1,7 @@
 import {editor} from './rte.js';
-import {blocks} from './src/client/blocks.js';
+import {blocks} from './ext/blocks.js';
 
-export {blocks, blockStyles, defaultBlockStyles} from './src/client/blocks.js';
-export {BlockStyles} from './src/command/block-style.js';
+export {blocks, blockStyles, defaultBlockStyles} from './ext/blocks.js';
+export {BlockStyles} from './rte.js';
 
 editor.add(blocks);

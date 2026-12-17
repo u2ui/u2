@@ -1,4 +1,4 @@
-import {BlockStyles} from '../command/block-style.js';
+import {BlockStyles} from '../rte.js';
 
 export const defaultBlockStyles = Object.freeze([
     Object.freeze({name: 'paragraph', label: 'Paragraph', selector: 'p', tag: 'p'}),

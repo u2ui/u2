@@ -1,7 +1,6 @@
 import {blocks, blockStyles, defaultBlockStyles} from '../blocks.js';
-import {Editor} from '../editor.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, throws, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, Rte} from '../../rte.js';
+import {equal, same, test, throws, truthy, withFixture} from '../../tests/harness.js';
 
 test('block styles client module: binds mixed values and configurable custom styles', () => withFixture(
     '<div contenteditable style="--u2-rte-toolbar:block"><h1>one</h1><p class=keep>two</p></div>', root => {

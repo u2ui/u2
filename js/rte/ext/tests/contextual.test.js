@@ -1,6 +1,6 @@
 import {follows} from '../contextual.js';
-import {Rte} from '../../core/core.js';
-import {equal, test, withFixture} from '../../../tests/harness.js';
+import {Rte} from '../../rte.js';
+import {equal, test, withFixture} from '../../tests/harness.js';
 
 // A selection is not a session: engines leave one inside an editable nobody focused, and the core
 // captures it before deciding that no session follows. Contextual UI belongs to the session.

@@ -1,6 +1,6 @@
 import {caretAfter} from '../caret.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, truthy, withFixture} from '../../../tests/harness.js';
+import {Rte} from '../../rte.js';
+import {equal, same, test, truthy, withFixture} from '../../tests/harness.js';
 
 // Where a contextual UI hands the caret back: after what it was about to change,
 // so whoever just named an image or made a link can keep writing.

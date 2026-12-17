@@ -1,10 +1,6 @@
-import {inlineUi} from '../config/config.js';
-import {rangeRect} from '../browser/range-rect.js';
-import {linkHtml} from '../mark/standard.js';
-import {caretAfter, caretAfterRange} from '../ui/caret.js';
+import {inlineUi, linkHtml, panelGap, place, rangeRect, valueMark} from '../rte.js';
+import {caretAfter, caretAfterRange} from './caret.js';
 import {follows} from './contextual.js';
-import {panelGap, place} from '../ui/place.js';
-import {valueMark} from '../command/mark.js';
 
 const STYLE = `
 #link {

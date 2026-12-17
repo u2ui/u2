@@ -1,7 +1,6 @@
 import {classStyles} from '../classes.js';
-import {Editor} from '../editor.js';
-import {Rte} from '../../core/core.js';
-import {equal, test, throws, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, Rte} from '../../rte.js';
+import {equal, test, throws, truthy, withFixture} from '../../tests/harness.js';
 
 const STYLES = '--u2-rte-toolbar: style; --u2-rte-classes: brandColor, highlight, red';
 

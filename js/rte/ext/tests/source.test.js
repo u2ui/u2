@@ -1,8 +1,6 @@
 import {sourceView} from '../source.js';
-import {Editor} from '../editor.js';
-import {NativeSanitizer} from '../../sanitize/native.js';
-import {Rte} from '../../core/core.js';
-import {equal, same, test, throws, truthy, withFixture} from '../../../tests/harness.js';
+import {Editor, NativeSanitizer, Rte} from '../../rte.js';
+import {equal, same, test, throws, truthy, withFixture} from '../../tests/harness.js';
 
 test('source client module: opens a modal dialog on the current content', () => withSource(
     async ({client, surface, document: owner}) => {
