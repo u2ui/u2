@@ -128,7 +128,7 @@ async function chrome(bin) {
         { stdio: 'ignore', env: { ...process.env, LANG: LOCALE.replace('-', '_') + '.UTF-8', LANGUAGE: LOCALE, TZ } });
     const portFile = join(dir, 'DevToolsActivePort');
     for (let i = 0; !existsSync(portFile) || !readFileSync(portFile, 'utf8').includes('\n'); i++) {
-        if (i > 200) throw new Error('chrome did not start');
+        if (i > 600) throw new Error('chrome did not start'); // 30 s: a cold CI runner can take over 10
         await sleep(50);
     }
     const port = readFileSync(portFile, 'utf8').split('\n')[0];
