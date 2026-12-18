@@ -1,7 +1,8 @@
 const css = `
 :host { display:block; }
 :host([role=tree]) { --indent:1rem; }
-:host(:not([aria-expanded=true])) [part=children] { display:none; }
+[part=row][hidden],
+:host(:not([aria-expanded=true])) [part=children][role=group] { display:none; }
 :host([aria-expanded=true]) .arrow::after { content:'▾' }
 :host(:not([aria-expanded])) .arrow { opacity:0; }
 :host([aria-expanded=true][aria-busy=true]) .arrow::after {
@@ -46,6 +47,8 @@ export default class U2Tree extends HTMLElement {
         if (name === 'tristate' && this.hasAttribute(name)) this._tristate ??= import('./ext/tristate.js').then(({tristate}) => tristate(this));
     }
 
+    #content;
+    #children;
     constructor() {
         super();
         const shadow = this.attachShadow({mode: 'open', delegatesFocus: true});
@@ -59,45 +62,84 @@ export default class U2Tree extends HTMLElement {
         <slot part=children name=children role=group></slot>`
 
         this.row = shadow.querySelector('[part=row]');
+        this.#content = shadow.querySelector('[part=content]');
+        this.#children = shadow.querySelector('[part=children]');
 
         this.addEventListener('click',e=>{
-            if (e.target !== this) return;
+            if (e.target !== this || this.row.hidden) return;
             if (!getSelection()?.isCollapsed) return;
             this.toggleExpand();
-            this.activeElement = this;
+            this.setFocus();
             this._select();
         });
         this.addEventListener('keydown',e=>{
-            if (e.target !== this) return;
-            let fn = {
-                ArrowUp:    ()=> this.prevFocusable()?.setFocus?.(),
-                ArrowDown:  ()=> this.nextFocusable()?.setFocus(),
-                ArrowRight: ()=> !this.isExpanded() ? this.toggleExpand(true) : this.nextFocusable()?.setFocus(),
-                ArrowLeft:  ()=> this.isExpanded() ? this.toggleExpand(false) : this.parentNode.setFocus?.(),
-                Enter:      ()=> this._select(), // expand/collapse is on Arrow keys (WAI-ARIA); Enter just selects
-                ' ':        ()=> this._select(),
-                Home:       ()=> this.root().setFocus(),
-            }[e.key];
-            if (fn) { fn(); return e.preventDefault(); }
-            // focus next where text starts with the key pressed
-            if (/^.$/u.test(e.key)) {
-                const key = e.key.toLowerCase();
-                let current = this.nextFocusable() || this.root();
-                while (current && current !== this) {
-                    const text = current.shadowRoot.querySelector('[part=content]').assignedNodes().map(item=>item.textContent).join(' ').trim().toLowerCase();
-                    if (text.startsWith(key)) {
-                        current.setFocus();
-                        break;
-                    }
-                    current = current.nextFocusable() || this.root();
-                }
+            if (e.target !== this || this.row.hidden) return;
+            switch (e.key) {
+                case 'ArrowUp': this.prevFocusable()?.setFocus?.(); break;
+                case 'ArrowRight':
+                    if (!this.isExpanded()) { this.toggleExpand(true); break; }
+                    // fall through
+                case 'ArrowDown': this.nextFocusable()?.setFocus(); break;
+                case 'ArrowLeft':
+                    if (this.isExpanded()) this.toggleExpand(false);
+                    else if (!this.isRoot() && !this.parentNode.row.hidden) this.parentNode.setFocus();
+                    break;
+                case 'Enter': // expand/collapse is on Arrow keys (WAI-ARIA); Enter just selects
+                case ' ': this._select(); break;
+                case 'Home': this.root().setFocus(); break;
+                default:
+                    if (/^.$/u.test(e.key)) this.#focusNext(e.key.toLowerCase());
+                    return;
             }
+            e.preventDefault();
         });
 
         this.addEventListener('mousedown', e => e.detail >= 2 && e.preventDefault() );  // prevent dbl-click selection
 
-        this.childrenObserver = new MutationObserver(() => this._markup())
+        this.row.addEventListener('focus', () => this.#focused = true);
+        // Chrome blurs before removal. Let the mutation observer restore focus first.
+        this.row.addEventListener('blur', e => {
+            if (e.relatedTarget) this.#focused = false;
+            else setTimeout(() => this.#focused = this.row.matches(':focus'));
+        });
+        this.childrenObserver = new MutationObserver(records => {
+            this._markup();
+            for (const record of records) if (record.removedNodes.length) this.#removed(record);
+        });
 
+    }
+    #focused = false;
+    #removed({removedNodes, nextSibling, previousSibling}) {
+        const root = this.root(), active = root._activeElement, selected = root._selected;
+        for (const node of removedNodes) {
+            if (selected && node.contains(selected) && !root.contains(selected)) {
+                selected.ariaSelected = false;
+                root._selected = null;
+            }
+            if (!active || !node.contains(active)) continue;
+            let target = active;
+            if (!root.contains(active)) {
+                while (nextSibling && nextSibling.tagName !== this.tagName) nextSibling = nextSibling.nextSibling;
+                while (previousSibling && previousSibling.tagName !== this.tagName) previousSibling = previousSibling.previousSibling;
+                target = nextSibling || previousSibling || this;
+            }
+            root.#activate(target, active.#focused && this.ownerDocument.activeElement === this.ownerDocument.body);
+        }
+    }
+    // focus next where text starts with the key pressed
+    #focusNext(key) {
+        let wrap = this.root().#first();
+        let current = this.nextFocusable();
+        while (current || wrap) {
+            if (!current) {
+                current = wrap;
+                wrap = null;
+            }
+            if (current === this) return;
+            const text = current.#content.assignedNodes().map(item => item.textContent).join(' ').trim().toLowerCase();
+            if (text.startsWith(key)) return current.setFocus();
+            current = current.nextFocusable();
+        }
     }
     connectedCallback() {
         this.childrenObserver.observe(this, {childList: true});
@@ -106,33 +148,55 @@ export default class U2Tree extends HTMLElement {
     disconnectedCallback() {
         this.childrenObserver.disconnect();
     }
+    #first() {
+        return this.row.hidden ? this.items()[0] : this;
+    }
+    #level(level) {
+        if (Number(this.ariaLevel) === level) return;
+        this.ariaLevel = level || null; // todo: internals?
+        this.style.setProperty('--level', level);
+        for (const child of this.items()) if (child.row && child.ariaLevel) child.#level(level + 1);
+    }
+    #hadChildren = false;
     _markup(){
-        // own level
-        const root = this.root();
-        const myLevel = root === this ? 1 : parseInt(this.parentNode.getAttribute('aria-level')) + 1;
-        this.ariaLevel = myLevel; // todo: internals?
-        this.style.setProperty('--level', myLevel);
-
         // slot subnodes
-        for (const child of this.children) if (child.tagName === this.tagName) child.slot = 'children';
-        this.role = root === this ? 'tree' : 'treeitem';
+        let icon = false;
+        for (const child of this.children) {
+            if (child.tagName === this.tagName) child.slot = 'children';
+            else if (child.slot === 'icon') icon = true;
+        }
+        const root = this.isRoot();
+        this.role = root ? 'tree' : 'treeitem';
+        const hidden = root && !icon && !this.#content.assignedNodes().some(n => n.nodeType === 1 || n.textContent.trim());
+        const changed = this.row.hidden !== hidden;
+        if (changed) {
+            this.row.hidden = hidden;
+            this.#children.role = hidden ? null : 'group';
+        }
+
+        // own level
+        this.#level(hidden ? 0 : root ? 1 : Number(this.parentNode.ariaLevel) + 1);
 
         // make it selectable if its the root and no other is selected
-        if (root === this && !root._activeElement) this.row.tabIndex = 0;
+        if (root && (!this._activeElement || changed)) {
+            if (this.#first()?.row) this.#activate(this, this.matches(':focus-within'));
+        } else if (!root && this.parentNode.row.hidden && !this.parentNode._activeElement) {
+            this.parentNode.#activate(this, false);
+        }
 
         // if (this.getAttribute('icon')) {
         //     this.shadowRoot.querySelector('[part=icon]').innerHTML = '<u2-ico inline icon="' + this.getAttribute('icon') + '"></u2-ico>';
         // }
 
-        // expandability follows children; lazy nodes (aria-live) keep the arrow despite 0 children
-        if (!this.ariaLive) {
-            this.items().length
-                ? this.hasAttribute('aria-expanded') || this.setAttribute('aria-expanded', 'false')
-                : this.removeAttribute('aria-expanded');
-        }
+        // Expandability follows children. Keep explicit lazy branches and legacy aria-live nodes.
+        const filled = this.items().length;
+        if (hidden) this.ariaExpanded = null;
+        else if (filled) this.ariaExpanded ??= 'false';
+        else if (this.#hadChildren && !this.ariaLive && this.ariaBusy !== 'true') this.ariaExpanded = null;
+        this.#hadChildren = !!filled;
     }
     items(){
-        return this.shadowRoot.querySelector('[part=children]').assignedElements();
+        return this.#children.assignedElements();
     }
     next(){ // next sibling treeitem (skips slotted icon/label)
         let n = this.nextElementSibling;
@@ -148,7 +212,7 @@ export default class U2Tree extends HTMLElement {
         const f = this.isExpanded() && this.items()[0];
         if (f) return f;
         let item = this;
-        while (item?.tagName === this.tagName) {
+        while (!item.isRoot()) {
             const next = item.next();
             if (next) return next;
             item = item.parentNode;
@@ -156,14 +220,16 @@ export default class U2Tree extends HTMLElement {
         return null;
     }
     prevFocusable(){ // previous visible row: previous item (its last child if expanded), else parent
+        if (this.isRoot()) return null;
         let prev = this.prev();
         while (prev?.isExpanded() && prev.items().length) prev = prev.items().at(-1); // down to the deepest visible
-        return prev || this.parentNode;
+        return prev || (this.parentNode.row.hidden ? null : this.parentNode);
     }
     isExpanded() {
-        return this.ariaExpanded === 'true';
+        return this.row.hidden || this.ariaExpanded === 'true';
     }
     isExpandable() {
+        if (this.row.hidden) return false;
         const attr = this.ariaExpanded;
         return attr === 'true' || attr === 'false' || this.items().length;
     }
@@ -173,21 +239,24 @@ export default class U2Tree extends HTMLElement {
 
         const event = new CustomEvent(doit?'u2-tree-expand':'u2-tree-collapse', {bubbles: true});
 
-        if (this.ariaLive && this.ariaBusy !== 'true') {
-
-            event.load = callback=>{
-                const promise = new Promise(resolve => resolve(callback(this))); // a value or a throw from a synchronous loader too
+        if (doit) {
+            const legacy = this.ariaLive === 'off';
+            if (legacy) console.warn('u2-tree: aria-live="off" deprecated, use aria-expanded="false" alone.');
+            event.reload = async (callback, once = false) => {
+                if (this.ariaBusy === 'true') return;
                 this.ariaBusy = true;
-                promise.then(data => {
-                    this.ariaLive = null;
-                    this.ariaBusy = null;
-                    setTimeout(() => !this.items().length && this.removeAttribute('aria-expanded'), 100); // make unexpandable if no children
-                }).catch(data=>{
+                try {
+                    await callback(this); // a value or a throw from a synchronous loader too
+                    if (legacy) this.ariaLive = null;
+                    if (once && !this.items().length) this.ariaExpanded = null; // make unexpandable if no children
+                } catch (error) {
+                    console.warn('todo: u2-tree: failed to load', error);
+                } finally {
                     this.ariaBusy = null; // allow retry
-                    console.warn('todo: u2-tree: failed to load', data);
-                });
-            }
-
+                }
+            };
+            if ((legacy || !this.items().length) && this.ariaBusy !== 'true')
+                event.load = callback => event.reload(callback, true);
         }
         this.dispatchEvent(event);
         this.ariaExpanded = doit?'true':'false';
@@ -208,11 +277,15 @@ export default class U2Tree extends HTMLElement {
         return this.root()._activeElement;
     }
     set activeElement(el){
-        const root = this.root();
-        if (root._activeElement) root._activeElement.row.tabIndex = -1;
+        this.root().#activate(el, true);
+    }
+    #activate(el, focus) {
+        if (this._activeElement) this._activeElement.row.tabIndex = -1;
+        el = el.#first();
+        this._activeElement = el;
+        if (!el) return;
         el.row.tabIndex = 0;
-        el.row.focus();
-        root._activeElement = el;
+        if (focus) el.row.focus();
     }
     setFocus() {
         this.activeElement = this;

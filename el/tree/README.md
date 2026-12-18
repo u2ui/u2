@@ -12,6 +12,19 @@ Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`; `dragga
 
 ## Usage
 
+Leave the outer tree without a label or icon to show its children directly at level 1.
+Use `aria-label` to name the tree for assistive technology. Home focuses the first item.
+[Compare both layouts and try lazy loading](tests/roots.html).
+
+```html
+<u2-tree aria-label="Documents">
+    <u2-tree>Folder 1</u2-tree>
+    <u2-tree>Folder 2</u2-tree>
+</u2-tree>
+```
+
+With a visible root row:
+
 ```html
 <u2-tree aria-expanded=true>root
     <u2-tree>Folder 1
@@ -57,16 +70,18 @@ Expand/collapse is on the arrow keys (WAI-ARIA tree pattern): `ArrowRight` expan
 ### Attributes
 
 #### aria-expanded
-This will initialy expand the tree:
-```<u2-tree aria-expanded="true">...</u2-tree>```
+An empty item with `aria-expanded="false"` loads on expand. A leaf omits the attribute.
+Branches with children start collapsed unless explicitly expanded.
 
-This is either not expandable or like aria-expanded="false" if it has children.
-`<u2-tree></u2-tree>
+```html
+<u2-tree aria-expanded="true">Root
+    <u2-tree>Loaded<u2-tree>File</u2-tree></u2-tree>
+    <u2-tree aria-expanded="false">Lazy</u2-tree>
+    <u2-tree>Leaf</u2-tree>
+</u2-tree>
+```
 
-#### aria-live
-`<u2-tree aria-expanded=false aria-live=off></u2-tree>`
-This indicates, that the node has to be loaded.  
-The `u2-tree-expand` event will get a property `event.load(asyncFn)` to load their children.
+The old lazy marker `aria-live="off"` is deprecated. Keep `aria-expanded="false"` alone.
 
 #### tristate
 `<u2-tree tristate>` — an item's checkbox (the first in its content) stands for everything below it:
@@ -84,9 +99,23 @@ do items added later under a checked item (e.g. loaded on expand).
 #### expand / collapse
 ```js
 treeElement.addEventListener('u2-tree-expand', (e) => {
-    e.load && e.load(promise);
+    e.load?.(async item => item.append(...await getChildren(item)));
 });
 treeElement.addEventListener('u2-tree-collapse', (e) => {...});
+```
+
+`load` is available on empty branches. An empty result turns the branch into a leaf.
+Use `reload` instead to refresh on every expand, even after an empty result.
+Both set `aria-busy` during loading, ignore concurrent loads and allow retries after failure.
+
+```js
+treeElement.addEventListener('u2-tree-expand', e => {
+    e.reload(async item => {
+        const children = await getChildren(item);
+        for (const child of item.items()) child.remove();
+        item.append(...children);
+    });
+});
 ```
 
 #### select

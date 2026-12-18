@@ -95,7 +95,7 @@
             </u2-tree>
 
         </u2-tree>
-        <u2-tree aria-expanded=false aria-live=off>
+        <u2-tree aria-expanded=false>
             Folder 3 (dynamic)
         </u2-tree>
     </u2-tree>
@@ -131,7 +131,7 @@
         const treeItem = event.target;
         
         // if load is present, it requires a (async) function that loads the items
-        // (indicated by `aria-expanded=false` and `aria-live=off`)
+        // (indicated by `aria-expanded=false` and no children)
         //event.load?.(loadItems(treeItem)); zzz
         event.load?.(loadItems);
     });
@@ -141,7 +141,7 @@
         await delay(300);
         item.innerHTML += '<u2-tree><span slot=icon>📄</span>Document</u2-tree>';
         await delay(300);
-        item.innerHTML += '<u2-tree aria-expanded=false aria-live=off>Folder</u2-tree>';
+        item.innerHTML += '<u2-tree aria-expanded=false>Folder</u2-tree>';
     }
     </script>
     </u2-code>

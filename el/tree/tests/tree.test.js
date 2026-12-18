@@ -21,6 +21,88 @@ test('roles and levels: a tree of treeitems', () => {
     equal([tree.ariaLevel, n.A.ariaLevel, n.A1.ariaLevel], ['1', '2', '3']);
 });
 
+const forest = `<u2-tree aria-label="Files">
+    <!-- whitespace and comments do not label the root -->
+    <u2-tree aria-expanded=true>A<u2-tree>A1</u2-tree></u2-tree>
+    <u2-tree>B</u2-tree>
+</u2-tree>`;
+
+test('unlabelled root: upgrade existing markup and add a text label', async () => {
+    const tree = fixture(forest.replaceAll('u2-tree', 'u2-test-tree'));
+    customElements.define('u2-test-tree', class extends U2Tree {});
+    const [first, last] = tree.items();
+    equal([first.row.tabIndex, last.row.tabIndex], [0, -1]);
+    equal(first.ariaLevel, '1');
+    tree.prepend('Files');
+    await tick();
+    equal([tree.row.tabIndex, first.row.tabIndex], [0, -1]);
+    equal(first.ariaLevel, '2');
+});
+
+test('unlabelled root: visible top-level items start at level one', () => {
+    const tree = fixture(forest), {A, A1, B} = nodes(tree);
+    equal([tree.role, tree.ariaLevel, tree.ariaExpanded], ['tree', null, null]);
+    equal([A.ariaLevel, A1.ariaLevel, B.ariaLevel], ['1', '2', '1']);
+    equal([tree, A, A1, B].map(n => n.row.tabIndex), [-1, 0, -1, -1]);
+    equal(tree.row.offsetHeight, 0);
+    tree.toggleExpand(false);
+    truthy(A.row.offsetHeight && B.row.offsetHeight);
+    const indent = n => n.shadowRoot.querySelector('.arrow').getBoundingClientRect().left;
+    equal(indent(A), indent(B));
+    truthy(indent(A1) > indent(A));
+    accessible(tree);
+});
+
+test('unlabelled root: arrows, Home and typeahead skip the container', () => {
+    const tree = fixture(forest), {A, B} = nodes(tree);
+    tree.setFocus();
+    equal(focused(tree), 'A');
+    press(tree, 'ArrowUp');
+    equal(focused(tree), 'A');
+    press(tree, 'ArrowDown');
+    equal(focused(tree), 'A1');
+    B.setFocus();
+    press(tree, 'ArrowLeft');
+    equal(focused(tree), 'B');
+    press(tree, 'a');
+    equal(focused(tree), 'A');
+    B.setFocus();
+    press(tree, 'Home');
+    equal(focused(tree), 'A');
+});
+
+test('unlabelled root: adding and removing an icon updates nested levels and the tab stop', async () => {
+    const tree = fixture(forest), {A, A1} = nodes(tree);
+    tree.insertAdjacentHTML('afterbegin', '<span slot=icon>📁</span>');
+    await tick();
+    truthy(tree.row.offsetHeight);
+    equal([A.ariaLevel, A1.ariaLevel], ['2', '3']);
+    equal([tree.row.tabIndex, A.row.tabIndex], [0, -1]);
+    tree.firstElementChild.remove();
+    await tick();
+    equal([tree.row.offsetHeight, A.ariaLevel, A1.ariaLevel], [0, '1', '2']);
+    equal([tree.row.tabIndex, A.row.tabIndex], [-1, 0]);
+});
+
+test('unlabelled root: empty, lazy, then empty again', async () => {
+    const tree = fixture('<u2-tree></u2-tree>');
+    tree.insertAdjacentHTML('beforeend', '<u2-tree aria-expanded=false>Lazy</u2-tree>');
+    await tick();
+    const lazy = tree.firstElementChild;
+    equal(lazy.row.tabIndex, 0);
+    tree.addEventListener('u2-tree-expand', e => e.load(item => item.insertAdjacentHTML('beforeend', '<u2-tree>File</u2-tree>')));
+    lazy.click();
+    await tick();
+    equal(lazy.firstElementChild.ariaLevel, '2');
+    lazy.remove();
+    await tick();
+    equal(tree.row.tabIndex, -1);
+    truthy(!tree.activeElement);
+    tree.insertAdjacentHTML('beforeend', '<u2-tree>New</u2-tree>');
+    await tick();
+    equal(tree.firstElementChild.row.tabIndex, 0);
+});
+
 test('styling ::part(row) padding does not flatten level indentation', () => {
     const style = document.createElement('style');
     style.textContent = 'u2-tree::part(row) { padding: 4px 8px; }';
@@ -95,6 +177,19 @@ test('keyboard: Enter and Space select, typing a letter jumps', () => {
     equal(n.Carrot.ariaSelected, 'true');
 });
 
+test('keyboard: navigation stays inside the tree', () => {
+    const tree = fixture(markup + '<u2-tree>Other</u2-tree>');
+    tree.click();
+    const last = nodes(tree).Carrot;
+    equal(last.nextFocusable(), null);
+    equal(tree.nextElementSibling.prevFocusable(), null);
+    last.setFocus();
+    press(tree, 'o');
+    equal(focused(tree), 'Carrot');
+    press(tree, 'a');
+    equal(focused(tree), 'A');
+});
+
 test('one tab stop: the item focused last', () => {
     const tree = fixture(markup);
     const n = nodes(tree);
@@ -104,7 +199,56 @@ test('one tab stop: the item focused last', () => {
     equal(rows, [-1, 0, -1]);
 });
 
+test('removal: next, previous, then parent, without changing selection to another item', async () => {
+    const tree = fixture(markup), n = nodes(tree);
+    tree.click();
+    n.B.click();
+    n.B.remove();
+    await tick();
+    equal(focused(tree), 'Carrot');
+    equal(tree._selected, null);
+    equal(n.B.ariaSelected, 'false');
+    n.Carrot.remove();
+    await tick();
+    equal(focused(tree), 'A');
+    n.A.remove();
+    await tick();
+    equal(focused(tree), 'Root');
+});
+
+test('removal: preserve moves and leave external focus alone', async () => {
+    const tree = fixture(markup), n = nodes(tree);
+    tree.click();
+    n.A.click();
+    n.B.click();
+    n.A.append(n.B);
+    await tick();
+    equal(focused(tree), 'B');
+    truthy(tree._selected === n.B);
+    const input = fixture('<input>');
+    input.focus();
+    n.A.remove();
+    await tick();
+    truthy(document.activeElement === input);
+    truthy(tree.activeElement === n.Carrot);
+    equal(n.Carrot.row.tabIndex, 0);
+    equal(tree._selected, null);
+});
+
+test('removal: a blurred tree stays unfocused', async () => {
+    const tree = fixture(markup), n = nodes(tree);
+    tree.click();
+    n.B.click();
+    n.B.row.blur();
+    await tick(20);
+    n.B.remove();
+    await tick();
+    equal(focused(tree), null);
+    equal(n.Carrot.row.tabIndex, 0);
+});
+
 test('lazy: aria-live items load their children on expand', async () => {
+    const warnings = watchConsole('warn');
     const tree = fixture('<u2-tree>Root<u2-tree aria-expanded=false aria-live=off>Lazy</u2-tree></u2-tree>');
     const lazy = tree.querySelector('u2-tree');
     equal(lazy.ariaExpanded, 'false', 'no children yet, still expandable');
@@ -116,10 +260,56 @@ test('lazy: aria-live items load their children on expand', async () => {
     equal(lazy.ariaBusy, 'true', 'busy while loading');
     await until(() => lazy.items().length === 1 && lazy.ariaBusy === null, 'loaded');
     equal(lazy.ariaLive, null, 'loaded once');
+    truthy(warnings.some(w => w.text.includes('deprecated')));
+});
+
+test('lazy: load once, an empty result becomes a leaf', async () => {
+    const tree = fixture('<u2-tree aria-expanded=false>Lazy</u2-tree>');
+    let calls = 0;
+    tree.addEventListener('u2-tree-expand', e => e.load?.(item => {
+        calls++;
+        item.insertAdjacentHTML('beforeend', '<u2-tree aria-expanded=false>Empty</u2-tree>');
+    }));
+    tree.click();
+    await tick();
+    tree.click();
+    tree.click();
+    equal(calls, 1);
+    const child = tree.items()[0];
+    child.addEventListener('u2-tree-expand', e => {
+        e.stopPropagation();
+        e.load(() => {});
+    });
+    child.click();
+    await tick();
+    equal(child.ariaExpanded, null);
+    child.remove();
+    await tick();
+    equal(tree.ariaExpanded, null);
+});
+
+test('reload: refresh on each expand, even after an empty result', async () => {
+    const tree = fixture(markup);
+    let calls = 0;
+    tree.addEventListener('u2-tree-expand', e => e.reload(async item => {
+        calls++;
+        await tick();
+        for (const child of item.items()) child.remove();
+    }));
+    tree.click();
+    tree.click();
+    tree.click();
+    await until(() => !tree.ariaBusy);
+    equal(calls, 1);
+    equal(tree.ariaExpanded, 'true');
+    tree.click();
+    tree.click();
+    await until(() => !tree.ariaBusy);
+    equal(calls, 2);
 });
 
 test('lazy: a failed load can be retried', async () => {
-    const tree = fixture('<u2-tree>Root<u2-tree aria-expanded=false aria-live=off>Lazy</u2-tree></u2-tree>');
+    const tree = fixture('<u2-tree>Root<u2-tree aria-expanded=false>Lazy</u2-tree></u2-tree>');
     const lazy = tree.querySelector('u2-tree');
     let tries = 0;
     tree.addEventListener('u2-tree-expand', e => e.load?.(() => ++tries === 1 ? Promise.reject('offline') : Promise.resolve()));
