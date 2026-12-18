@@ -1,81 +1,76 @@
-
 export default class U2Splitpanel extends HTMLElement {
     constructor() {
         super();
 
-        this.attachShadow({mode: 'open'});
-        this.shadowRoot.innerHTML = `
-            <style>
-            #slots {
-                display: contents;
-            }
-            #slots > :is(:first-child, :last-child) {
-                display: none;
-            }
-            [role=separator] {
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                position:relative;
-                --size: .3em;
-                min-height: var(--size);
-                min-width: var(--size);
-                flex: 0 0 auto;
-                background: currentColor;
-                cursor: col-resize;
-                z-index:1;
-                touch-action: none;
-            }
-            [role=separator]::after {
-                display:flex;
-                justify-content:center;
-                align-items:center;
-                margin:-20rem;
-            }
-            [role=separator]:hover {
-                z-index:2;
-            }
-            :host([vertical]) [role=separator] {
-                cursor: row-resize;
-            }
-            </style>
-            <div id=slots></div>
+        const root = this.attachShadow({ mode: 'open' });
+        root.innerHTML = `
+        <style>
+        #slots { display:contents }
+        #slots > :is(:first-child, :last-child) { display:none }
+        [role=separator], [role=separator]::after {
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        [role=separator] {
+            position:relative;
+            --size:.3em;
+            min-height:var(--size);
+            min-width:var(--size);
+            flex:none;
+            background:currentColor;
+            cursor:col-resize;
+            z-index:1;
+            touch-action:none;
+        }
+        [role=separator]::after { margin:-20rem }
+        [role=separator]:hover { z-index:2 }
+        :host([vertical]) [role=separator] { cursor:row-resize }
+        </style>
+        <div id=slots></div>
         `;
-        this.slotsEl = this.shadowRoot.getElementById('slots');
+        this.slotsEl = root.getElementById('slots');
 
-        this.shadowRoot.addEventListener('pointerdown', event => {
+        root.addEventListener('pointerdown', event => {
             const divider = event.target;
-            if (!divider.part.contains('divider')) return;
-            divider.setPointerCapture(event.pointerId);
-            const prev = divider.previousElementSibling.assignedNodes()[0];
-            const next = divider.nextElementSibling.assignedNodes()[0];
+            if (event.button || !divider.part.contains('divider')) return;
             const vertical = this.hasAttribute('vertical');
-            const size = vertical ? 'clientHeight' : 'clientWidth';
+            const axis = vertical ? 'clientY' : 'clientX';
+            const size = vertical ? 'height' : 'width';
+            const children = [...this.children];
+            const sizes = children.map(child => child.getBoundingClientRect()[size]);
+            const total = sizes.reduce((a, b) => a + b, 0);
+            const i = Number(divider.previousElementSibling?.name);
+            const prev = children[i - 1], next = children[i];
+            if (!prev || !next || !total) return;
+
+            const pair = sizes[i - 1] + sizes[i];
+            const minimum = panel => {
+                const css = getComputedStyle(panel);
+                const sides = vertical ? ['Top', 'Bottom'] : ['Left', 'Right'];
+                return sides.reduce((sum, side) =>
+                    sum + parseFloat(css['padding' + side]) + parseFloat(css['border' + side + 'Width']), 0);
+            };
+            const min = minimum(prev), max = pair - minimum(next);
+            const basis = value => `${value / total * 100}%`;
+            const start = event[axis];
+            divider.setPointerCapture(event.pointerId);
 
             // set flex-basis for all children
-            const children = [...this.children];
-            const sizes = children.map(child => child[size]);
-            const total = sizes.reduce((a, b) => a + b, 0);
-            requestAnimationFrame(() => {
-                children.forEach((child, i) => child.style.flexBasis = `${sizes[i] / total * 100}%`);
-            });
-
-            divider.onpointermove = event => {
-                const rect = prev.getBoundingClientRect();
-                const offset = vertical ? event.clientY - rect.top : event.clientX - rect.left;
-                const sum = prev[size] + next[size];
-                const percent = parseFloat(prev.style.flexBasis) + parseFloat(next.style.flexBasis);
-                const share = offset / sum * percent;
-                prev.style.flexBasis = `${share.toFixed(2)}%`;
-                next.style.flexBasis = `${(percent - share).toFixed(2)}%`;
+            children.forEach((child, i) => child.style.flexBasis = basis(sizes[i]));
+            divider.onpointermove = move => {
+                if (move.pointerId !== event.pointerId) return;
+                const value = Math.max(min, Math.min(max, sizes[i - 1] + move[axis] - start));
+                prev.style.flexBasis = basis(value);
+                next.style.flexBasis = basis(pair - value);
             };
             //this.shadowRoot.addEventListener('pointerup', () => this.isDragging = false ); not needed?
-    divider.onlostpointercapture = () => divider.onpointermove = null;
+            divider.onlostpointercapture = () => divider.onpointermove = null;
         });
 
         this.observer = new MutationObserver(() => this.assignChildren());
     }
-    
+
     connectedCallback() {
         // create a slot for each child and direct that child to the slot
         this.assignChildren();
@@ -85,13 +80,13 @@ export default class U2Splitpanel extends HTMLElement {
         this.observer.disconnect();
     }
     assignChildren() {
-        let html = '<div role="separator" part="divider" class="divider-0"></div>';
+        const divider = nr => `<div role="separator" part="divider" class="divider-${nr}"></div>`;
+        let html = divider(0);
         [...this.children].forEach((child, index) => {
             const nr = index + 1;
             child.slot = nr;
-            html += `<slot name="${nr}"></slot><div role="separator" part="divider" class="divider-${nr}"></div>`;
+            html += `<slot name="${nr}"></slot>` + divider(nr);
         });
         this.slotsEl.innerHTML = html;
     }
 }
-

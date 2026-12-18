@@ -41,13 +41,15 @@ test('dragging a divider resizes the parts on both sides', async () => {
 test('resizing the container preserves the proportions after a drag', async () => {
     const el = fixture(markup());
     const panels = [...el.children];
-    panels.forEach(panel => panel.style.padding = '0');
+    panels[0].style.border = '3px solid';
     await drag(dividers(el)[1], 60);
-    const share = () => panels[0].clientWidth / panels.reduce((sum, panel) => sum + panel.clientWidth, 0);
+    const share = () => panels[0].getBoundingClientRect().width / panels.reduce((sum, panel) => sum + panel.getBoundingClientRect().width, 0);
     const before = share();
     truthy(panels.every(panel => panel.style.flexBasis.endsWith('%')));
     el.style.width = '900px';
-    near(share(), before, 'same proportion', 0.003);
+    near(share(), before, 'same proportion when growing', 0.003);
+    el.style.width = '450px';
+    near(share(), before, 'same proportion when shrinking', 0.003);
 });
 
 test('vertical: dividers resize the heights', async () => {
@@ -55,15 +57,26 @@ test('vertical: dividers resize the heights', async () => {
     const [a] = el.children;
     const before = a.getBoundingClientRect().height;
     await drag(dividers(el)[1], 0, 40);
-    truthy(a.getBoundingClientRect().height - before > 20, 'taller');
+    near(a.getBoundingClientRect().height - before, 40, 'moved by 40px', 1);
 });
 
-test.todo('the divider follows the pointer exactly (flex-basis is computed from sizes with padding)', async () => {
+test('the divider follows the pointer with padding', async () => {
     const el = fixture(markup());
     const [a] = el.children;
     const before = a.getBoundingClientRect().width;
     await drag(dividers(el)[1], 60);
     near(a.getBoundingClientRect().width - before, 60, 'moved by 60px', 2);
+});
+
+test('dragging past either limit keeps the third panel stable', async () => {
+    const el = fixture(markup());
+    const [a, b, c] = el.children;
+    const before = c.getBoundingClientRect().width;
+    for (const dx of [900, -900]) {
+        await drag(dividers(el)[1], dx);
+        near(c.getBoundingClientRect().width, before, 'third panel stays', 1);
+        near(parseFloat(a.style.flexBasis) + parseFloat(b.style.flexBasis), 200 / 3, 'pair keeps its share', 0.2);
+    }
 });
 
 test('children added later get their slot', async () => {

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>Splitpanel resizing</title>
+    <link rel=stylesheet href="../../../css/classless/simple.css">
+    <link rel=stylesheet href="../splitpanel.css">
+    <style>
+        body { max-width:48rem; margin:auto; padding:1rem; }
+        u2-splitpanel { height:6rem; margin-block:1rem; }
+        u2-splitpanel[vertical] { height:300px; }
+        u2-splitpanel > div {
+            flex:1 1 0;
+            padding:0;
+            display:grid;
+            place-content:center;
+            text-align:center;
+            font-variant-numeric:tabular-nums;
+            background:#64748b18;
+        }
+        u2-splitpanel > :first-child { background:#0284c726; }
+        u2-splitpanel > :nth-child(3) { background:#05966926; }
+        u2-splitpanel::part(divider) { background:#64748b; --size:6px; }
+        u2-splitpanel::part(divider):hover { background:#0284c7; }
+    </style>
+<body>
+    <h1>Splitpanel resizing</h1>
+    <h2>CSS limits</h2>
+    <p>Drag the first divider as far as possible in both directions. A should stop at its limits.
+        C should keep its initial size throughout, even when you drag past a limit.</p>
+    <h3>Width · A between 20% and 45%</h3>
+    <u2-splitpanel>
+        <div style="min-width:20%; max-width:45%">A</div>
+        <div>B</div>
+        <div>C</div>
+    </u2-splitpanel>
+    <h3>Height · A between 60 and 135 px</h3>
+    <u2-splitpanel vertical>
+        <div style="min-height:60px; max-height:135px">A</div>
+        <div>B</div>
+        <div>C</div>
+    </u2-splitpanel>
+
+    <h2>Right to left</h2>
+    <p>Drag either divider to the right. Both should follow the pointer.
+        A should grow in the first row and shrink in the second.</p>
+    <u2-splitpanel>
+        <div>A</div>
+        <div>B</div>
+    </u2-splitpanel>
+    <u2-splitpanel dir=rtl>
+        <div>A</div>
+        <div>B</div>
+    </u2-splitpanel>
+
+    <h2>Keyboard</h2>
+    <p>Focus Start, then press Tab. Each divider should show focus before you reach Finish.
+        Use ← → on the first divider and ↑ ↓ on the second. Home and End should move A to its minimum and maximum.</p>
+    <button>Start</button>
+    <u2-splitpanel>
+        <div style="min-width:20%; max-width:80%">A</div>
+        <div>B</div>
+    </u2-splitpanel>
+    <u2-splitpanel vertical>
+        <div style="min-height:20%; max-height:80%">A</div>
+        <div>B</div>
+    </u2-splitpanel>
+    <button>Finish</button>
+
+    <script type=module>
+        import U2Splitpanel from '../splitpanel.js';
+        customElements.define('u2-splitpanel', U2Splitpanel);
+
+        const observer = new ResizeObserver(entries => {
+            for (const { target, contentRect } of entries) {
+                const panel = target.parentElement;
+                const vertical = panel.hasAttribute('vertical');
+                const size = vertical ? contentRect.height : contentRect.width;
+                const total = vertical ? panel.clientHeight : panel.clientWidth;
+                target.lastElementChild.textContent = Math.round(size) + ' px · ' + Math.round(size / total * 100) + '%';
+            }
+        });
+        for (const child of document.querySelectorAll('u2-splitpanel > div')) {
+            child.append(document.createElement('small'));
+            observer.observe(child);
+        }
+    </script>
+</html>

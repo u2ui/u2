@@ -3,6 +3,7 @@ u2-splitpanel {
     contain: strict; /* performance? */
 }
 u2-splitpanel > * {
+    box-sizing: border-box;
     overflow: auto;
     flex:1 1 auto;
     resize: horizontal;
