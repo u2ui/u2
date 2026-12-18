@@ -1,4 +1,4 @@
-import { test, truthy, equal, near, fixture, until, frame, user } from '../../../u2/tests/harness.js';
+import { test, truthy, equal, near, fixture, until, frame, key, user } from '../../../u2/tests/harness.js';
 import { accessible } from '../../../u2/tests/a11y.js';
 import { importCss } from '../../../u2/utils.js';
 import U2Splitpanel from '../splitpanel.js';
@@ -19,6 +19,15 @@ async function drag(divider, dx, dy = 0) {
     await frame();
 }
 const markup = (attrs = '') => `<u2-splitpanel ${attrs} style="display:flex; width:600px; height:300px"><div>a</div><div>b</div><div>c</div></u2-splitpanel>`;
+
+test('instances share the divider stylesheet and keep their own orientation', () => {
+    const row = fixture(markup());
+    const column = fixture(markup('vertical'));
+    const [sheet] = row.shadowRoot.adoptedStyleSheets;
+    truthy(sheet && sheet === column.shadowRoot.adoptedStyleSheets[0]);
+    equal(getComputedStyle(dividers(row)[1]).cursor, 'col-resize');
+    equal(getComputedStyle(dividers(column)[1]).cursor, 'row-resize');
+});
 
 test('a slot per child and dividers between them', () => {
     const el = fixture(markup());
@@ -144,6 +153,122 @@ test('children added later get their slot', async () => {
     await until(() => el.shadowRoot.querySelectorAll('slot').length === 4);
 });
 
+test('keyboard resizing respects CSS limits and reports percentages', async () => {
+    const el = fixture(markup());
+    const [a, , c] = el.children;
+    a.style.minWidth = '20%';
+    a.style.maxWidth = '45%';
+    const divider = dividers(el)[1];
+    await until(() => divider.ariaValueNow === '33');
+    equal(divider.ariaOrientation, 'vertical');
+    divider.focus();
+    equal(divider.ariaValueMin, '20');
+    equal(divider.ariaValueMax, '45');
+    const before = c.clientWidth;
+    truthy(!key(divider, 'ArrowDown').defaultPrevented);
+    truthy(key(divider, 'Home').defaultPrevented);
+    equal(a.clientWidth, 120);
+    equal(divider.ariaValueNow, '20');
+    equal(divider.ariaValueMin, '20');
+    key(divider, 'End');
+    equal(a.clientWidth, 270);
+    equal(divider.ariaValueMax, '45');
+    key(divider, 'ArrowLeft');
+    equal(divider.ariaValueNow, '44');
+    near(c.clientWidth, before);
+    truthy(a.style.flexBasis.endsWith('%'));
+});
+
+test('focused divider updates its range when the container resizes', async () => {
+    const el = fixture(markup());
+    el.firstElementChild.style.minWidth = '120px';
+    const divider = dividers(el)[1];
+    divider.focus();
+    await until(() => divider.ariaValueMin === '20');
+    el.style.width = '800px';
+    await until(() => divider.ariaValueMin === '15');
+});
+
+test('arrows follow the divider in RTL and vertical layouts', () => {
+    for (const vertical of [false, true]) {
+        const el = fixture(markup(vertical ? 'vertical dir=rtl' : 'dir=rtl'));
+        const divider = dividers(el)[1];
+        equal(divider.ariaOrientation, vertical ? 'horizontal' : 'vertical');
+        const position = () => divider.getBoundingClientRect()[vertical ? 'top' : 'left'];
+        const start = position();
+        key(divider, vertical ? 'ArrowDown' : 'ArrowRight');
+        near(position() - start, vertical ? 3 : 6);
+        key(divider, vertical ? 'ArrowUp' : 'ArrowLeft');
+        near(position(), start);
+        key(divider, vertical ? 'ArrowDown' : 'ArrowRight', { shiftKey: true });
+        const large = vertical ? 30 : 60;
+        near(position() - start, large);
+        truthy(key(divider, vertical ? 'ArrowUp' : 'ArrowLeft', { ctrlKey: true }).defaultPrevented);
+        near(position() - start, large - 1);
+        truthy(el.firstElementChild.style.flexBasis.endsWith('%'));
+        truthy(!key(divider, 'Home', { ctrlKey: true }).defaultPrevented);
+    }
+});
+
+test.skip(!user.available, 'Tab reaches each visible divider in order', async () => {
+    const wrapper = fixture(`<div><button>Start</button>${markup()}<button>Finish</button></div>`);
+    const el = wrapper.querySelector('u2-splitpanel');
+    wrapper.firstElementChild.focus();
+    for (const divider of dividers(el).slice(1, -1)) {
+        await user.press('Tab');
+        truthy(el.shadowRoot.activeElement === divider);
+        truthy(divider.matches(':focus-visible'));
+    }
+    await user.press('Tab');
+    truthy(document.activeElement === wrapper.lastElementChild);
+});
+
+test('clicking a divider leaves the original sizing intact', async () => {
+    const el = fixture(markup());
+    await drag(dividers(el)[1], 0);
+    truthy([...el.children].every(panel => !panel.style.flexBasis));
+});
+
+test('a nested control with its own divider part keeps its keys', () => {
+    const el = fixture(markup());
+    const input = document.createElement('input');
+    input.part.add('divider');
+    el.firstElementChild.append(input);
+    truthy(!key(input, 'ArrowLeft').defaultPrevented);
+});
+
+test('changing orientation and removing a panel updates the dividers', async () => {
+    const el = fixture(markup());
+    el.setAttribute('vertical', '');
+    await until(() => dividers(el)[1].ariaOrientation === 'horizontal');
+    el.lastElementChild.remove();
+    await until(() => dividers(el).length === 3);
+    equal(dividers(el).map(d => d.tabIndex), [-1, 0, -1]);
+    await until(() => dividers(el)[1].ariaValueNow !== null);
+});
+
+test('measuring limits on focus preserves horizontal scrolling', () => {
+    const el = fixture(markup());
+    const a = el.firstElementChild;
+    a.style.flexBasis = '200px';
+    a.style.maxWidth = 'calc(100% - 10px)';
+    a.innerHTML = '<div style="width:450px">wide content</div>';
+    a.scrollLeft = 100;
+    equal(a.scrollLeft, 100);
+    dividers(el)[1].focus();
+    equal(a.scrollLeft, 100);
+});
+
+test('an intrinsic minimum keeps the third panel stable', async () => {
+    const el = fixture(markup());
+    const [a, , c] = el.children;
+    a.style.minWidth = 'min-content';
+    a.innerHTML = '<div style="width:100px"></div>';
+    const before = c.clientWidth;
+    await drag(dividers(el)[1], -900);
+    near(c.clientWidth, before, 'third panel stays', 1);
+});
+
 test('accessible', () => {
     accessible(fixture(markup()));
 });
@@ -153,6 +278,7 @@ test.skip(!user.available, 'a real drag of a divider, also when the pointer leav
     const el = fixture(markup());
     const [a] = el.children;
     const before = a.getBoundingClientRect().width;
+    el.scrollIntoView({block: 'center', behavior: 'instant'});
     const divider = dividers(el)[1], r = divider.getBoundingClientRect();
     await user.drag(divider, [r.left + 80, r.top + 200], { steps: 12 }); // down and right, off the divider
     truthy(a.getBoundingClientRect().width - before > 40, `wider (${a.getBoundingClientRect().width - before})`);

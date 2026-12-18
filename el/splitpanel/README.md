@@ -1,5 +1,5 @@
 # &lt;u2-splitpanel&gt; - element
-A container that can be split horizontally or vertically. Parts are resizable by dragging the dividers.
+A container that can be split horizontally or vertically. Drag a divider or focus it with Tab. The arrow keys move it by 1% of the container along its axis. Hold Shift for 10% or Ctrl for 1 px. Home and End resize the preceding panel to its minimum and maximum.
 
 ## Usage
 
@@ -51,6 +51,8 @@ customElements.define("u2-splitpanel", U2Splitpanel);
 ```
 
 ## Demos
+
+[Size limits, RTL and keyboard controls](tests/resize.html)
 
 [tests.html](https://gcdn.li/u2ui/u2@main/el/splitpanel/tests/tests.html)  
 [minimal.html](https://gcdn.li/u2ui/u2@main/el/splitpanel/tests/minimal.html)  
