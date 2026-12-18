@@ -179,6 +179,25 @@ test('keyboard resizing respects CSS limits and reports percentages', async () =
     truthy(a.style.flexBasis.endsWith('%'));
 });
 
+test('a fixed panel keeps its width but changes its reported percentage', async () => {
+    const el = fixture(markup());
+    el.firstElementChild.style.flex = '0 0 150px';
+    const divider = dividers(el)[1];
+    await until(() => divider.ariaValueNow === '25');
+    el.style.width = '750px';
+    await until(() => divider.ariaValueNow === '20');
+});
+
+test('observer reports the physical border box for vertical text', async () => {
+    const el = fixture(markup());
+    const panel = el.firstElementChild;
+    panel.style.cssText = 'writing-mode:vertical-rl; border:4px solid; flex:0 0 120px';
+    const divider = dividers(el)[1];
+    await until(() => divider.ariaValueNow === '20');
+    panel.style.flexBasis = '180px';
+    await until(() => divider.ariaValueNow === '30');
+});
+
 test('focused divider updates its range when the container resizes', async () => {
     const el = fixture(markup());
     el.firstElementChild.style.minWidth = '120px';
