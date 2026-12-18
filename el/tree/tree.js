@@ -75,7 +75,7 @@ export default class U2Tree extends HTMLElement {
         this.addEventListener('keydown',e=>{
             if (e.target !== this || this.row.hidden) return;
             switch (e.key) {
-                case 'ArrowUp': this.prevFocusable()?.setFocus?.(); break;
+                case 'ArrowUp': this.prevFocusable()?.setFocus(); break;
                 case 'ArrowRight':
                     if (!this.isExpanded()) { this.toggleExpand(true); break; }
                     // fall through
@@ -119,37 +119,29 @@ export default class U2Tree extends HTMLElement {
             if (!active || !node.contains(active)) continue;
             let target = active;
             if (!root.contains(active)) {
-                while (nextSibling && nextSibling.tagName !== this.tagName) nextSibling = nextSibling.nextSibling;
-                while (previousSibling && previousSibling.tagName !== this.tagName) previousSibling = previousSibling.previousSibling;
-                target = nextSibling || previousSibling || this;
+                target = this.#sibling(nextSibling, 'nextSibling') || this.#sibling(previousSibling, 'previousSibling') || this;
             }
             root.#activate(target, active.#focused && this.ownerDocument.activeElement === this.ownerDocument.body);
         }
     }
     // focus next where text starts with the key pressed
     #focusNext(key) {
-        let wrap = this.root().#first();
-        let current = this.nextFocusable();
-        while (current || wrap) {
-            if (!current) {
-                current = wrap;
-                wrap = null;
-            }
-            if (current === this) return;
-            const text = current.#content.assignedNodes().map(item => item.textContent).join(' ').trim().toLowerCase();
-            if (text.startsWith(key)) return current.setFocus();
-            current = current.nextFocusable();
+        let first = this.root().#first();
+        for (let cur = this.nextFocusable() || first; cur && cur !== this; cur = cur.nextFocusable() || first) {
+            if (cur === first) first = null;
+            const text = cur.#content.assignedNodes().map(n => n.textContent).join(' ').trim().toLowerCase();
+            if (text.startsWith(key)) return cur.setFocus();
         }
     }
     connectedCallback() {
         this.childrenObserver.observe(this, {childList: true});
         this._markup();
     }
-    disconnectedCallback() {
-        this.childrenObserver.disconnect();
-    }
-    #first() {
-        return this.row.hidden ? this.items()[0] : this;
+    disconnectedCallback() { this.childrenObserver.disconnect(); }
+    #first() { return this.row.hidden ? this.items()[0] : this; }
+    #sibling(n, prop) {
+        while (n && n.tagName !== this.tagName) n = n[prop];
+        return n;
     }
     #level(level) {
         if (Number(this.ariaLevel) === level) return;
@@ -195,19 +187,9 @@ export default class U2Tree extends HTMLElement {
         else if (this.#hadChildren && !this.ariaLive && this.ariaBusy !== 'true') this.ariaExpanded = null;
         this.#hadChildren = !!filled;
     }
-    items(){
-        return this.#children.assignedElements();
-    }
-    next(){ // next sibling treeitem (skips slotted icon/label)
-        let n = this.nextElementSibling;
-        while (n && n.tagName !== this.tagName) n = n.nextElementSibling;
-        return n;
-    }
-    prev(){ // previous sibling treeitem (skips slotted icon/label)
-        let n = this.previousElementSibling;
-        while (n && n.tagName !== this.tagName) n = n.previousElementSibling;
-        return n;
-    }
+    items() { return this.#children.assignedElements(); }
+    next() { return this.#sibling(this.nextElementSibling, 'nextElementSibling'); } // next sibling treeitem (skips slotted icon/label)
+    prev() { return this.#sibling(this.previousElementSibling, 'previousElementSibling'); } // previous sibling treeitem (skips slotted icon/label)
     nextFocusable(){ // next visible row: first child, else next item, else nearest ancestor's next item
         const f = this.isExpanded() && this.items()[0];
         if (f) return f;
@@ -225,9 +207,7 @@ export default class U2Tree extends HTMLElement {
         while (prev?.isExpanded() && prev.items().length) prev = prev.items().at(-1); // down to the deepest visible
         return prev || (this.parentNode.row.hidden ? null : this.parentNode);
     }
-    isExpanded() {
-        return this.row.hidden || this.ariaExpanded === 'true';
-    }
+    isExpanded() { return this.row.hidden || this.ariaExpanded === 'true'; }
     isExpandable() {
         if (this.row.hidden) return false;
         const attr = this.ariaExpanded;
@@ -259,7 +239,7 @@ export default class U2Tree extends HTMLElement {
                 event.load = callback => event.reload(callback, true);
         }
         this.dispatchEvent(event);
-        this.ariaExpanded = doit?'true':'false';
+        this.ariaExpanded = !!doit;
     }
 
     select(){
@@ -273,12 +253,8 @@ export default class U2Tree extends HTMLElement {
         this.select();
     }
 
-    get activeElement(){
-        return this.root()._activeElement;
-    }
-    set activeElement(el){
-        this.root().#activate(el, true);
-    }
+    get activeElement() { return this.root()._activeElement; }
+    set activeElement(el) { this.root().#activate(el, true); }
     #activate(el, focus) {
         if (this._activeElement) this._activeElement.row.tabIndex = -1;
         el = el.#first();
@@ -287,18 +263,10 @@ export default class U2Tree extends HTMLElement {
         el.row.tabIndex = 0;
         if (focus) el.row.focus();
     }
-    setFocus() {
-        this.activeElement = this;
-    }
-    root(){
-        return this.isRoot() ? this : this.parentNode.root();
-    }
-    isRoot(){
-        return this.parentNode?.tagName !== this.tagName;
-    }
-    path(){
-        return this.isRoot() ? [this] : this.parentNode.path().concat(this);
-    }
+    setFocus() { this.activeElement = this; }
+    root() { return this.isRoot() ? this : this.parentNode.root(); }
+    isRoot() { return this.parentNode?.tagName !== this.tagName; }
+    path() { return this.isRoot() ? [this] : this.parentNode.path().concat(this); }
 
     bindItem(item,options={}) {
         import('./ext/item.js').then(({applyItemjs}) => applyItemjs(this, item, options));

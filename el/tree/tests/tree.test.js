@@ -190,6 +190,15 @@ test('keyboard: navigation stays inside the tree', () => {
     equal(focused(tree), 'A');
 });
 
+test('typeahead wraps only once when the starting item is hidden', () => {
+    const tree = fixture(markup), {A1} = nodes(tree);
+    let visits = 0;
+    // Stop a second pass so a regression cannot hang the browser.
+    tree.nextFocusable = () => ++visits > 1 ? A1 : null;
+    key(A1, 'z');
+    equal(visits, 1);
+});
+
 test('one tab stop: the item focused last', () => {
     const tree = fixture(markup);
     const n = nodes(tree);
