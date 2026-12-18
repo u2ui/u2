@@ -38,6 +38,18 @@ test('dragging a divider resizes the parts on both sides', async () => {
     near(after[2], before[2], 'the others stay', 1);
 });
 
+test('resizing the container preserves the proportions after a drag', async () => {
+    const el = fixture(markup());
+    const panels = [...el.children];
+    panels.forEach(panel => panel.style.padding = '0');
+    await drag(dividers(el)[1], 60);
+    const share = () => panels[0].clientWidth / panels.reduce((sum, panel) => sum + panel.clientWidth, 0);
+    const before = share();
+    truthy(panels.every(panel => panel.style.flexBasis.endsWith('%')));
+    el.style.width = '900px';
+    near(share(), before, 'same proportion', 0.003);
+});
+
 test('vertical: dividers resize the heights', async () => {
     const el = fixture(markup('vertical').replace('display:flex', 'display:flex; flex-direction:column'));
     const [a] = el.children;

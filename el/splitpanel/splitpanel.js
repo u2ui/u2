@@ -43,49 +43,35 @@ export default class U2Splitpanel extends HTMLElement {
         `;
         this.slotsEl = this.shadowRoot.getElementById('slots');
 
-        this.shadowRoot.addEventListener('pointerdown', (event) => {
-            if (!event.target.part.contains('divider')) return;
-            this.isDragging = true;
-            this.draggingDivider = event.target;
-            this.draggingDivider.setPointerCapture(event.pointerId);
-            this.previousPanel = this.draggingDivider.previousElementSibling.assignedNodes()[0];
-            this.nextPanel = this.draggingDivider.nextElementSibling.assignedNodes()[0];
+        this.shadowRoot.addEventListener('pointerdown', event => {
+            const divider = event.target;
+            if (!divider.part.contains('divider')) return;
+            divider.setPointerCapture(event.pointerId);
+            const prev = divider.previousElementSibling.assignedNodes()[0];
+            const next = divider.nextElementSibling.assignedNodes()[0];
+            const vertical = this.hasAttribute('vertical');
+            const size = vertical ? 'clientHeight' : 'clientWidth';
 
             // set flex-basis for all children
-            const vertical = this.hasAttribute('vertical');
             const children = [...this.children];
-            let total = 0;
-            children.forEach((child) => {
-                const size = vertical ? child.clientHeight : child.clientWidth;
-                total += size;
-                requestAnimationFrame(() => child.style.flexBasis = `${size / total * 100}%`);
+            const sizes = children.map(child => child[size]);
+            const total = sizes.reduce((a, b) => a + b, 0);
+            requestAnimationFrame(() => {
+                children.forEach((child, i) => child.style.flexBasis = `${sizes[i] / total * 100}%`);
             });
+
+            divider.onpointermove = event => {
+                const rect = prev.getBoundingClientRect();
+                const offset = vertical ? event.clientY - rect.top : event.clientX - rect.left;
+                const sum = prev[size] + next[size];
+                const percent = parseFloat(prev.style.flexBasis) + parseFloat(next.style.flexBasis);
+                const share = offset / sum * percent;
+                prev.style.flexBasis = `${share.toFixed(2)}%`;
+                next.style.flexBasis = `${(percent - share).toFixed(2)}%`;
+            };
+            //this.shadowRoot.addEventListener('pointerup', () => this.isDragging = false ); not needed?
+    divider.onlostpointercapture = () => divider.onpointermove = null;
         });
-
-
-        this.shadowRoot.addEventListener('pointermove', (event) => {
-            if (!this.isDragging) return;
-            const v = this.hasAttribute('vertical');
-            const rect = this.getBoundingClientRect();
-            const position = v ? event.clientY - rect.top : event.clientX - rect.left;
-            const previousSize = v ? this.previousPanel.clientHeight : this.previousPanel.clientWidth;
-            const nextSize = v ? this.nextPanel.clientHeight : this.nextPanel.clientWidth;
-            const totalSize = previousSize + nextSize;
-            const totalPercentage = parseFloat(this.previousPanel.style.flexBasis) + parseFloat(this.nextPanel.style.flexBasis);
-        
-            const prop = v ? 'top' : 'left';
-            const newPreviousSize = position - (this.previousPanel.getBoundingClientRect()[prop] - rect[prop]);
-            const newNextSize = totalSize - newPreviousSize;
-
-            const prevPercent = newPreviousSize / totalSize * totalPercentage;
-            const nextPercent = newNextSize / totalSize * totalPercentage;
-
-            this.previousPanel.style.flexBasis = `${prevPercent.toFixed(2)}%`;
-            this.nextPanel.style.flexBasis = `${nextPercent.toFixed(2)}%`;
-        
-        });
-        //this.shadowRoot.addEventListener('pointerup', () => this.isDragging = false ); not needed?
-        this.shadowRoot.addEventListener('lostpointercapture', () => this.isDragging = false );
 
         this.observer = new MutationObserver(() => this.assignChildren());
     }
