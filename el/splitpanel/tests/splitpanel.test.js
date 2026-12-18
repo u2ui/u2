@@ -179,33 +179,47 @@ test('keyboard resizing respects CSS limits and reports percentages', async () =
     truthy(a.style.flexBasis.endsWith('%'));
 });
 
-test('a fixed panel keeps its width but changes its reported percentage', async () => {
+test('focus refreshes the percentage of a fixed panel after a resize', async () => {
     const el = fixture(markup());
     el.firstElementChild.style.flex = '0 0 150px';
     const divider = dividers(el)[1];
     await until(() => divider.ariaValueNow === '25');
     el.style.width = '750px';
-    await until(() => divider.ariaValueNow === '20');
+    divider.focus();
+    equal(divider.ariaValueNow, '20');
 });
 
-test('observer reports the physical border box for vertical text', async () => {
+test('focus reports the physical border box for vertical text', async () => {
     const el = fixture(markup());
     const panel = el.firstElementChild;
     panel.style.cssText = 'writing-mode:vertical-rl; border:4px solid; flex:0 0 120px';
     const divider = dividers(el)[1];
     await until(() => divider.ariaValueNow === '20');
     panel.style.flexBasis = '180px';
-    await until(() => divider.ariaValueNow === '30');
+    divider.focus();
+    equal(divider.ariaValueNow, '30');
 });
 
-test('focused divider updates its range when the container resizes', async () => {
+test('keyboard input refreshes the range after a container resize', async () => {
     const el = fixture(markup());
     el.firstElementChild.style.minWidth = '120px';
     const divider = dividers(el)[1];
     divider.focus();
     await until(() => divider.ariaValueMin === '20');
     el.style.width = '800px';
-    await until(() => divider.ariaValueMin === '15');
+    key(divider, 'Home');
+    equal(divider.ariaValueMin, '15');
+    equal(divider.ariaValueNow, '15');
+});
+
+test('dragging updates both affected percentages without a resize notification', async () => {
+    const el = fixture(markup());
+    await frame();
+    await drag(dividers(el)[1], 60);
+    for (const i of [0, 1]) {
+        const share = el.children[i].getBoundingClientRect().width / el.clientWidth;
+        equal(dividers(el)[i + 1].ariaValueNow, String(Math.round(share * 100)));
+    }
 });
 
 test('arrows follow the divider in RTL and vertical layouts', () => {
