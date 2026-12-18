@@ -60,6 +60,28 @@ test('vertical: dividers resize the heights', async () => {
     near(a.getBoundingClientRect().height - before, 40, 'moved by 40px', 1);
 });
 
+test('inherited RTL: the divider follows the pointer up to the CSS limit', async () => {
+    const el = fixture(`<div dir="rtl">${markup()}</div>`).firstElementChild;
+    const [a, , c] = el.children;
+    a.style.minWidth = '20%';
+    const divider = dividers(el)[1];
+    const left = divider.getBoundingClientRect().left;
+    const width = c.getBoundingClientRect().width;
+    await drag(divider, 40);
+    near(divider.getBoundingClientRect().left, left + 40, 'moves right');
+    await drag(divider, 900);
+    near(a.getBoundingClientRect().width, 120, 'right panel reaches its minimum');
+    near(c.getBoundingClientRect().width, width, 'third panel stays');
+});
+
+test('RTL keeps the vertical drag direction', async () => {
+    const el = fixture(markup('vertical dir="rtl"'));
+    const divider = dividers(el)[1];
+    const top = divider.getBoundingClientRect().top;
+    await drag(divider, 0, 40);
+    near(divider.getBoundingClientRect().top, top + 40, 'moves down');
+});
+
 test('the divider follows the pointer with padding', async () => {
     const el = fixture(markup());
     const [a] = el.children;

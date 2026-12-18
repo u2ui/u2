@@ -41,6 +41,7 @@ export default class U2Splitpanel extends HTMLElement {
             const measure = panel => panel.getBoundingClientRect()[size];
             const sizes = children.map(measure);
             const css = getComputedStyle(this);
+            const rtl = !vertical && css.direction === 'rtl';
             const sides = vertical ? ['Top', 'Bottom'] : ['Left', 'Right'];
             const total = sides.reduce((space, side) => space - parseFloat(css['padding' + side]),
                 vertical ? this.clientHeight : this.clientWidth);
@@ -67,7 +68,8 @@ export default class U2Splitpanel extends HTMLElement {
             children.forEach((child, i) => child.style.flexBasis = basis(sizes[i]));
             divider.onpointermove = move => {
                 if (move.pointerId !== event.pointerId) return;
-                const value = Math.max(min, Math.min(max, sizes[i - 1] + move[axis] - start));
+                const delta = rtl ? start - move[axis] : move[axis] - start;
+                const value = Math.max(min, Math.min(max, sizes[i - 1] + delta));
                 prev.style.flexBasis = basis(value);
                 next.style.flexBasis = basis(pair - value);
             };
