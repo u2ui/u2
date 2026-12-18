@@ -38,20 +38,27 @@ export default class U2Splitpanel extends HTMLElement {
             const axis = vertical ? 'clientY' : 'clientX';
             const size = vertical ? 'height' : 'width';
             const children = [...this.children];
-            const sizes = children.map(child => child.getBoundingClientRect()[size]);
-            const total = sizes.reduce((a, b) => a + b, 0);
+            const measure = panel => panel.getBoundingClientRect()[size];
+            const sizes = children.map(measure);
+            const css = getComputedStyle(this);
+            const sides = vertical ? ['Top', 'Bottom'] : ['Left', 'Right'];
+            const total = sides.reduce((space, side) => space - parseFloat(css['padding' + side]),
+                vertical ? this.clientHeight : this.clientWidth);
             const i = Number(divider.previousElementSibling?.name);
             const prev = children[i - 1], next = children[i];
             if (!prev || !next || !total) return;
 
             const pair = sizes[i - 1] + sizes[i];
-            const minimum = panel => {
-                const css = getComputedStyle(panel);
-                const sides = vertical ? ['Top', 'Bottom'] : ['Left', 'Right'];
-                return sides.reduce((sum, side) =>
-                    sum + parseFloat(css['padding' + side]) + parseFloat(css['border' + side + 'Width']), 0);
-            };
-            const min = minimum(prev), max = pair - minimum(next);
+            // Let CSS resolve both limits, including percentages, calc(), padding and borders.
+            const panels = [prev, next];
+            const styles = panels.map(panel => panel.style.cssText);
+            prev.style.flex = next.style.flex = '0 0 0%';
+            const prevMin = measure(prev), nextMin = measure(next);
+            prev.style.flex = next.style.flex = '0 0 100%';
+            const min = Math.max(prevMin, pair - measure(next));
+            const max = Math.min(pair - nextMin, measure(prev));
+            panels.forEach((panel, i) => panel.style.cssText = styles[i]);
+
             const basis = value => `${value / total * 100}%`;
             const start = event[axis];
             divider.setPointerCapture(event.pointerId);

@@ -72,11 +72,48 @@ test('dragging past either limit keeps the third panel stable', async () => {
     const el = fixture(markup());
     const [a, b, c] = el.children;
     const before = c.getBoundingClientRect().width;
+    const pair = (a.getBoundingClientRect().width + b.getBoundingClientRect().width) / el.clientWidth;
     for (const dx of [900, -900]) {
         await drag(dividers(el)[1], dx);
         near(c.getBoundingClientRect().width, before, 'third panel stays', 1);
-        near(parseFloat(a.style.flexBasis) + parseFloat(b.style.flexBasis), 200 / 3, 'pair keeps its share', 0.2);
+        near(parseFloat(a.style.flexBasis) + parseFloat(b.style.flexBasis), pair * 100, 'pair keeps its share', 0.2);
     }
+});
+
+for (const vertical of [false, true]) {
+    const size = vertical ? 'height' : 'width';
+    test(`min and max ${size} constrain both sides of a divider`, async () => {
+        const el = fixture(markup(vertical ? 'vertical' : ''));
+        const [a, b, c] = el.children;
+        const measure = panel => panel.getBoundingClientRect()[size];
+        const before = measure(c);
+        const total = measure(el);
+        for (const panel of [a, b]) {
+            panel.style.setProperty('min-' + size, vertical ? '60px' : '20%');
+            panel.style.setProperty('max-' + size, vertical ? '135px' : '45%');
+            for (const direction of [-1, 1]) {
+                const delta = (panel === a ? 900 : -900) * direction;
+                await drag(dividers(el)[1], vertical ? 0 : delta, vertical ? delta : 0);
+                near(measure(panel), total * (direction < 0 ? .2 : .45), 'CSS limit', 1);
+                near(measure(c), before, 'third panel stays', 1);
+            }
+            panel.style.removeProperty('min-' + size);
+            panel.style.removeProperty('max-' + size);
+        }
+    });
+}
+
+test('CSS limits use the content box of a padded container', async () => {
+    const el = fixture(markup());
+    el.style.cssText += '; box-sizing:border-box; padding:20px; border:2px solid';
+    const [a, b, c] = el.children;
+    for (const panel of el.children) panel.style.flex = '1 1 0';
+    a.style.maxWidth = 'calc(50% - 20px)';
+    const before = c.getBoundingClientRect().width;
+    await drag(dividers(el)[1], 900);
+    near(a.getBoundingClientRect().width, (el.clientWidth - 40) / 2 - 20, 'calculated maximum');
+    near(c.getBoundingClientRect().width, before, 'third panel stays');
+    near(b.getBoundingClientRect().right, dividers(el)[2].getBoundingClientRect().left, 'no gap');
 });
 
 test('children added later get their slot', async () => {
