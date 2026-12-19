@@ -7,7 +7,6 @@
     <script src="../../../u2/auto.js" type=module async></script>
 
     <link href="../../../css/classless/full.css" rel=stylesheet>
-    <link href="../../../css/classless/aria.css" rel=stylesheet>
     <link href="../../../css/classless/simple.css" rel=stylesheet>
 
     <link href="../fields.css" rel=stylesheet>
@@ -55,6 +54,38 @@
             </u2-fields>
         </div>
     </div> 
+
+    <section id=dynamic>
+        <h2>Dynamic fields</h2>
+        <p>Enter a name, then toggle the extra fields. Your name should stay in place. Resize the box horizontally to test the label positions.</p>
+        <button type=button aria-controls=profile aria-expanded=false>Add fields</button>
+        <div style="padding:1rem; width:24rem; max-width:100%; overflow:auto; resize:horizontal">
+            <u2-fields id=profile>
+                Name: <input name=name>
+                Active: <input type=checkbox name=active>
+            </u2-fields>
+        </div>
+        <template>
+            Alternative email address: <input type=email name=email>
+            Notifications: <input type=checkbox name=notifications>
+            Daily: <input type=radio name=frequency value=daily>
+            Weekly: <input type=radio name=frequency value=weekly>
+        </template>
+    </section>
+
+    <script type=module>
+        const section = document.querySelector('#dynamic');
+        const button = section.querySelector('button');
+        const fields = section.querySelector('u2-fields');
+        const extra = [...section.querySelector('template').content.childNodes];
+        button.onclick = () => {
+            const expanded = button.ariaExpanded === 'true';
+            if (expanded) extra.forEach(node => node.remove());
+            else fields.append(...extra);
+            button.ariaExpanded = String(!expanded);
+            button.textContent = expanded ? 'Add fields' : 'Remove fields';
+        };
+    </script>
 
     <u2-code editable trim>
         <style>

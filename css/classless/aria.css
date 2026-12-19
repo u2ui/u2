@@ -1,5 +1,6 @@
+/* Deprecated: use explicit tooltips instead of styling every accessible name. */
 /* [aria-label] as tooltip */
-[aria-label]::before {
+[aria-label]:where(:not(input[type=checkbox], input[type=radio]))::before {
   content:attr(aria-label);
   position:absolute;
   transform:translate(-2rem, -130%);
@@ -29,7 +30,7 @@
   /**/
 }
 
-[aria-label]:focus::before, [aria-label]:hover::before {
+[aria-label]:where(:not(input[type=checkbox], input[type=radio])):is(:focus, :hover)::before {
   display:block;
 }
 label[aria-label]:focus-within::before {
