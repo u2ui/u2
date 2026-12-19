@@ -164,7 +164,7 @@ test('keyboard resizing respects CSS limits and reports percentages', async () =
     divider.focus();
     equal(divider.ariaValueMin, '20');
     equal(divider.ariaValueMax, '45');
-    const before = c.clientWidth;
+    const before = c.getBoundingClientRect().width;
     truthy(!key(divider, 'ArrowDown').defaultPrevented);
     truthy(key(divider, 'Home').defaultPrevented);
     equal(a.clientWidth, 120);
@@ -175,7 +175,7 @@ test('keyboard resizing respects CSS limits and reports percentages', async () =
     equal(divider.ariaValueMax, '45');
     key(divider, 'ArrowLeft');
     equal(divider.ariaValueNow, '44');
-    near(c.clientWidth, before);
+    near(c.getBoundingClientRect().width, before);
     truthy(a.style.flexBasis.endsWith('%'));
 });
 
@@ -297,9 +297,9 @@ test('an intrinsic minimum keeps the third panel stable', async () => {
     const [a, , c] = el.children;
     a.style.minWidth = 'min-content';
     a.innerHTML = '<div style="width:100px"></div>';
-    const before = c.clientWidth;
+    const before = c.getBoundingClientRect().width;
     await drag(dividers(el)[1], -900);
-    near(c.clientWidth, before, 'third panel stays', 1);
+    near(c.getBoundingClientRect().width, before, 'third panel stays', 1);
 });
 
 test('accessible', () => {
