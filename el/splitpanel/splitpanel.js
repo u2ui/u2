@@ -2,12 +2,13 @@ const sheet = new CSSStyleSheet();
 sheet.replaceSync(`
 #slots { display:contents }
 #slots > :is(:first-child, :last-child) { display:none }
-[role=separator], [role=separator]::after {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-}
 [role=separator] {
+    &, &::after {
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    }
+    &::after { margin:-20rem }
     position:relative;
     --size:.3em;
     min-height:var(--size);
@@ -17,10 +18,9 @@ sheet.replaceSync(`
     cursor:col-resize;
     z-index:1;
     touch-action:none;
+    &:hover, &:focus-visible { z-index:2 }
+    &:focus-visible { outline:2px solid Highlight; outline-offset:2px }
 }
-[role=separator]::after { margin:-20rem }
-[role=separator]:hover { z-index:2 }
-[role=separator]:focus-visible { outline:2px solid Highlight; outline-offset:2px; z-index:2 }
 :host([vertical]) [role=separator] { cursor:row-resize }
 `);
 
@@ -52,22 +52,24 @@ export default class U2Splitpanel extends HTMLElement {
         });
 
         root.addEventListener('focusin', ({target}) => {
-            if (isDivider(target)) this.#prepare(target, this.#extent(), true);
+            if (isDivider(target)) this.#prepare(target);
         });
 
         root.addEventListener('keydown', event => {
             const {target: divider, key, ctrlKey, altKey, metaKey, shiftKey} = event;
             if (!isDivider(divider) || altKey || metaKey) return;
-            const keys = this.#vertical ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight'];
+            const back = this.#vertical ? 'ArrowUp' : 'ArrowLeft';
+            const forward = this.#vertical ? 'ArrowDown' : 'ArrowRight';
             const jump = !ctrlKey && (key === 'Home' || key === 'End');
-            if (!jump && !keys.includes(key)) return;
+            if (!jump && key !== back && key !== forward) return;
+
             event.preventDefault();
             const total = this.#extent();
             const step = ctrlKey ? 1 : total / (shiftKey ? 10 : 100);
             const resize = this.#prepare(divider, total);
             if (!resize) return;
             if (jump) resize(key === 'Home' ? -Infinity : Infinity);
-            else resize(key === keys[0] ? -step : step);
+            else resize(key === back ? -step : step);
         });
 
         this.observer = new MutationObserver(() => this.assignChildren());
@@ -84,39 +86,45 @@ export default class U2Splitpanel extends HTMLElement {
             : this.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
     }
 
-    #prepare(divider, total = this.#extent(), measureOnly = false) {
+    /** Updates the divider's ARIA range and returns a function that moves it by a delta in px. */
+    #prepare(divider, total = this.#extent()) {
         const size = this.#vertical ? 'height' : 'width';
         const children = this.children;
-        const measure = panel => panel.getBoundingClientRect()[size];
         const i = divider.previousElementSibling.name;
         const prev = children[i - 1], next = children[i];
         if (!prev || !next || !total) return;
 
-        const sizes = measureOnly ? null : Array.from(children, measure);
-        const start = sizes?.[i - 1] ?? measure(prev);
-        const pair = start + (sizes?.[i] ?? measure(next));
+        let sizes = Array.from(children, panel => panel.getBoundingClientRect()[size]);
+        const start = sizes[i - 1];
+        const pair = start + sizes[i];
         const [prevMin, prevMax] = limits(prev, size, total);
         const [nextMin, nextMax] = limits(next, size, total);
         const min = Math.max(prevMin, pair - nextMax);
         const max = Math.min(prevMax, pair - nextMin);
 
-        const percent = value => value / total * 100;
-        divider.ariaValueMin = Math.round(percent(min));
-        divider.ariaValueMax = Math.round(percent(max));
-        divider.ariaValueNow = Math.round(percent(start));
-        if (measureOnly) return;
+        const percent = value => Math.round(value / total * 100);
+        divider.ariaValueMin = percent(min);
+        divider.ariaValueMax = percent(max);
+        divider.ariaValueNow = percent(start);
 
-        const rtl = !this.#vertical && getComputedStyle(this).direction === 'rtl';
+        const rtl = size === 'width' && getComputedStyle(this).direction === 'rtl';
         const sibling = next.assignedSlot.nextElementSibling;
-        // set flex-basis for all children
-        sizes.forEach((value, i) => children[i].style.flexBasis = percent(value) + '%');
+        const basis = value => value / total * 100 + '%';
         return delta => {
             if (rtl && Number.isFinite(delta)) delta = -delta;
             const value = Math.max(min, Math.min(max, start + delta));
-            prev.style.flexBasis = percent(value) + '%';
-            next.style.flexBasis = percent(pair - value) + '%';
-            divider.ariaValueNow = Math.round(percent(value));
-            if (sibling.tabIndex === 0) sibling.ariaValueNow = Math.round(percent(pair - value));
+            // set flex-basis for all children
+            if (sizes) {
+                sizes.forEach((extent, index) => {
+                    const panel = children[index];
+                    if (panel !== prev && panel !== next) panel.style.flexBasis = basis(extent);
+                });
+                sizes = null;
+            }
+            prev.style.flexBasis = basis(value);
+            next.style.flexBasis = basis(pair - value);
+            divider.ariaValueNow = percent(value);
+            if (sibling.tabIndex === 0) sibling.ariaValueNow = percent(pair - value);
         };
     }
 
@@ -145,14 +153,12 @@ export default class U2Splitpanel extends HTMLElement {
             divider.ariaLabel = panel.ariaLabel;
         }
         requestAnimationFrame(() => {
-            if (!this.isConnected) return;
             const total = this.#extent();
-            if (!total) return;
+            if (!total) return; // hidden or disconnected
             const size = this.#vertical ? 'height' : 'width';
             for (const panel of this.children) {
                 const divider = panel.assignedSlot?.nextElementSibling;
-                if (divider?.tabIndex !== 0) continue;
-                divider.ariaValueNow = Math.round(panel.getBoundingClientRect()[size] / total * 100);
+                if (divider) divider.ariaValueNow = Math.round(panel.getBoundingClientRect()[size] / total * 100);
             }
         });
     }
