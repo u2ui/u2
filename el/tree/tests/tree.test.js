@@ -464,17 +464,21 @@ test('tristate: a large tree stays fast (the work grows with the items, not fast
         await tree._tristate;
         const load = performance.now() - at;
         const root = tree.querySelector('input');
-        at = performance.now();
-        root.click();
-        root.click();
-        tree.querySelector(':scope > u2-tree > u2-tree > u2-tree input').click(); // deep: up to the root
-        const clicks = performance.now() - at;
+        const deep = tree.querySelector(':scope > u2-tree > u2-tree > u2-tree input');
+        let clicks = Infinity; // the best round: a single one may hit a garbage collection
+        for (let i = 0; i < 5; i++) {
+            at = performance.now();
+            root.click();
+            root.click();
+            deep.click(); // up to the root
+            clicks = Math.min(clicks, performance.now() - at);
+        }
         tree.remove();
         return { load, clicks };
     };
     await run(10); // warm up
-    const small = await run(10), large = await run(20); // 500 and 2000 items
-    truthy(large.load / small.load < 8, `load: ${small.load.toFixed(0)} ms for 500 items, ${large.load.toFixed(0)} ms for 2000`);
+    const small = await run(20), large = await run(40); // 2400 and 9600 items: enough to measure
+    truthy(large.load / small.load < 8, `load: ${small.load.toFixed(0)} ms for 2400 items, ${large.load.toFixed(0)} ms for 9600`);
     truthy(large.clicks / Math.max(small.clicks, 1) < 8, `3 clicks: ${small.clicks.toFixed(1)} ms, ${large.clicks.toFixed(1)} ms`);
 });
 
