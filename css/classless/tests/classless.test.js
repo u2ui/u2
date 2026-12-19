@@ -14,7 +14,7 @@ test('text and background differ (readable)', () => {
     truthy(s.color !== s.backgroundColor);
 });
 
-test.todo('--line-height is valid without a styler (needs --line-height-absolute and -relative)', () => {
+test('--line-height is valid without a styler', () => {
     const el = fixture('<p style="line-height:var(--line-height, 99px)">x</p>'); // an invalid token takes the fallback
     truthy(getComputedStyle(el).lineHeight !== '99px', `valid (${token('--line-height') || 'invalid'})`);
 });

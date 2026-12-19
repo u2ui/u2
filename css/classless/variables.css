@@ -34,7 +34,7 @@ html, :host {
     --control-border-width: var(--line-width);
     --control-radius: var(--radius);
 
-    --line-height: calc(var(--line-height-absolute) + var(--line-height-relative));
+    --line-height: calc(var(--line-height-relative, 1em) + var(--line-height-absolute, .5rem));
     --font-1: system-ui, sans-serif;
     --font-2: system-ui, sans-serif;
 
