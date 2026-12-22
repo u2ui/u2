@@ -36,7 +36,7 @@ u2-pagination {
     }
 
     & :is(a[href], button:enabled):hover {
-        background: var(--color-light, color-mix(in srgb, CanvasText, Canvas 88%));
+        background: var(--color-3, color-mix(in srgb, CanvasText, Canvas 88%));
     }
 
     & :is(a[aria-disabled], button:disabled) {

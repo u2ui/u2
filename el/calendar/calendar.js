@@ -48,7 +48,7 @@ export default class U2Calendar extends U2Element {
           flex-direction: column;
           min-block-size: 5em;
           &:focus { z-index:1; }
-          &[aria-current="date"] { background-color: var(--color-light, #e3f2fd); }
+          &[aria-current="date"] { background-color: var(--color-3, #e3f2fd); }
         }
         .navigation {
           display: flex;

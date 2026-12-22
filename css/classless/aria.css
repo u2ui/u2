@@ -48,5 +48,5 @@ nav a[aria-current] { color:var(--color); } /* parent pages */
 nav a[aria-current=page] { font-weight:bold; } /* current page */
 
 [role=note] {
-  background-color: var(--accent-light);
+  background-color: color-mix(in oklch, var(--accent), var(--color-bg));
 }

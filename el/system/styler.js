@@ -232,13 +232,7 @@ class ColorSystemStyler extends HTMLElement {
                     {
                         label: 'more...',
                         children: [
-                            { 
-                                name: '--color-space', 
-                                label: 'Farbraum', 
-                                type: 'select',
-                                options: ['oklch', 'srgb', 'hsl', 'hwb'],
-                                value: 'oklch'
-                            },
+                            { name: '--color-contrast', label: 'Kontrast der Stufen', min: 1, max: 4, step: .1, unit: '', value: 2 },
                             { name: '--hue-shift', label: 'Palette adjustment', min: -15, max: 15, step: 1, unit: '', value: 0 }
                         ]
                     }

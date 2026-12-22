@@ -81,7 +81,7 @@ u2-input:where([type="stepper"]) {
 
 u2-input[type="file"] {
     html.u2DraggingFile & {
-        outline: .4rem solid var(--color-light, color-mix(in srgb, currentColor, transparent 60%));
+        outline: .4rem solid var(--color-3, color-mix(in srgb, currentColor, transparent 60%));
         background-color:#ff6;
         outline-offset: .2rem;
     }

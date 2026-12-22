@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>--color-0 to --color-10 – eleven steps from one color</title>
+<link rel=stylesheet href="../../norm/norm.css">
+<link rel=stylesheet href="../../base/base.css">
+<link rel=stylesheet href="../variables.css">
+
+<!-- The example: no color but by step -->
+<style id=example>
+.app {
+  .card  { background: var(--color-1); }
+  .muted { color: var(--color-9); }
+  a      { color: var(--color-8); }
+  td     { border-color: var(--color-4); }
+  input  { border-color: var(--color-7); background: var(--color-bg); }
+  .badge { background: var(--color-2); color: var(--color-9); }
+  .bar   { background: var(--color-3); }
+  .bar i { background: var(--color-5); }
+
+  button       { background: var(--color-5); color: contrast-color(var(--color-5)); }
+  button:hover { background: var(--color-6); color: contrast-color(var(--color-6)); }
+  .quiet       { background: var(--color-2); color: var(--color-9); }
+  .quiet:hover { background: var(--color-3); color: var(--color-10); }
+}
+</style>
+
+<style>
+html { --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; }
+body, [u2-skin] { background: var(--color-bg); color: var(--color-text); }
+[u2-skin] { color-scheme: inherit; } /* variables.css sets it back to the device's */
+body { font-size: 1rem; --line-height: 1.5; }
+code, pre, output { font-family: var(--mono); }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.02em; --line-height: 1.15; }
+h1 { font-size: clamp(2.4rem, 7vw, 4.8rem); letter-spacing: -.045em; }
+h2 { font-size: 1.7rem; }
+p { margin: 0; max-inline-size: 62ch; }
+main { display: grid; gap: 5rem; padding-block-end: 6rem; }
+section, header { box-sizing: border-box; inline-size: min(100% - 2.5rem, 74rem); margin-inline: auto; display: grid; gap: 1.5rem; }
+section > div:first-child { display: grid; gap: .5rem; }
+header { padding-block: 4.5rem 4rem; p { font-size: 1.25rem; } }
+.lead { color: var(--color-9); }
+
+/* Controls stay in reach: everything below depends on them */
+nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.25rem;
+  padding: .7rem max(1.25rem, 50% - 37rem);
+  background: var(--color-bg);
+  border-block-end: 1px solid var(--color-4);
+  label { display: flex; align-items: center; gap: .6rem; font-family: var(--mono); }
+  [type=range] { inline-size: 10rem; accent-color: var(--color); }
+  [type=color] { inline-size: 2.6rem; block-size: 2.1rem; padding: 0; border: 0; background: none; }
+  .-presets { display: flex; gap: .4rem; }
+  .-presets button { inline-size: 1.7rem; block-size: 1.7rem; padding: 0; border: 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--color-4); }
+  select { margin-inline-start: auto; padding: .35rem .6rem; border: 1px solid var(--color-7); border-radius: .5rem; background: var(--color-1); color: inherit; }
+}
+:focus-visible { outline: 3px solid var(--color-8); outline-offset: 2px; }
+
+/* Light and dark beside each other */
+.both { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; }
+.mode { min-inline-size: 0; padding: 1.5rem; border-radius: 1.25rem; background: var(--color-bg); color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-4); }
+.mode.-light { color-scheme: light; }
+.mode.-dark { color-scheme: dark; }
+
+/* The steps */
+.scale {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    margin: 0;
+    &:last-child .-swatch { border-end-start-radius: .7rem; border-end-end-radius: .7rem; }
+    &:first-child .-swatch { border-start-start-radius: .7rem; border-start-end-radius: .7rem; }
+  }
+  .-swatch { display: grid; box-shadow: inset 0 0 0 1px var(--color-2); place-items: center; block-size: 3.1rem; background: var(--step); color: contrast-color(var(--step)); font: 650 1.15rem var(--mono); }
+  output { color: var(--color-9); font-variant-numeric: tabular-nums; }
+}
+
+/* Six colors */
+.six {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: .9rem;
+  > div { display: grid; gap: .8rem; padding: 1rem; border-radius: .9rem; border: 1px solid var(--color-4); }
+  .-strip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; block-size: 1.6rem; border-radius: .4rem; overflow: hidden; }
+  .-field { padding: .4rem .7rem; border: 1px solid var(--color-7); border-radius: .45rem; color: var(--color-9); }
+  a { color: var(--color-8); }
+}
+
+/* Shape of the example, its colors are above */
+.app {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  .card { display: grid; gap: .9rem; padding: 1.25rem; border-radius: .9rem; }
+  .-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  h3 { font-size: 1.3rem; }
+  table { inline-size: 100%; }
+  td { padding: .55rem 0; border-style: solid; border-width: 0 0 1px; }
+  tr:last-child td { border-width: 0; }
+  td:last-child { text-align: end; }
+  input { inline-size: 100%; padding: .55rem .8rem; border-style: solid; border-width: 1px; border-radius: .55rem; color: inherit; }
+  button { padding: .55rem 1.1rem; border: 0; border-radius: .55rem; font-weight: 600; }
+  .-buttons { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .badge { padding: .15rem .65rem; border-radius: 9rem; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .bar { block-size: .55rem; border-radius: 9rem; overflow: hidden; i { display: block; block-size: 100%; border-radius: inherit; } }
+}
+pre { margin: 0; padding: 1.4rem 1.5rem; overflow: auto; border-radius: 1.25rem; background: var(--color-1); font-size: .9rem; --line-height: 1.55; }
+
+@media (width < 40rem) { header { padding-block: 3rem 2.5rem; } main { gap: 3.5rem; } .mode { padding: 1.1rem; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <label><input type=color id=color value="#207acc"> <span>--color: <output id=hex></output></span></label>
+  <div class=-presets></div>
+  <label><input type=range id=contrast min=1 max=4 step=.1 value=2> <span>--color-contrast: <output id=much></output></span></label>
+  <select id=scheme aria-label="Mode of the page">
+    <option value="light dark">as the device
+    <option value=light>light
+    <option value=dark>dark
+  </select>
+</nav>
+
+<header>
+  <h1>0 to 10, from one color</h1>
+  <p>0 is the page, 5 is your color, 10 is the text. Smaller goes toward the background, larger toward the text, in light and in dark mode.</p>
+</header>
+
+<main>
+  <section>
+    <div>
+      <h2>The steps</h2>
+      <p class=lead>At the right, the contrast to the background. Move <code>--color-contrast</code> at the top: the light steps get lighter, the dark ones darker, only 5 stays.</p>
+    </div>
+    <div class=both data-both=scale></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>In use</h2>
+      <p class=lead>The CSS names steps only, no color and no mode.</p>
+    </div>
+    <div class=both data-both=app></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>With any color</h2>
+      <p class=lead>Yellow is hard on white, dark green and graphite are hard on black. The field, the link and the text have to stay visible with all of them.</p>
+    </div>
+    <div class=both data-both=six></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>More contrast for one part</h2>
+      <p class=lead>A skin derives the steps anew, so it can have a <code>--color-contrast</code> of its own. The slider does not reach these three.</p>
+    </div>
+    <div class=both style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr))" id=parts></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>The code of the example</h2>
+      <p class=lead>Taken from this page, as it runs.</p>
+    </div>
+    <pre data-source=example></pre>
+  </section>
+</main>
+
+<template id=scale><ol class=scale></ol></template>
+<template id=six><div class=six></div></template>
+
+<template id=app>
+  <div class=card>
+    <div class=-top><h3>Pottery for beginners</h3><span class=badge>Open</span></div>
+    <p class=muted>Six evenings at the wheel, clay and firing included. <a href="#">See the studio</a></p>
+    <div class=bar><i style="inline-size:75%"></i></div>
+    <p class=muted>9 of 12 places taken</p>
+    <input aria-label="Your name" placeholder="Your name">
+    <div class=-buttons><button type=button>Book a place</button><button type=button class=quiet>Ask a question</button></div>
+  </div>
+  <div class=card>
+    <table>
+      <tr><td>Glazing<td class=muted>Tuesday
+      <tr><td>Raku in the garden<td class=muted>Saturday
+      <tr><td>Porcelain<td class=muted>Thursday
+    </table>
+  </div>
+</template>
+
+<script type=module>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const root = document.documentElement;
+const JOBS = ["Page", "Area, card", "Badge, quiet button", "Track, quiet hover", "Line", "The color, button", "Hover of the button", "Border of a field", "Link", "Muted text", "Text"];
+const COLORS = ["#207acc", "#c2185b", "#e4572e", "#f2c200", "#0f3d2e", "#1d1f24"];
+
+for (const box of $$("[data-both]")) {
+  for (const mode of ["light", "dark"]) {
+    const el = document.createElement("div");
+    el.className = `mode -${mode} ${box.dataset.both === "app" ? "app" : ""}`;
+    el.append($("#" + box.dataset.both).content.cloneNode(true));
+    box.append(el);
+  }
+}
+for (const el of $$(".scale")) el.innerHTML = JOBS.map((job, i) => `<li><span class=-swatch style="--step: var(--color-${i})">${i}</span><span>${job}</span><output></output></li>`).join("");
+for (const el of $$(".six")) el.innerHTML = COLORS.map((c) => `<div u2-skin style="--color:${c}"><div class=-strip>${JOBS.map((_, i) => `<i style="background: var(--color-${i})"></i>`).join("")}</div>
+  <div class=-field>Field</div><p>Text and a <a href="#">link</a></p></div>`).join("");
+for (const n of [1, 2, 3]) {
+  const el = document.createElement("div");
+  el.className = "mode app";
+  el.setAttribute("u2-skin", "");
+  el.style.setProperty("--color-contrast", n);
+  el.innerHTML = `<code>--color-contrast: ${n}</code>`;
+  el.append($("#app").content.firstElementChild.cloneNode(true));
+  $("#parts").append(el);
+}
+for (const el of $$("[data-source]")) el.textContent = $("#" + el.dataset.source).textContent.trim();
+
+const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+const light = (color) => {
+  pen.fillStyle = color;
+  pen.fillRect(0, 0, 1, 1);
+  const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b;
+};
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((a, b) => b - a); return (x + .05) / (y + .05); };
+
+function show() {
+  $("#hex").textContent = $("#color").value;
+  $("#much").textContent = $("#contrast").value;
+  for (const li of $$(".scale li")) {
+    li.lastChild.textContent = contrast(getComputedStyle(li.firstChild).backgroundColor, getComputedStyle(li.closest(".mode")).backgroundColor).toFixed(1);
+  }
+}
+function paint(color) {
+  root.style.setProperty("--color", $("#color").value = color);
+  show();
+}
+$("#color").addEventListener("input", (e) => paint(e.target.value));
+for (const c of COLORS) {
+  const button = Object.assign(document.createElement("button"), { type: "button", ariaLabel: c, title: c, onclick: () => paint(c) });
+  button.style.setProperty("--c", c);
+  $(".-presets").append(button);
+}
+$("#contrast").value = getComputedStyle(root).getPropertyValue("--color-contrast"); // more, if the visitor's system asks for it
+$("#contrast").addEventListener("input", (e) => {
+  root.style.setProperty("--color-contrast", e.target.value);
+  show();
+});
+$("#scheme").addEventListener("change", (e) => root.style.colorScheme = e.target.value);
+addEventListener("click", (e) => e.target.closest("a[href='#']") && e.preventDefault());
+paint("#207acc");
+</script>
+</body>
+</html>

@@ -166,7 +166,7 @@ label.btn:has(>:is([type=radio],[type=checkbox])) {
 		min-width:1rem;
 	}
 	&:has(:checked) {
-		background-color: var(--color-dark);
+		background-color: var(--color-6);
 		&::before {
 			content:'✔';
 		}
@@ -234,7 +234,7 @@ input[type=range] {
 /* autofill (chrome) */
 input:-webkit-autofill { /* also works for firefox! */
 	filter: none;
-	box-shadow: 0 0 0 100px var(--color-light) inset;
+	box-shadow: 0 0 0 100px var(--color-3) inset;
 }
 
 ::selection {

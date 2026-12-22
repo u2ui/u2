@@ -289,7 +289,7 @@ class FileHandler extends TypeHandler {
         border:0;
       }
       #num {
-        background: var(--color-light, #eee);
+        background: var(--color-3, #eee);
         color: inherit;
         font-size: .7em;
         vertical-align: 16%;
@@ -457,7 +457,7 @@ export default class U2Input extends U2Element {
         ::slotted(input) { inline-size: 100% !important; }
         
         :where(#input > button) {
-            background: var(--color-light, #eee);
+            background: var(--color-3, #eee);
             align-self: stretch;
             min-inline-size: 2em;
             transition: .2s;

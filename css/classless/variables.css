@@ -15,8 +15,8 @@ html, :host {
     --color-contrast: oklch(from var(--color) l c calc(h + 180));
     --accent: var(--color-contrast);
      */
-    --color-space: oklch;
     --hue-shift: 0;
+    --color-contrast: 2; /* exponent: the higher, the closer the steps get to white and black */
 
     /* misc */
     --width: 50rem; /* rename? --main-width, --content-width */
@@ -58,31 +58,27 @@ html, :host, [u2-skin] {
 
     color-scheme: light dark;
 
-    --color-lightest: color-mix(in var(--color-space), var(--color), #fff 97%);
-    --color-lighter:  color-mix(in var(--color-space), var(--color), #fff 85%);
-    --color-light:    color-mix(in var(--color-space), var(--color), #fff 50%);
-    --color-dark:     color-mix(in var(--color-space), var(--color), #000 30%);
-    --color-darker:   color-mix(in var(--color-space), var(--color), #000 60%);
-    --color-darkest:  color-mix(in var(--color-space), var(--color), #000 87%);
+    /* 0 page, 5 --color, 10 text: every step has one sixth less of the color.
+       Half the exponent toward black, there oklch looks darker than its number says */
+    --color-0:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(1/6, var(--color-contrast))), #fff), color-mix(in oklch, var(--color) calc(100% * pow(1/6, var(--color-contrast) / 2)), #000));
+    --color-1:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(2/6, var(--color-contrast))), #fff), color-mix(in oklch, var(--color) calc(100% * pow(2/6, var(--color-contrast) / 2)), #000));
+    --color-2:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(3/6, var(--color-contrast))), #fff), color-mix(in oklch, var(--color) calc(100% * pow(3/6, var(--color-contrast) / 2)), #000));
+    --color-3:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(4/6, var(--color-contrast))), #fff), color-mix(in oklch, var(--color) calc(100% * pow(4/6, var(--color-contrast) / 2)), #000));
+    --color-4:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(5/6, var(--color-contrast))), #fff), color-mix(in oklch, var(--color) calc(100% * pow(5/6, var(--color-contrast) / 2)), #000));
+    --color-5:  var(--color);
+    --color-6:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(5/6, var(--color-contrast) / 2)), #000), color-mix(in oklch, var(--color) calc(100% * pow(5/6, var(--color-contrast))), #fff));
+    --color-7:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(4/6, var(--color-contrast) / 2)), #000), color-mix(in oklch, var(--color) calc(100% * pow(4/6, var(--color-contrast))), #fff));
+    --color-8:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(3/6, var(--color-contrast) / 2)), #000), color-mix(in oklch, var(--color) calc(100% * pow(3/6, var(--color-contrast))), #fff));
+    --color-9:  light-dark(color-mix(in oklch, var(--color) calc(100% * pow(2/6, var(--color-contrast) / 2)), #000), color-mix(in oklch, var(--color) calc(100% * pow(2/6, var(--color-contrast))), #fff));
+    --color-10: light-dark(color-mix(in oklch, var(--color) calc(100% * pow(1/6, var(--color-contrast) / 2)), #000), color-mix(in oklch, var(--color) calc(100% * pow(1/6, var(--color-contrast))), #fff));
 
-    --accent-lightest: color-mix(in var(--color-space), var(--accent), #fff 97%);
-    --accent-lighter:  color-mix(in var(--color-space), var(--accent), #fff 85%);
-    --accent-light:    color-mix(in var(--color-space), var(--accent), #fff 50%);
-    --accent-dark:     color-mix(in var(--color-space), var(--accent), #000 30%);
-    --accent-darker:   color-mix(in var(--color-space), var(--accent), #000 60%);
-    --accent-darkest:  color-mix(in var(--color-space), var(--accent), #000 87%);
-
-    --gray:          oklch(from var(--color) l min(c,0.01) h);
-    --gray-lighter:  color-mix(in var(--color-space), var(--gray), #fff 85%);
-    --gray-light:    color-mix(in var(--color-space), var(--gray), #fff 50%);
-    --gray-dark:     color-mix(in var(--color-space), var(--gray), #000 30%);
-    --gray-darker:   color-mix(in var(--color-space), var(--gray), #000 60%);
+    --gray: oklch(from var(--color) l min(c,0.01) h);
 
     /* Semantic - automatisch aus Grundfarbe */
-    --color-bg:   light-dark(var(--color-lightest), var(--color-darkest));
-    --color-text: light-dark(var(--color-darkest), var(--color-lightest));
+    --color-bg:   var(--color-0);
+    --color-text: var(--color-10);
     --color-line: var(--color-text);
-    --color-area: light-dark(var(--color-lighter), var(--color-darker));
+    --color-area: var(--color-1);
 
     /* Farbpalette - Hue-Rotation */
     --palette-base: oklch(from var(--color) max(l, 0.4) max(c, 0.15) h);
@@ -105,6 +101,10 @@ html, :host, [u2-skin] {
 
 }
 
+
+@media (prefers-contrast: more) {
+    html, :host { --color-contrast: 3; }
+}
 
 [u2-skin=dark] { color-scheme: dark; }
 [u2-skin=light] { color-scheme: light; }

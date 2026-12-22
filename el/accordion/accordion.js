@@ -26,7 +26,7 @@ export default class U2Accordion extends U2Element {
             cursor:pointer;
             padding-inline:1em;
             padding-block:.5em;
-            background-color:var(--color-light, #ddd);
+            background-color:var(--color-3, #ddd);
         }
         .icon {
             margin-inline-start:auto;

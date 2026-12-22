@@ -23,7 +23,7 @@ Simple carousel component
 
 ```css
 u2-carousel {
-    background:var(--color-light);
+    background:var(--color-3);
 }
 u2-carousel > :not([slot]) {
     padding:3rem;

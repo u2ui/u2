@@ -3,7 +3,6 @@
 html {
   --color: #207acc;
   --accent: #ff6b35;
-  --color-space: oklch;
   --hue-shift: 0;
   
   --width: 50rem;
@@ -57,16 +56,16 @@ button, .btn {
   border: none;
   
   &:hover {
-    background-color: var(--color-dark);
+    background-color: var(--color-7);
   }
   
   &:focus {
-    background-color: var(--color-dark);
+    background-color: var(--color-7);
     outline-color: var(--color);
   }
   
   &:active {
-    background-color: var(--color-darker);
+    background-color: var(--color-9);
   }
   
   &:disabled {
@@ -90,8 +89,8 @@ dialog {
 }
 
 u2-alert {
-  background-color: var(--color-lightest);
-  color: var(--color-darkest);
+  background-color: var(--color-0);
+  color: var(--color-10);
   border: var(--line-width) solid var(--color);
   border-left-width: calc(var(--line-width) * 4);
   padding: var(--gap);
@@ -147,20 +146,20 @@ u2-accordion {
   }
   
   &::part(trigger):hover {
-    background-color: var(--color-lighter);
+    background-color: var(--color-1);
     border-color: var(--color);
   }
   
   &::part(trigger):focus,
   &::part(trigger):active {
-    background-color: var(--color-lighter);
+    background-color: var(--color-1);
     border-color: var(--color);
   }
   
   &::part(trigger)[aria-expanded="true"] {
     background-color: var(--color);
     color: var(--color-bg);
-    border-color: var(--color-dark);
+    border-color: var(--color-7);
   }
   
   &::part(content) {
@@ -181,7 +180,7 @@ table.u2-table {
   
   & > tbody {
     & tr:hover {
-      background-color: var(--color-lightest);
+      background-color: var(--color-0);
     }
   }
   
@@ -199,7 +198,7 @@ table.u2-table {
     padding: calc(var(--gap) * .75) var(--gap);
     text-align: left;
     font-weight: 600;
-    color: var(--color-darker);
+    color: var(--color-9);
   }
 }
 
@@ -268,12 +267,12 @@ a {
   transition: color .2s ease, text-decoration-color .2s ease;
   
   &:hover {
-    color: var(--color-dark);
+    color: var(--color-7);
     text-decoration-thickness: .15em;
   }
   
   &:active {
-    color: var(--color-darker);
+    color: var(--color-9);
   }
 }
 
@@ -286,7 +285,7 @@ button, .btn, select, input[type="checkbox"], input[type="radio"] {
 
 /* Selection styling */
 ::selection {
-  background-color: var(--color-light);
+  background-color: var(--color-3);
   color: var(--color-bg);
 }
 

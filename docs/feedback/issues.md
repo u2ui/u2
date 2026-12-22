@@ -137,6 +137,7 @@ Gaps, bugs and friction found while using u2, by topic: [issues](issues.md), [pe
 
 ## P2 – CSS und Abhängigkeiten
 
+- [ ] **Pfeil von `select` im Dunkeln unsichtbar und am Rand:** Das SVG ist fest schwarz, auf dunklem Grund kaum zu sehen; `background-position: 100%` ignoriert `--control-padding-x`, bei grossem `--control-radius` sitzt der Pfeil auf dem Rahmen. Farbe aus `currentColor`/`light-dark()` ableiten, Position aus dem Innenabstand. [`css/classless/more.css`](../../css/classless/more.css#L18) — gefunden in qino `cms.layout.studio.1`
 - [ ] **`.u2-unstyle` überstimmt `hidden`:** Die dreifache Klasse setzt `display: inline` und schlägt die `[hidden]`-Regel aus `base.css`; ein versteckter Knopf bleibt sichtbar. Umgangen in qino `module/cms.cont.dbtable/pub/main.css`. [`class/unstyle/unstyle.css`](../../class/unstyle/unstyle.css#L7)
 - [ ] **Chart-Engines vereinheitlichen:** Acht Loader nutzen verschiedene CDNs, Versionen, CSS-Injektionsweisen und Exportformen; `chart.js.js` hat zudem einen inkonsistenten Dateinamen. Gemeinsamen Adaptervertrag, Lazy-Cache und Fehler-/Abortpfad schaffen (Tests pro Engine gibt es, offline übersprungen). [`el/chart/engines`](../../el/chart/engines)
 - [ ] **ApexCharts-Versionen konsistent machen:** JavaScript wird als 3.49.1 geladen, CSS als 5.3.6; die Kommentare enthalten noch Chat-/Entwurfsnotizen. [`el/chart/engines/apexcharts.js`](../../el/chart/engines/apexcharts.js#L1)

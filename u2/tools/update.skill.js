@@ -138,22 +138,19 @@ function generateSkillContent(repos) {
         All other color tokens are **automatically computed** via \`color-mix()\` and \`oklch()\` from \`--color\`:
 
         \`\`\`css
-        /* tints / shades — auto-derived, override only if needed */
-        --color-lightest  /* color-mix(--color, #fff 97%) */
-        --color-lighter   /* color-mix(--color, #fff 85%) */
-        --color-light     /* color-mix(--color, #fff 50%) */
-        --color-dark      /* color-mix(--color, #000 30%) */
-        --color-darker    /* color-mix(--color, #000 60%) */
-        --color-darkest   /* color-mix(--color, #000 87%) */
+        /* steps — auto light/dark mode: 0 page, 5 --color, 10 text */
+        --color-0 … --color-10
+        /* 1 area, 2 badge, 3 track, 4 line, 6 hover of --color, 7 field border, 8 link, 9 muted text */
+        --color-contrast  /* default 2; higher: light steps lighter, dark steps darker. On html or [u2-skin] */
 
         /* semantic — auto light/dark mode */
-        --color-bg        /* light: --color-lightest  /  dark: --color-darkest  */
-        --color-text      /* light: --color-darkest   /  dark: --color-lightest */
-        --color-area      /* light: --color-lighter   /  dark: --color-darker   */
+        --color-bg        /* = --color-0 */
+        --color-text      /* = --color-10 */
+        --color-area      /* = --color-1 */
         --color-line      /* = --color-text */
 
         /* gray — derived from --color hue, desaturated */
-        --gray, --gray-lighter, --gray-light, --gray-dark, --gray-darker
+        --gray
 
         /* full palette — hue-rotated from --color's lightness/chroma */
         --red, --orange, --yellow, --lime, --green, --cyan, --blue, --purple, --pink

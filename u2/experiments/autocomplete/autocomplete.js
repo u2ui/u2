@@ -20,7 +20,7 @@ class U2Autocomplete extends HTMLElement {
                 max-height: 20rem;
                 overflow-y: auto;
                 overscroll-behavior: contain;
-                [part~="active"] { background: var(--color-light); }
+                [part~="active"] { background: var(--color-3); }
                 [part~="selected"] { background: var(--color); color: var(--color-bg); }
                 [role="option"] { padding: .4rem; cursor: pointer; }
             }

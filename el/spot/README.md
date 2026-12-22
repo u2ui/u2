@@ -13,7 +13,7 @@ Visual indicator tracking elements by selector
 ```css
 u2-spot {
     transition-duration: 0.5s;
-    background:var(--color-light);
+    background:var(--color-3);
 }
 ```
 

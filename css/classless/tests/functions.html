@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>--tone() – what u2 could look like with CSS functions</title>
+<link rel=stylesheet href="../../norm/norm.css">
+<link rel=stylesheet href="../../base/base.css">
+<link rel=stylesheet href="../variables.css">
+
+<!-- The functions. Experimental: needs @function (Chrome 139+). Colors have no type on purpose: a typed one would
+     be computed where a variable is set, and light-dark() could not follow a color-scheme further inside. -->
+<style id=functions>
+html {
+  --paper: light-dark(oklch(.99 0 none), oklch(.17 0 none));
+  --ink:   light-dark(oklch(.18 0 none), oklch(.97 0 none));
+  --contrast: 0; /* 0: even steps, 10: the most. For the page or any part of it */
+  @media (prefers-contrast: more) { --contrast: 6; }
+}
+
+html {
+  --color-bg: --tone(10);
+  --color-text: --on(var(--color-bg));
+}
+
+/* Text on any background: the lightest or the darkest of the color, whichever reads on it */
+@function --on(--bg, --c: var(--color)) {
+  result: color-mix(in oklch, var(--c), contrast-color(var(--bg)) 90%);
+}
+
+/* Follows the mode. 10: the background, 0: the color, -10: the text.
+   More --contrast moves the steps away from the color, on both sides; 0 and the ends stay */
+@function --tone(--n <number>, --c: var(--color)) {
+  --spread: calc(1 / (1 + var(--contrast) * .3));
+  result: color-mix(in oklch,
+    color-mix(in oklch, var(--c), var(--paper) calc(pow(clamp(0, var(--n) / 10, 1), var(--spread)) * 100%)),
+    var(--ink) calc(pow(clamp(0, var(--n) / -10, 1), var(--spread)) * 100%));
+}
+
+/* Ignores the mode. 10: white, 0: the color, -10: black */
+@function --shade(--n <number>, --c: var(--color)) {
+  result: color-mix(in oklch,
+    color-mix(in oklch, var(--c), oklch(1 0 none) calc(clamp(0, var(--n), 10) * 10%)),
+    oklch(0 0 none) calc(clamp(0, -1 * var(--n), 10) * 10%));
+}
+
+/* -10: gray, 0: the color, 10: twice as strong */
+@function --vivid(--n <number>, --c: var(--color)) {
+  result: oklch(from var(--c) l calc(c * (1 + var(--n) / 10)) h);
+}
+</style>
+
+<!-- Outlook: a draft, the syntax may still change. Chrome 159 knows it behind its flag for experimental features -->
+<style id=mixin>
+/* A ground and the text that reads on it: never one without the other */
+@mixin --fill(--bg) {
+  @result {
+    background-color: var(--bg);
+    color: --on(var(--bg));
+  }
+}
+
+.fill        { @apply --fill(var(--color)); }
+.fill:hover  { @apply --fill(--tone(-2)); }
+.fill.yellow { @apply --fill(yellow); }
+.fill.black  { @apply --fill(black); }
+.fill.soft   { @apply --fill(--tone(7)); }
+</style>
+<!-- The same written out, only where @mixin is missing -->
+<style>
+.no-mixin {
+  .fill        { background-color: var(--color); color: --on(var(--color)); }
+  .fill:hover  { background-color: --tone(-2); color: --on(--tone(-2)); }
+  .fill.yellow { background-color: yellow; color: --on(yellow); }
+  .fill.black  { background-color: black; color: --on(black); }
+  .fill.soft   { background-color: --tone(7); color: --on(--tone(7)); }
+}
+</style>
+
+<!-- The example: no color but by function -->
+<style id=example>
+.app {
+  background: var(--color-bg);
+  color: var(--color-text);
+
+  .card   { background: --tone(9); }
+  .muted  { color: --tone(-6); }
+  td      { border-color: --tone(3); }
+  input   { border-color: --tone(-3.5); background: --tone(10); }
+  a       { color: --tone(-4); }
+
+  button       { background: var(--color); color: --on(var(--color)); }
+  button:hover { background: --tone(-2); color: --on(--tone(-2)); }
+  .quiet       { background: --tone(7.5); color: --tone(-6); }
+  .quiet:hover { background: --tone(6.5); color: --tone(-7); }
+
+  .badge {
+    --c: oklch(from var(--color) l c calc(h + var(--hue)));
+    background: --tone(8, var(--c));
+    color: --tone(-6, var(--c));
+  }
+  .bar   { background: --tone(6); }
+  .bar i { background: linear-gradient(90deg, var(--color), --tone(-5)); }
+}
+</style>
+
+<style>
+html { --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; }
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 1rem;
+  --line-height: 1.5;
+}
+code, pre, output { font-family: var(--mono); }
+h1, h2, h3 { margin: 0; font-weight: 650; letter-spacing: -.02em; --line-height: 1.15; }
+h2 { font-size: 1.7rem; }
+p { margin: 0; max-inline-size: 62ch; }
+main { display: grid; gap: 5rem; padding-block: 0 6rem; }
+section, header > div { inline-size: min(100% - 2.5rem, 74rem); margin-inline: auto; }
+section { display: grid; gap: 1.5rem; }
+section > div:first-child { display: grid; gap: .5rem; }
+.lead { color: --tone(-6); }
+
+#no { padding: 1rem 1.25rem; background: #ffd84d; color: #000; text-align: center; }
+
+/* Controls stay in reach: everything below depends on them */
+nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.25rem;
+  padding: .7rem max(1.25rem, 50% - 37rem);
+  background: oklch(from --tone(10) l c h / .8);
+  backdrop-filter: blur(14px);
+  border-block-end: 1px solid --tone(3);
+  label { display: flex; align-items: center; gap: .6rem; font-family: var(--mono); }
+  [type=range] { inline-size: 8rem; accent-color: var(--color); }
+  [type=color] { inline-size: 2.6rem; block-size: 2.1rem; padding: 0; border: 0; background: none; }
+  .-presets { display: flex; gap: .4rem; }
+  .-presets button { inline-size: 1.7rem; block-size: 1.7rem; padding: 0; border: 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px --tone(5); }
+  select { margin-inline-start: auto; padding: .35rem .6rem; border: 1px solid --tone(-3.5); border-radius: .5rem; background: --tone(9); color: inherit; }
+}
+:focus-visible { outline: 3px solid --tone(-3); outline-offset: 2px; }
+
+header {
+  padding-block: 5rem 4rem;
+  > div { display: grid; gap: 1.25rem; }
+  h1 { font: 700 clamp(3.2rem, 13vw, 10rem)/1 var(--mono); letter-spacing: -.07em; color: --tone(-3); span { color: --tone(5); } }
+  p { font-size: 1.25rem; }
+}
+
+/* Light and dark beside each other */
+.both { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.25rem; }
+.mode { border-radius: 1.25rem; padding: 1.5rem; background: var(--color-bg); color: var(--color-text); box-shadow: inset 0 0 0 1px --tone(3); min-inline-size: 0; }
+.mode.-light { color-scheme: light; }
+.mode.-dark { color-scheme: dark; }
+
+.scale {
+  display: grid;
+  gap: .4rem;
+  & + .scale { margin-block-start: 1.5rem; }
+  > code { font-weight: 600; }
+  > div { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; block-size: 4.5rem; border-radius: .6rem; overflow: hidden; }
+  > p { display: grid; grid-template-columns: 1fr auto 1fr; max-inline-size: none; > :last-child { text-align: end; } font-size: .85rem; color: --tone(-6); }
+}
+
+/* Try it */
+.try {
+  form { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin: 0; }
+  fieldset { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; border: 0; }
+  fieldset label { padding: .4rem .8rem; border-radius: 9rem; background: --tone(8.5); font-family: var(--mono); font-size: .92rem; }
+  fieldset label:has(:checked) { background: var(--color); color: --on(var(--color)); }
+  fieldset label:has(:focus-visible) { outline: 3px solid --tone(-3); outline-offset: 2px; }
+  fieldset input { position: absolute; opacity: 0; pointer-events: none; }
+  [type=range] { flex: 1 1 16rem; accent-color: var(--color); }
+  > output { display: block; font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 650; }
+  .-drop { display: grid; align-content: end; gap: .2rem; block-size: 11rem; padding: 1.1rem; border-radius: .9rem; font-size: 1.05rem; font-weight: 600; }
+  .-check { background: repeating-conic-gradient(--tone(8.5) 0 25%, transparent 0 50%) 0 0 / 1.4rem 1.4rem; border-radius: .9rem; }
+}
+
+/* Text on any background */
+.on-bg { padding: .8rem 1.1rem; border-radius: .7rem; background: var(--ground); color: --on(var(--ground)); font-weight: 600; }
+.on-bg code { font-weight: 400; }
+.mode > .on-bg + .on-bg { margin-block-start: .5rem; }
+
+/* Outlook */
+.fill { padding: .55rem 1.1rem; border: 0; border-radius: .55rem; font-weight: 600; }
+.mode:has(> .fill) { display: flex; flex-wrap: wrap; gap: .6rem; }
+#mixin-state { padding: .7rem 1rem; border-radius: .6rem; background: --tone(8.5); max-inline-size: none; }
+
+/* The other functions */
+.more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2rem 1.75rem;
+  > div { display: grid; align-content: start; gap: .6rem; }
+  h3 { font: 650 1.2rem var(--mono); }
+  p { color: --tone(-6); font-size: .95rem; }
+  .-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; }
+  .-row > * { display: grid; place-items: center; block-size: 4rem; border-radius: .6rem; font: 600 .9rem var(--mono); }
+}
+
+/* Shape of the example, its colors are above */
+.app {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  .card { display: grid; gap: .9rem; padding: 1.25rem; border-radius: .9rem; box-shadow: 0 .3rem .9rem rgb(0 0 0 / .16); }
+  .-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  h3 { font-size: 1.3rem; }
+  table { inline-size: 100%; }
+  input { inline-size: 100%; padding: .55rem .8rem; border-style: solid; border-width: 1px; border-radius: .55rem; color: inherit; }
+  td { padding: .55rem 0; border-style: solid; border-width: 0 0 1px; }
+  tr:last-child td { border-width: 0; }
+  td:last-child { text-align: end; }
+  button { padding: .55rem 1.1rem; border: 0; border-radius: .55rem; font-weight: 600; transition: background .15s; }
+  .-buttons { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .badge { padding: .15rem .65rem; border-radius: 9rem; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .bar { block-size: .55rem; border-radius: 9rem; overflow: hidden; i { display: block; block-size: 100%; border-radius: inherit; } }
+}
+pre { margin: 0; padding: 1.4rem 1.5rem; overflow: auto; border-radius: 1.25rem; background: --tone(9); font-size: .9rem; --line-height: 1.55; tab-size: 2; }
+.code { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: 1.25rem; align-items: start; > * { min-inline-size: 0; } }
+.code h3 { margin-block-end: .7rem; font-size: 1.1rem; }
+
+@media (width < 40rem) { header { padding-block: 3rem 2rem; } main { gap: 3.5rem; } .scale > div { block-size: 3.5rem; } .mode { padding: 1.1rem; } }
+</style>
+</head>
+<body>
+
+<div id=no hidden>This browser does not know <code>@function</code> yet, so the colors are missing. Open the page in Chrome or Edge 139 or newer.</div>
+
+<nav>
+  <label><input type=color id=color value="#207acc"> <span>--color: <output id=hex>#207acc</output></span></label>
+  <div class=-presets></div>
+  <label><input type=range id=contrast max=10 step=.5 value=0> <span>--contrast: <output id=much>0</output></span></label>
+  <select id=scheme aria-label="Mode of the page">
+    <option value="light dark">as the device
+    <option value=light>light
+    <option value=dark>dark
+  </select>
+</nav>
+
+<header>
+  <div>
+    <h1>--tone<span>(</span>8<span>)</span></h1>
+    <p>One color and a number. Plus goes toward the background, minus toward the text, so the same line is right in light and in dark mode.</p>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div>
+      <h2>Two ways to count</h2>
+      <p class=lead><code>--tone</code> turns around in dark mode, <code>--shade</code> does not. Both have the plain color at 0. More <code>--contrast</code> moves the steps of <code>--tone</code> away from the color: the light ones get lighter, the dark ones darker.</p>
+    </div>
+    <div class=both data-both=scales></div>
+  </section>
+
+  <section class=try>
+    <div><h2>Try it</h2></div>
+    <form>
+      <fieldset aria-label=Function></fieldset>
+      <input type=range id=n step=.5 aria-label=Value>
+    </form>
+    <output id=call></output>
+    <div class=both data-both=drop></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>Text that follows its background</h2>
+      <p class=lead><code>--on(background)</code> is the lightest or the darkest of your color, whichever reads there. The last three backgrounds are the same in both modes, and so is their text.</p>
+    </div>
+    <div class=both data-both=grounds></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>One more</h2>
+      <p class=lead>Functions nest: <code>--tone(8, --vivid(-5))</code> is a grayer area.</p>
+    </div>
+    <div class=more>
+      <div><h3>--vivid(n)</h3><div class=-row data-cells="vivid:-10,-6,-3,0,4,8"></div><p>From gray to strong. Beyond what the screen can show, nothing more happens.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div>
+      <h2>A real piece of interface</h2>
+      <p class=lead>Not one <code>light-dark()</code>, not one color code. Change the color at the top.</p>
+    </div>
+    <div class=both data-both=app></div>
+  </section>
+
+  <section>
+    <div>
+      <h2>Outlook: mixins</h2>
+      <p class=lead>CSS cannot read the background of an element to choose its text. A mixin does not have to: <code>--fill(yellow)</code> sets both at once.</p>
+    </div>
+    <p id=mixin-state></p>
+    <div class=both data-both=fills></div>
+    <pre data-source=mixin></pre>
+  </section>
+
+  <section>
+    <div>
+      <h2>All the code</h2>
+      <p class=lead>Taken from this page, as it runs.</p>
+    </div>
+    <div class=code>
+      <div><h3>The example</h3><pre data-source=example></pre></div>
+      <div><h3>The functions</h3><pre data-source=functions></pre></div>
+    </div>
+  </section>
+</main>
+
+<template id=scales>
+  <div class=scale data-fn=tone><code>--tone(n)</code><div></div><p><span>-10 text</span><span>0</span><span>background 10</span></p></div>
+  <div class=scale data-fn=shade><code>--shade(n)</code><div></div><p><span>-10 black</span><span>0</span><span>white 10</span></p></div>
+</template>
+
+<template id=drop><div class=-check><div class=-drop><span class=-value></span><span class=-contrast></span></div></div></template>
+
+<template id=grounds>
+  <div class=on-bg style="--ground: --tone(8)">Readable <code>--on(--tone(8))</code></div>
+  <div class=on-bg style="--ground: --tone(4)">Readable <code>--on(--tone(4))</code></div>
+  <div class=on-bg style="--ground: --tone(-6)">Readable <code>--on(--tone(-6))</code></div>
+  <div class=on-bg style="--ground: #fdf6e8">Readable <code>--on(#fdf6e8)</code></div>
+  <div class=on-bg style="--ground: #f2c200">Readable <code>--on(#f2c200)</code></div>
+  <div class=on-bg style="--ground: #14181f">Readable <code>--on(#14181f)</code></div>
+</template>
+
+<template id=fills>
+  <button type=button class=fill>Default</button>
+  <button type=button class="fill yellow">Yellow</button>
+  <button type=button class="fill black">Black</button>
+  <button type=button class="fill soft">Soft</button>
+</template>
+
+<template id=app>
+  <div class=card>
+    <div class=-top><h3>Pottery for beginners</h3><span class=badge style="--hue:-90">Open</span></div>
+    <p class=muted>Six evenings at the wheel, clay and firing included. <a href="#">See the studio</a></p>
+    <div class=bar><i style="inline-size:75%"></i></div>
+    <p class=muted>9 of 12 places taken</p>
+    <input aria-label="Your name" placeholder="Your name">
+    <div class=-buttons><button type=button>Book a place</button><button type=button class=quiet>Ask a question</button></div>
+  </div>
+  <div class=card>
+    <table>
+      <tr><td>Glazing<td><span class=badge style="--hue:0">New</span>
+      <tr><td>Raku in the garden<td><span class=badge style="--hue:-170">Few left</span>
+      <tr><td>Porcelain<td><span class=badge style="--hue:140">Full</span>
+    </table>
+  </div>
+</template>
+
+<script type=module>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const root = document.documentElement;
+
+// each template once in light, once in dark
+for (const box of $$("[data-both]")) {
+  for (const mode of ["light", "dark"]) {
+    const el = document.createElement("div");
+    el.className = `mode -${mode} ${box.dataset.both === "app" ? "app" : ""}`;
+    el.append($("#" + box.dataset.both).content.cloneNode(true));
+    box.append(el);
+  }
+}
+for (const el of $$(".scale")) {
+  for (let n = -10; n <= 10; n++) {
+    const step = document.createElement("i");
+    step.style.background = `--${el.dataset.fn}(${n})`;
+    step.title = `--${el.dataset.fn}(${n})`;
+    $("div", el).append(step);
+  }
+}
+for (const el of $$("[data-cells]")) {
+  const [fn, list] = el.dataset.cells.split(":");
+  for (const n of list.split(",")) {
+    const cell = document.createElement("span"), call = `--${fn}(${n})`;
+    cell.textContent = n;
+    cell.style.cssText = `background:${call};color:--on(${call})`;
+    el.append(cell);
+  }
+}
+for (const el of $$("[data-source]")) el.textContent = $("#" + el.dataset.source).textContent.trim();
+
+// try it
+const FNS = { tone: [-10, 10, 8], shade: [-10, 10, 8], vivid: [-10, 10, 5] };
+const n = $("#n"), form = $(".try form");
+form.firstElementChild.innerHTML = Object.keys(FNS).map((fn, i) => `<label><input type=radio name=fn value=${fn} ${i ? "" : "checked"}>--${fn}</label>`).join("");
+const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+const rgb = (...colors) => { // painted over each other
+  for (const c of colors) { pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); }
+  return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3);
+};
+const light = (color) => {
+  const [r, g, b] = color.map((v) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b;
+};
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((a, b) => b - a); return (x + .05) / (y + .05); };
+
+function show() {
+  const call = `--${form.fn.value}(${n.value})`;
+  $("#call").textContent = `background: ${call};`;
+  for (const el of $$(".-drop")) {
+    el.style.background = call;
+    const ground = getComputedStyle(el.closest(".mode")).backgroundColor, color = getComputedStyle(el).backgroundColor;
+    const seen = rgb(ground, color);
+    el.style.color = contrast(seen, [0, 0, 0]) > contrast(seen, [255, 255, 255]) ? "#000" : "#fff";
+    $(".-value", el).textContent = "#" + seen.map((v) => v.toString(16).padStart(2, 0)).join("");
+    $(".-contrast", el).textContent = `${contrast(seen, rgb(ground)).toFixed(1)} : 1 to the background`;
+  }
+}
+function pick() {
+  const [min, max, value] = FNS[form.fn.value];
+  Object.assign(n, { min, max });
+  n.value = value;
+  show();
+}
+form.addEventListener("change", (e) => e.target.name === "fn" && pick());
+form.addEventListener("submit", (e) => e.preventDefault());
+n.addEventListener("input", show);
+
+// the one color
+function paint(color) {
+  root.style.setProperty("--color", color);
+  $("#hex").textContent = $("#color").value = color;
+  show();
+}
+$("#color").addEventListener("input", (e) => paint(e.target.value));
+const contrastInput = $("#contrast");
+const bend = () => {
+  root.style.setProperty("--contrast", contrastInput.value);
+  $("#much").textContent = contrastInput.value;
+  show();
+};
+contrastInput.addEventListener("input", bend);
+for (const c of ["#207acc", "#c2185b", "#e4572e", "#f2c200", "#0f3d2e", "#1d1f24"]) {
+  const button = Object.assign(document.createElement("button"), { type: "button", ariaLabel: c, title: c, onclick: () => paint(c) });
+  button.style.setProperty("--c", c);
+  $(".-presets").append(button);
+}
+$("#scheme").addEventListener("change", (e) => root.style.colorScheme = e.target.value);
+for (const a of $$(".app a")) a.addEventListener("click", (e) => e.preventDefault());
+
+const mixins = getComputedStyle($(".fill.black")).backgroundColor === "rgb(0, 0, 0)";
+root.classList.toggle("no-mixin", !mixins);
+$("#mixin-state").innerHTML = mixins ? "This browser knows <code>@mixin</code>: the buttons below use it."
+  : "This browser does not know <code>@mixin</code> yet, so the buttons below have both lines written out. In Chrome, turn on <code>chrome://flags/#enable-experimental-web-platform-features</code> to see the real one.";
+$("#no").hidden = getComputedStyle($(".scale i")).backgroundColor !== "rgba(0, 0, 0, 0)";
+pick();
+paint("#207acc");
+contrastInput.value = getComputedStyle(root).getPropertyValue("--contrast"); // more, if the visitor's system asks for it
+bend();
+</script>
+</body>
+</html>

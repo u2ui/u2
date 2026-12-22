@@ -4,12 +4,11 @@ make a beautiful, consistent and stylesheet based on this CSS.
 A base css is already included with best practices, also available variables are already included, you can adjust them if needed.
 Use appropriate Google Fonts.
 
-
 IMPORTANT CONTEXT:
 - A base CSS file is ALREADY LOADED with all foundational styles
 - All variables listed below are ALREADY DEFINED and AUTOMATICALLY APPLIED
 - You can CHANGE the values of variables (like --color, --gap, --radius) if it makes sense for your design
-- You can USE the generated variables (like --accent-light, --color-darker) in your styles
+- You can USE the generated variables (like --color-1, --color-9) in your styles
 - Add Optionated styles at the bottom of the file.
 - Don't invent new classes
 
@@ -27,31 +26,17 @@ html {
     --accent: #004e89;
 
     /* available custom properties:
-    --color-lightest: color-mix(in var(--color-space), var(--color), #fff 97%);
-    --color-lighter:  color-mix(in var(--color-space), var(--color), #fff 85%);
-    --color-light:    color-mix(in var(--color-space), var(--color), #fff 50%);
-    --color-dark:     color-mix(in var(--color-space), var(--color), #000 30%);
-    --color-darker:   color-mix(in var(--color-space), var(--color), #000 60%);
-    --color-darkest:  color-mix(in var(--color-space), var(--color), #000 87%);
-
-    --accent-lightest: color-mix(in var(--color-space), var(--accent), #fff 97%);
-    --accent-lighter:  color-mix(in var(--color-space), var(--accent), #fff 85%);
-    --accent-light:    color-mix(in var(--color-space), var(--accent), #fff 50%);
-    --accent-dark:     color-mix(in var(--color-space), var(--accent), #000 30%);
-    --accent-darker:   color-mix(in var(--color-space), var(--accent), #000 60%);
-    --accent-darkest:  color-mix(in var(--color-space), var(--accent), #000 87%);
 
     --gray:          oklch(from var(--color) l min(c,0.01) h);
-    --gray-lighter:  color-mix(in var(--color-space), var(--gray), #fff 85%);
-    --gray-light:    color-mix(in var(--color-space), var(--gray), #fff 50%);
-    --gray-dark:     color-mix(in var(--color-space), var(--gray), #000 30%);
-    --gray-darker:   color-mix(in var(--color-space), var(--gray), #000 60%);
+
+    --color-contrast: 2; /* higher: light steps lighter, dark steps darker * /
+    --color-0 to --color-10: steps for light and dark mode, 0 page, 1 area, 2 badge, 3 track, 4 line, 5 --color, 6 hover, 7 field border, 8 link, 9 muted text, 10 text
 
     /* Semantic - automatisch aus Grundfarbe * /
-    --color-bg:   light-dark(var(--color-lightest), var(--color-darkest)); /* already applied to "html" * /
-    --color-text: light-dark(var(--color-darkest), var(--color-lightest)); /* already applied to "html" * /
+    --color-bg:   var(--color-0); /* already applied to "html" * /
+    --color-text: var(--color-10); /* already applied to "html" * /
     --color-line: var(--color-text);
-    --color-area: light-dark(var(--color-lighter), var(--color-darker));
+    --color-area: var(--color-1);
 
     /* Farbpalette - Hue-Rotation * /
     --palette-base: oklch(from var(--color) max(l, 0.4) max(c, 0.15) h);
@@ -76,7 +61,6 @@ html {
 
     --accent: var(--color);
 
-    --color-space: oklch;
     --hue-shift: 0;
 
     /* misc * /

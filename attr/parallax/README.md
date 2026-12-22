@@ -18,7 +18,7 @@ Makes elements scroll at different speeds for a parallax effect.
 
 ```css
 [u2-parallax] {
-    background:var(--color-light);
+    background:var(--color-3);
     display:inline-block;
     padding:.5rem;
 }

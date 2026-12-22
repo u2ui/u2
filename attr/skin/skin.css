@@ -12,20 +12,33 @@
 
 
 [u2-skin=invert] {
-    --color-light: var(--color-init-dark);
-    --color-dark: var(--color-init-light);
-
     --color-bg: var(--color-init-text);
     --color-text: var(--color-init-bg);
-    --color-area: var(--color-light);
+
+    /* the steps the other way round */
+    --color-0: var(--color-bg);
+    --color-1: var(--color-init-9);
+    --color-2: var(--color-init-8);
+    --color-3: var(--color-init-7);
+    --color-4: var(--color-init-6);
+    --color-6: var(--color-init-4);
+    --color-7: var(--color-init-3);
+    --color-8: var(--color-init-2);
+    --color-9: var(--color-init-1);
+    --color-10: var(--color-text);
 
     :has(>&)  {
         --color-init: var(--color);
-        --color-init-light: var(--color-light);
-        --color-init-dark: var(--color-dark);
-    
         --color-init-bg: var(--color-bg);
         --color-init-text: var(--color-text);
+        --color-init-1: var(--color-1);
+        --color-init-2: var(--color-2);
+        --color-init-3: var(--color-3);
+        --color-init-4: var(--color-4);
+        --color-init-6: var(--color-6);
+        --color-init-7: var(--color-7);
+        --color-init-8: var(--color-8);
+        --color-init-9: var(--color-9);
     }
     /* [u2-skin]:has(>&) {
         outline: 10px dotted red !important; /* invert can not be child of skin; * /

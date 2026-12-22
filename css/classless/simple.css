@@ -75,7 +75,7 @@ body > footer { grid-column:1 / -1 }
             visibility: hidden;
             transition: .2s;
             padding:0;
-            background-color: var(--color-light);
+            background-color: var(--color-3);
         }
         ul ul ul {
             left: 100%;
@@ -117,7 +117,7 @@ table, article, blockquote, dialog, figure, pre, aside {
     border-radius: var(--radius);
     box-shadow: var(--shadow);
     padding: var(--gap);
-    background-color: var(--color-light);
+    background-color: var(--color-3);
 }
 
 
@@ -127,7 +127,7 @@ table {
     overflow:clip; /* clips the radius without becoming a scroll container (which would break sticky thead/tfoot) */
 }
 thead, tfoot {
-    background-color: var(--color-dark);
+    background-color: var(--color-7);
     color: var(--color-bg); 
 }
 tbody > tr {
@@ -136,7 +136,7 @@ tbody > tr {
     border-block-width: 0 var(--line-width);
     border-inline-width: 0;
     &:hover {
-        background-color: var(--color-lighter);
+        background-color: var(--color-1);
     }
 }
 tbody > tr:last-child {
@@ -173,7 +173,7 @@ code {
     font-size: .9em;
     padding-inline: .3em;
     padding-block: .1em;
-    background-color: var(--color-light);
+    background-color: var(--color-3);
     white-space: pre-wrap;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;

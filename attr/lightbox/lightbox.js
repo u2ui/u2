@@ -20,8 +20,8 @@ function create() {
             height: 100vh;
             align-items: center;
             justify-content: center;
-            color: var(--color-lightest, #fff);
-            background: color-mix(in srgb, var(--color-darkest, #000), transparent 10%);
+            color: #fff;
+            background: rgb(0 0 0 / .9);
             transition-duration: .4s;
             --u2-ico-dir: var(--u2-ico-dir-material);
 

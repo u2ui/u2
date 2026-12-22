@@ -39,7 +39,7 @@ u2-calendar {
 u2-calendar-item {
   background-color:var(--color, orange);
   &:hover {
-    background-color:var(--color-dark, red);
+    background-color:var(--color-7, red);
   }
 }
 ```

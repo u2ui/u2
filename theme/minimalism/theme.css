@@ -45,7 +45,7 @@ input, textarea, select, button, .btn {
     padding-block: .6em;
     border-color: transparent;
     border-radius: var(--radius);
-    background-color: var(--color-light);
+    background-color: var(--color-3);
     color: var(--color-text);
     &:focus {
         border: .1rem solid var(--color-line);

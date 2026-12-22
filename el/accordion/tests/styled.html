@@ -53,7 +53,7 @@
                 border-radius: calc(var(--radius) * 3);
                 padding: var(--gap);
                 box-shadow: var(--shadow-s);
-                background:var(--color-lighter);
+                background:var(--color-1);
             }
             u2-accordion::part(item) {
                 border-radius: calc(var(--gap) - var(--radius));
@@ -68,11 +68,11 @@
                 transition: background .7s ease-in-out;
             }
             u2-accordion::part(trigger):hover {
-                background:var(--color-dark);
+                background:var(--color-7);
             }
             u2-accordion::part(trigger):focus {
                 background:var(--accent);
-                background:var(--accent-dark);
+                background:color-mix(in oklch, var(--accent), #000 30%);
             }
             u2-accordion::part(wrapper) {
                 transition: grid-template-rows .7s ease-in-out;

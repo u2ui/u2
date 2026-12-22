@@ -15,7 +15,7 @@ Makes a container with selectable items. <div u2-selectable=".selector">
 [u2-selectable] > * {
     padding: .5rem;
     margin-block: 1rem;
-    background-color: var(--color-lighter);
+    background-color: var(--color-1);
 }
 [u2-selectable] > [aria-selected="true"] {
     background-color: var(--color);
