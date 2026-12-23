@@ -24,3 +24,9 @@
     min-height: .7em;
     padding:0;
 }
+
+@supports (color: oklch(from red l c h)) {
+    .u2-badge {
+        color: oklch(from var(--color, CanvasText) clamp(0, (0.68 - l) * 1000, 1) 0 0);
+    }
+}

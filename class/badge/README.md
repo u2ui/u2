@@ -7,6 +7,11 @@ Rendering badges
 <span class=u2-badge>Badge</span>
 ```
 
+## API
+
+CSS custom properties:
+- `--color`: Badge color (fallback: `CanvasText`). Set `--color` instead of `background` so themes can style badges freely (solid, tinted, outline).
+
 ## Install
 
 ```html
