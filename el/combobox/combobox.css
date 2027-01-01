@@ -135,21 +135,24 @@ u2-combobox {
             pointer-events: none;
         }
     }
+
+    /* the field in the box is not to be styled, the box is: text styles are inherited. `!important`: nothing a page or
+       its theme sets for inputs gets here, in a layer it even wins over their `!important` */
+    u2-combobox > .-field {
+        all: unset !important;
+        order: 1 !important; /* after the chips */
+        flex: 1 1 2em !important;
+        inline-size: 2em !important;
+        min-inline-size: 0 !important;
+        line-height: normal !important; /* as native fields: the same height */
+        text-overflow: ellipsis !important;
+        cursor: text !important;
+        &:disabled { cursor: default !important; }
+    }
 }
 u2-combobox:has(> .-field) {
     display: inline-flex;
 
-    > .-field { /* the element is the box: what a page sets for every input is not for this one. Style it with a stronger selector */
-        all: unset;
-        order: 1; /* after the chips */
-        flex: 1 1 2em;
-        inline-size: 2em;
-        min-inline-size: 0;
-        line-height: normal; /* as native fields: the same height */
-        text-overflow: ellipsis;
-        cursor: text;
-        &:disabled { cursor: default; }
-    }
     > .-chips { display: contents; }
     .-chip {
         white-space: normal;
@@ -165,7 +168,7 @@ u2-combobox:has(> .-field) {
         border-radius: var(--radius, .3rem);
         cursor: default;
 
-        > button:not(.S) { /* as the field */
+        > button:not(.S.S.S) { /* what a page or its theme sets for buttons is not for this one; to style it, select it by an #id */
             all: unset;
             display: inline-grid;
             place-items: center;

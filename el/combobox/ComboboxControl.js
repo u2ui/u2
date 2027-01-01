@@ -97,7 +97,10 @@ export class ComboboxControl {
         else {
             const [chosen] = selectedOptions;
             field.placeholder = this.#empty ? labelOf(this.#empty) : this.#host.getAttribute('placeholder') ?? '';
-            if (!this.#typed) field.value = chosen && chosen !== this.#empty ? labelOf(chosen) : '';
+            if (!this.#typed) {
+                field.value = chosen && chosen !== this.#empty ? labelOf(chosen) : '';
+                if (field.matches(':focus')) field.select(); // typing replaces the choice, however the field got the focus
+            }
         }
         this.#markChosen();
     }
@@ -142,9 +145,12 @@ export class ComboboxControl {
             if (this.#choosing) return;
             if (this.#select) e.stopPropagation(); // the select reports, once something is chosen
             this.#typed = true;
+            this.#reported = null;
             this.isOpen ? this.#find() : this.open();
         }, { signal });
-        field.addEventListener('change', e => this.#select && e.stopPropagation(), { signal });
+        host.addEventListener('change', e => { // the select reports; free text typed and then chosen: the browser reports it once more
+            if (e.target === field && (this.#select || e.isTrusted && field.value === this.#reported)) e.stopImmediatePropagation();
+        }, { signal, capture: true });
         field.addEventListener('keydown', e => this.#key(e), { signal });
         field.addEventListener('focus', () => this.sync(), { signal }); // a script may have chosen, labels may have changed
         field.addEventListener('blur', () => this.#leave(), { signal });
@@ -159,7 +165,11 @@ export class ComboboxControl {
         host.addEventListener('mousedown', e => e.target !== field && e.preventDefault(), { signal }); // the field keeps the focus
         host.addEventListener('click', e => {
             if (e.target === field) return this.open();
-            if (e.target === this.#native) return field.focus(); // by its label
+            if (e.target === this.#native) { // by its label
+                e.preventDefault(); // Chrome would open the list of the native one, which then takes the keys
+                field.focus();
+                return field.select(); // Firefox put the caret at the end meanwhile
+            }
             e.preventDefault(); // a label around it would click the field
             const remove = e.target.closest('.-chip > button');
             const item = this.#items.find(item => item.el.contains(e.target));
@@ -222,6 +232,7 @@ export class ComboboxControl {
     /* choosing */
 
     #choosing = false;
+    #reported = null; // free text: the value last chosen, until something is typed
 
     /** The option that stands for nothing chosen. */
     get #empty() { return this.#multiple ? undefined : [...this.#native.options ?? []].find(option => option.value === ''); }
@@ -249,6 +260,7 @@ export class ComboboxControl {
             this.#field.value = item.value;
             this.close();
             if (changed) this.#report();
+            this.#reported = item.value;
         }
     }
     #toggle(option) {

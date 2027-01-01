@@ -746,13 +746,45 @@ test.skip(!user.available, 'a click opens, beside the field it toggles, outside 
 });
 
 test.skip(!user.available, 'typing replaces the chosen one', async () => {
-    const c = await ready(ONE);
+    const c = await ready(`<div>${ONE}<button>next</button></div>`); // Tab past the last field would leave the page, in Firefox for the tests after this one too
     c.box.value = 'ch';
     await user.click(c.field);
     await user.type('swe');
     equal(c.field.value, 'swe');
     await user.press('Tab');
     equal(c.field.value, 'Switzerland');
+});
+
+test.skip(!user.available, 'typing replaces the chosen one: focused by its label, after choosing, after Escape', async () => {
+    const c = await ready('<div><label for=country>Country</label> <u2-combobox><select id=country><option value="">Choose<option value=ch>Switzerland<option value=se>Sweden<option value=at>Austria</select></u2-combobox></div>');
+    c.box.value = 'ch';
+    await user.click(c.root.querySelector('label'));
+    await user.type('swe');
+    equal(c.field.value, 'swe');
+    await user.press('ArrowDown');
+    await user.press('Enter');
+    equal([c.field.value, c.select.value], ['Sweden', 'se']);
+    await user.type('aus');
+    equal(c.field.value, 'aus');
+    await user.press('Escape');
+    equal([c.field.value, c.select.value], ['Sweden', 'se']);
+    await user.type('swi');
+    equal(c.field.value, 'swi');
+});
+
+test.skip(!user.available, 'input: typed and chosen, leaving does not report it again; typed on, it does', async () => {
+    const c = await ready(`<div>${FREE}<button>next</button></div>`), log = record(c.root, 'change');
+    await user.click(c.field);
+    await user.type('be');
+    await user.press('ArrowDown');
+    await user.press('Enter');
+    await user.press('Tab');
+    equal(log, ['change:city=Bern']);
+    await user.click(c.field);
+    await user.press('End');
+    await user.type('a');
+    await user.press('Tab');
+    equal(log, ['change:city=Bern', 'change:city=Berna']);
 });
 
 test.skip(!user.available, 'hover makes an option active', async () => {
@@ -818,7 +850,9 @@ test('styles for every input or button do not reach the field and the chips', as
     const c = await ready(`<form>${MANY}</form>`);
     const button = c.box.querySelector('.-chip > button');
     const before = [styles(c.field), styles(button), styles(c.box)];
-    pageCss(`input { ${LOUD} } form input[type=text] { ${LOUD} } button { ${LOUD} } form button[type=button] { ${LOUD} }`);
+    c.root.className = 'app';
+    pageCss(`input { ${LOUD} } form input[type=text] { ${LOUD} } button { ${LOUD} } form button[type=button] { ${LOUD} }
+        .app :is(input:not([type=checkbox], [type=radio]), textarea):not([hidden]) { ${LOUD} } .app .-chip button:not([hidden]) { ${LOUD} }`); // as the theme of an app
     const now = [styles(c.field), styles(button), styles(c.box)];
     before.forEach((was, i) => equal(Object.keys(was).filter(name => was[name] !== now[i][name]), [], ['field', 'chip button', 'box'][i]));
 });
@@ -829,11 +863,12 @@ test('a native input keeps the styles of the page', async () => {
     truthy(getComputedStyle(c.field).boxShadow !== 'none');
 });
 
-test('the field can be styled on purpose, text styles come from the element', async () => {
-    const c = await ready(`<div id=page>${ONE}</div>`);
-    pageCss('#page u2-combobox > .-field { background: rgb(1, 2, 3) } u2-combobox { color: rgb(4, 5, 6); letter-spacing: 2px; border: 3px solid; width: 300px }');
-    const { backgroundColor, color, letterSpacing } = getComputedStyle(c.field);
-    equal([backgroundColor, color, letterSpacing], ['rgb(1, 2, 3)', 'rgb(4, 5, 6)', '2px']);
+test('the element is styled, its field takes the text styles and nothing else, not even what is !important', async () => {
+    const c = await ready(`<div id=page>${ONE}</div>`), { paddingTop, height } = getComputedStyle(c.field);
+    pageCss(`#page input[type=text] { ${LOUD.replaceAll(';', ' !important;')} !important } u2-combobox { color: rgb(4, 5, 6); letter-spacing: 2px; border: 3px solid; width: 300px }`);
+    const now = getComputedStyle(c.field);
+    equal([now.color, now.letterSpacing], ['rgb(4, 5, 6)', '2px']);
+    equal([now.boxShadow, now.backgroundImage, now.borderTopWidth, now.paddingTop, now.height], ['none', 'none', '0px', paddingTop, height]);
     const box = getComputedStyle(c.box);
     equal([box.borderTopWidth, box.width], ['3px', '300px'], 'the box needs no stronger selector');
 });

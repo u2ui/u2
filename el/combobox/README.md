@@ -5,7 +5,7 @@ Text field with a list to choose from, on a native `<input>` (free text) or `<se
 
 ```html
 <u2-combobox>
-    <select name=color aria-label=Color>
+    <select name=color multiple aria-label=Color>
         <option>red
         <option>green
         <option>blue
@@ -93,11 +93,11 @@ As with native fields, setting a value reports nothing, and a `<select>` only ta
 | `.-label`, `.-description`, `.-image` | the parts of an option that has a description or an image |
 | `.-popup`, `.-group`, `.-message` | the list, the title of a group, "nothing found" and the like |
 | `[role=option]`, `.-active`, `[aria-selected=true]` | an option, the one Enter takes, a chosen one |
-| `.-chip` | a chosen one of several |
-| `.-field` | the text field on a `<select>`. It ignores what a page sets for every `input`; to style it, use a stronger selector, e.g. `#page u2-combobox > .-field` |
+| `.-chip` | a chosen one of several. Its button ignores what a page sets for every `button`: select it by an id, e.g. `#page .-chip > button` |
 | `::highlight(u2-combobox)` | what was typed, in the options |
 
 An `<input>` inside keeps the styles of the page, except for its width.
+The text field on a `<select>` is not to be styled: it takes font, color and the like from `u2-combobox`.
 
 ### With other modules
 
