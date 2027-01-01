@@ -18,7 +18,7 @@ u2 is a design system that is intended to fulfill the following goals:
 ## Demos
 
 [kacheln.html](https://gcdn.li/u2ui/u2@main/u2/tests/kacheln.html)  
-[showcase2.html](https://gcdn.li/u2ui/u2@main/u2/tests/showcase2.html)  
+[showcase.html](https://gcdn.li/u2ui/u2@main/u2/tests/showcase.html)  
 [test.html](https://gcdn.li/u2ui/u2@main/u2/tests/test.html)  
 
 ## Quick Start
