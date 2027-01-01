@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>u2-combobox with other modules</title>
+    <link rel=stylesheet href="../../../css/classless/full.css">
+    <link rel=stylesheet href="../combobox.css">
+    <script type=module src="../../../u2/auto.js"></script>
+    <style>
+        body { max-width: 62rem; padding: 1rem; }
+        main { display: grid; grid-template-columns: repeat(auto-fit, minmax(25rem, 1fr)); gap: 1rem; }
+        section { border: 1px solid #8884; padding: 1rem; }
+        h2 { margin-top: 0; }
+        output { display: block; font-size: .85em; overflow-wrap: anywhere; }
+    </style>
+<body>
+
+<h1>u2-combobox with other modules</h1>
+
+<datalist id=cities><option>Basel<option>Bern<option>Zürich</datalist>
+
+<main>
+<section>
+    <h2>u2-fields</h2>
+    <p>Labels in front, all fields aligned. A click on a label focuses its field.</p>
+    <form>
+        <u2-fields>
+            Native text <input name=text value=text>
+            Native select <select name=native><option>red<option>green</select>
+            Free text <u2-combobox><input name=city list=cities></u2-combobox>
+            One <u2-combobox><select name=one><option value="">Choose …<option>red<option>green<option>a long option that has to wrap somewhere, because nobody has such a wide screen</select></u2-combobox>
+            Several <u2-combobox><select name=several multiple><option selected>red<option selected>green<option selected>blue<option>yellow</select></u2-combobox>
+        </u2-fields>
+        <output></output>
+    </form>
+</section>
+
+<section>
+    <h2>u2-store</h2>
+    <p>Choose something and reload: everything is there again.</p>
+    <form id=combobox-store u2-store>
+        <p><label>Native <select name=native><option>red<option>green<option>blue</select></label>
+        <p><label>Free text <u2-combobox><input name=city list=cities></u2-combobox></label>
+        <p><label>One <u2-combobox><select name=one><option value="">Choose …<option>red<option>green<option>blue</select></u2-combobox></label>
+        <p><label>Several <u2-combobox><select name=several multiple><option>red<option>green<option>blue</select></u2-combobox></label>
+        <p><button type=button onclick="location.reload()">Reload</button>
+        <output></output>
+    </form>
+</section>
+
+<section>
+    <h2>u2-disableif</h2>
+    <p>The attribute belongs on the native field.</p>
+    <form>
+        <p><label>Country <u2-combobox><select name=country><option value="">Choose …<option value=ch>Switzerland<option value=de>Germany</select></u2-combobox></label>
+        <p><label>Canton, only for Switzerland <u2-combobox><select name=canton u2-disableif="country!=ch"><option>Bern<option>Zürich</select></u2-combobox></label>
+        <p><label>City, needs a country <u2-combobox><input name=city list=cities u2-disableif="!country"></u2-combobox></label>
+        <p><label>Languages, needs a country <u2-combobox><select name=langs multiple u2-disableif="!country"><option selected>de<option selected>fr<option>it</select></u2-combobox></label>
+        <p><button u2-disableif="!country">Needs a country</button>
+        <output></output>
+    </form>
+</section>
+
+<section>
+    <h2>u2-confirm</h2>
+    <p>Enter in the closed field submits, after the question. A required field comes first.</p>
+    <form u2-confirm="Really send?">
+        <p><label>Free text <u2-combobox><input name=city list=cities></u2-combobox></label>
+        <p><label>One, required <u2-combobox><select name=one required><option value="">Choose …<option>red<option>green</select></u2-combobox></label>
+        <p><button>Send</button> <button type=reset u2-confirm="Really reset?">Reset</button>
+        <output></output>
+    </form>
+</section>
+</main>
+
+<script type=module>
+    for (const form of document.forms) {
+        const show = (sent = '') => form.querySelector('output').textContent = sent + new URLSearchParams(new FormData(form));
+        form.addEventListener('input', () => show());
+        form.addEventListener('reset', () => setTimeout(show));
+        form.addEventListener('submit', e => { e.preventDefault(); show('sent: '); });
+        setTimeout(show, 300);
+    }
+</script>

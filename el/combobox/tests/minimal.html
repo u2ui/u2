@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>u2-combobox</title>
+
+    <link rel=stylesheet href="../../../css/classless/full.css">
+    <link rel=stylesheet href="../../../css/classless/simple.css">
+
+    <link href="../combobox.css" rel=stylesheet>
+    <script type=module>import U2Combobox from '../combobox.js'; customElements.define('u2-combobox', U2Combobox);</script>
+
+<body>
+
+<section class="main">
+    <u2-combobox>
+        <select name=color multiple aria-label=Color>
+            <option>red
+            <option>green
+            <option>blue
+        </select>
+    </u2-combobox>
+</section>
+
+<style class="main">
+    u2-combobox .-active {
+        background: var(--color-3);
+    }
+</style>

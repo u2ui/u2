@@ -1,0 +1,79 @@
+{
+    "schemaVersion": "1.0.0",
+    "readme": "README.md",
+    "modules": [{
+        "kind": "javascript-module",
+        "path": "combobox.js",
+        "declarations": [{
+            "kind": "class",
+            "description": "Text field with a list to choose from, on a native input or select",
+            "name": "U2Combobox",
+            "members": [{
+                "kind": "field",
+                "name": "value",
+                "description": "The value of the native field"
+            },{
+                "kind": "field",
+                "name": "values",
+                "description": "All values as an array, for a select multiple"
+            },{
+                "kind": "field",
+                "name": "source",
+                "description": "A search of your own instead of src: (query, { signal }) => items, or a promise of them"
+            },{
+                "kind": "field",
+                "name": "form",
+                "description": "The form of the native field, or null"
+            },{
+                "kind": "method",
+                "name": "open",
+                "description": "Focuses the field and opens the list"
+            },{
+                "kind": "method",
+                "name": "close",
+                "description": "Closes the list"
+            },{
+                "kind": "method",
+                "name": "sync",
+                "description": "Shows the selection again after a script changed it in the native select"
+            }],
+            "events": [{
+                "name": "input",
+                "description": "Of the native field, when something is chosen or typed"
+            },{
+                "name": "change",
+                "description": "Of the native field, when something is chosen"
+            }],
+            "attributes": [{
+                "name": "src",
+                "description": "Address of the options as JSON; with {query} the server searches",
+                "u2-type": "string",
+                "u2Examples": ["/api/users?q={query}", "/countries.json"]
+            },{
+                "name": "placeholder",
+                "description": "Shown while nothing is chosen",
+                "u2-type": "string"
+            },{
+                "name": "name",
+                "description": "For the input created where there is no native field; so are value, list and required",
+                "u2-type": "string"
+            }],
+            "slots": [{
+                "name": "",
+                "description": "A native input or select"
+            }],
+            "cssProperties": [],
+            "superclass": { "name": "HTMLElement" },
+            "tagName": "u2-combobox",
+            "customElement": true
+        }],
+        "exports": [{
+            "kind": "custom-element-definition",
+            "name": "u2-combobox",
+            "declaration": {
+                "name": "U2Combobox",
+                "module": "combobox.js"
+            }
+        }]
+    }]
+}

@@ -1,0 +1,180 @@
+/* functional styles */
+u2-combobox {
+    position: relative;
+    display: inline-block;
+    max-inline-size: 100%;
+
+    > input { /* the width is that of the element */
+        box-sizing: border-box;
+        inline-size: 100%;
+    }
+    > select { inline-size: 100%; } /* before the js, and without */
+    > datalist { display: none; }
+
+    > .-field ~ select { /* keeps the value, not shown; there, so that it can be focused by its label */
+        position: absolute;
+        inset: 0;
+        inline-size: 100%;
+        block-size: 100%;
+        min-block-size: 0;
+        opacity: 0;
+        pointer-events: none;
+    }
+    > .-status {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-start: 0; /* after a field as wide as the element it would stick out */
+        inline-size: 1px;
+        block-size: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    > .-popup { /* in the top layer, anchored to the element: below it, above where space runs out */
+        position: fixed;
+        inset: auto;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        position-visibility: anchor-visible;
+        box-sizing: border-box;
+        min-inline-size: anchor-size(width);
+        max-inline-size: min(30rem, 95vw);
+        max-block-size: min(20rem, 45dvh);
+        margin: .2rem 0;
+        padding: .3em;
+        overflow: auto;
+        overscroll-behavior: contain;
+        white-space: normal;
+        text-align: start;
+        background: var(--color-bg, Canvas);
+        color: var(--color-text, CanvasText);
+        border: 1px solid var(--color-line, CanvasText);
+        border-radius: calc(var(--radius, .3rem) + .2em); /* as u2-menubutton: around the options */
+        box-shadow: var(--shadow, 0 .1rem 1rem #0006);
+    }
+    &:dir(rtl) > .-popup { position-area: bottom span-left; }
+
+    [role=listbox] { outline: 0; }
+    [role=option] {
+        position: relative;
+        padding: .3em .5em;
+        border-radius: var(--radius, .3rem);
+        cursor: pointer;
+        overflow-wrap: anywhere;
+        scroll-margin: .3em;
+        &[aria-selected=true] { font-weight: bold; padding-inline-end: 1.8em; }
+        &[aria-selected=true]::after { /* in its own first line, whatever markup it has */
+            content: '✓' / '';
+            position: absolute;
+            inset-block-start: .3em;
+            inset-inline-end: .5em;
+        }
+        &.-active { background: var(--color-2, #0002); }
+        &[aria-disabled=true] { opacity: .5; cursor: default; }
+    }
+    [role=option]:has(> .-image) {
+        display: grid;
+        grid-template-columns: 2.2em 1fr;
+        column-gap: .6em;
+        align-items: center;
+    }
+    .-image {
+        grid-row: span 2;
+        inline-size: 2.2em;
+        block-size: 2.2em;
+        object-fit: contain;
+    }
+    .-image ~ * { grid-column: 2; }
+    .-label, .-description { display: block; }
+    .-description { font-size: .85em; font-weight: normal; opacity: .8; }
+    [role=group] [role=option] { padding-inline-start: 1.2em; }
+    .-group { padding: .3em .5em; font-size: .85em; opacity: .8; }
+    .-message { padding: .3em .5em; }
+    .-message:empty { display: none; }
+    [aria-busy] [role=listbox] { opacity: .5; }
+}
+::highlight(u2-combobox) { text-decoration: underline; }
+@media (forced-colors: active) {
+    u2-combobox [role=option].-active { outline: 2px solid Highlight; outline-offset: -2px; }
+}
+
+/* on a select: the element is the box, the field and the chips are in it.
+   Its look is in a layer: whatever a page sets on u2-combobox wins */
+@layer normalize {
+    u2-combobox { inline-size: 13rem; }
+    u2-combobox:has(> .-field) {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: .5em .2em;
+        box-sizing: border-box;
+        padding: var(--control-padding-y, .2em) var(--control-padding-x, .4em);
+        padding-inline-end: 1.6em;
+        background-color: Field;
+        color: FieldText;
+        border: var(--control-border-width, 1px) solid var(--color-line, currentColor);
+        border-radius: var(--control-radius, var(--radius, .3rem));
+        outline: 0 solid hsl(from var(--accent, Highlight) h s l / .2);
+        transition: outline-width .15s;
+        cursor: pointer;
+
+        &:focus-within { outline-width: .4rem; }
+        &:has(> .-field:user-invalid) { --accent: var(--red, red); outline-width: .25rem; }
+        &:has(> .-field:disabled) { opacity: .4; cursor: default; }
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset-inline-end: .7em;
+            inset-block-start: calc(50% - .3em);
+            inline-size: .4em;
+            block-size: .4em;
+            border: solid currentColor;
+            border-width: 0 .12em .12em 0;
+            rotate: 45deg;
+            pointer-events: none;
+        }
+    }
+}
+u2-combobox:has(> .-field) {
+    display: inline-flex;
+
+    > .-field { /* the element is the box: what a page sets for every input is not for this one. Style it with a stronger selector */
+        all: unset;
+        order: 1; /* after the chips */
+        flex: 1 1 2em;
+        inline-size: 2em;
+        min-inline-size: 0;
+        line-height: normal; /* as native fields: the same height */
+        text-overflow: ellipsis;
+        cursor: text;
+        &:disabled { cursor: default; }
+    }
+    > .-chips { display: contents; }
+    .-chip {
+        white-space: normal;
+        line-height: normal;
+        margin-block: -.15em; /* one row of chips is as high as the text */
+        display: inline-flex;
+        align-items: center;
+        max-inline-size: 100%;
+        padding-inline-start: .4em;
+        overflow-wrap: anywhere;
+        background: var(--color-2, #0002);
+        color: var(--color-text, inherit);
+        border-radius: var(--radius, .3rem);
+        cursor: default;
+
+        > button:not(.S) { /* as the field */
+            all: unset;
+            display: inline-grid;
+            place-items: center;
+            min-inline-size: 1.5em;
+            min-block-size: 1.5em; /* 24px: the smallest target of WCAG 2.2 */
+            line-height: 1;
+            cursor: pointer;
+            &:disabled { opacity: .4; cursor: default; }
+            &:hover { background: var(--color-3, #0003); }
+        }
+    }
+}

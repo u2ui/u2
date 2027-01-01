@@ -90,7 +90,7 @@
     },
     "ambience": {
       "name": "ambience",
-      "description": "Reads the colors of an image inside and shares them as custom properties",
+      "description": "Shares the colors of the visible image inside as `--u2-ambience-1..5` and `-accent`. `u2-ambience=\".selector\"` picks the source",
       "beta": false,
       "deprecated": false,
       "css": false,
@@ -268,6 +268,14 @@
       "css": true,
       "js": true
     },
+    "combobox": {
+      "name": "combobox",
+      "description": "Text field with a list to choose from, on a native `<input>` (free text) or `<select>` (only its options, `multiple` as chips); options from the page or from a server with `src`",
+      "beta": false,
+      "deprecated": false,
+      "css": true,
+      "js": true
+    },
     "pagination": {
       "name": "pagination",
       "description": "Page number navigation with customizable URL patterns",
@@ -414,7 +422,7 @@
     },
     "splitpanel": {
       "name": "splitpanel",
-      "description": "A container that can be split horizontally or vertically. Parts are resizable by dragging the dividers.",
+      "description": "Arrange two or more resizable panels side by side or stack them with `vertical`.",
       "beta": false,
       "deprecated": false,
       "css": true,
@@ -526,7 +534,7 @@
     },
     "tree": {
       "name": "tree",
-      "description": "Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`",
+      "description": "Treeview component `<u2-tree>Folder <u2-tree>File</u2-tree> </u2-tree>`; `draggable` (DnD), `tristate` (checkbox tree)",
       "beta": false,
       "deprecated": false,
       "css": true,

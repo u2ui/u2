@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+    <meta charset=utf-8>
+    <meta name=viewport content="width=device-width">
+    <title>u2-combobox demos</title>
+    <link rel=stylesheet href="../../../css/classless/full.css">
+    <link rel=stylesheet href="../combobox.css"><!-- so that it looks right without js too -->
+    <script type=module src="../../../u2/auto.js"></script>
+    <style>
+        form { display: grid; gap: 1rem; justify-items: start; margin: 2rem; }
+        label { display: grid; gap: .3rem; }
+        dialog { max-block-size: 14rem; }
+    </style>
+<body>
+
+<form id=demo>
+    <h1>u2-combobox</h1>
+
+    <label>Free text with suggestions
+        <u2-combobox>
+            <input name=city list=cities placeholder="e.g. Zürich">
+            <datalist id=cities><option>Basel<option>Bern<option>Genève<option>Zürich</datalist>
+        </u2-combobox>
+    </label>
+
+    <label>One of the options, required, with groups
+        <u2-combobox>
+            <select name=animal required>
+                <option value="">Choose …
+                <optgroup label=Birds><option>Duck<option>Eagle<option disabled>Dodo</optgroup>
+                <optgroup label=Fish><option>Trout<option>Shark</optgroup>
+            </select>
+        </u2-combobox>
+    </label>
+
+    <label>Several
+        <u2-combobox placeholder="Colors">
+            <select name=colors multiple><option selected>red<option selected>green<option>blue<option>yellow<option>orange</select>
+        </u2-combobox>
+    </label>
+
+    <label>Searched by a function, with markup; without js the options in the page
+        <u2-combobox id=remote><select name=user multiple><option value=1 selected>Anna Arn<option value=2>Ben Brändli<option value=3>Chloé Dubois</select></u2-combobox>
+    </label>
+
+    <label>Pages, only the value is in the page
+        <u2-combobox id=pages><select name=page><option value="">Choose a page …<option value=131 selected></select></u2-combobox>
+    </label>
+
+    <label>With images
+        <u2-combobox id=images><select name=image><option value="">Choose …</select></u2-combobox>
+    </label>
+
+    <label>Another service: Wikipedia
+        <u2-combobox src="https://en.wikipedia.org/w/api.php?action=opensearch&origin=*&search={query}"><input name=article></u2-combobox>
+    </label>
+
+    <label>Without a native field: needs js
+        <u2-combobox name=generated list=cities></u2-combobox>
+    </label>
+
+    <label>Disabled
+        <u2-combobox><select name=off disabled><option>fixed</select></u2-combobox>
+    </label>
+
+    <div><button>Submit</button> <button type=reset>Reset</button>
+    <button type=button onclick="dialog.showModal()">Dialog</button>
+    <button type=button popovertarget=pop>Popover</button></div>
+    <output id=out></output>
+</form>
+
+<dialog id=dialog>
+    <p>The list is not cut off, Escape closes it first.</p>
+    <label>In a dialog
+        <u2-combobox><select><option>one<option>two<option>three<option>four<option>five<option>six</select></u2-combobox>
+    </label>
+    <p><button onclick="dialog.close()">Close</button></p>
+</dialog>
+<div id=pop popover>
+    <label>In a popover <u2-combobox><input list=cities></u2-combobox></label>
+</div>
+
+<script type=module>
+    const users = ['Anna Arn', 'Ben Brändli', 'Chloé Dubois', 'David Eggli'].map((label, i) => ({ value: i + 1, label, html: `<b>${label}</b><br><small>user ${i + 1}</small>` }));
+    await customElements.whenDefined('u2-combobox');
+    remote.source = async query => {
+        await new Promise(resolve => setTimeout(resolve, 400));
+        return users.filter(user => user.label.toLowerCase().includes(query.toLowerCase()));
+    };
+    const list = [[131, 'Authentifizierung', 'Superuser › Sicherheit'], [2, 'Backend', 'root'], [32, 'Benutzer', 'root › Backend'], [4, 'CMS', 'root › Backend'], [93, 'Datenschutzerklärung', 'root › Service']]
+        .map(([value, label, description]) => ({ value, label, description }));
+    pages.source = query => list.filter(page => page.value == query || page.label.toLowerCase().includes(query.toLowerCase()));
+    images.source = () => ['red', 'green', 'blue'].map((color, i) => ({ id: i, name: color, description: i ? 'a color' : '', image: `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><circle cx='4' cy='4' r='4' fill='${color}'/></svg>` }));
+    const show = () => out.textContent = new URLSearchParams(new FormData(demo));
+    demo.addEventListener('change', show);
+    demo.addEventListener('reset', () => setTimeout(show));
+    demo.addEventListener('submit', e => { e.preventDefault(); show(); });
+    show();
+</script>

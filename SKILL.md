@@ -53,6 +53,7 @@ https://github.com/u2ui/u2
 - **carouselnav** - Carousel navigation element for u2-carousel. (beta) *(beta)*
 - **chart** - Renders a chart from html like `<table>` or `<dl>` elements. `<u2-chart type="pie"><table>...`
 - **code** - Code-blocks. <u2-code editable trim><style|textarea|script>...
+- **combobox** - Text field with a list to choose from, on a native `<input>` (free text) or `<select>` (only its options, `multiple` as chips); options from the page or from a server with `src`
 - **cookiebanner** - Cookie banner for consent management.
 - **copy** - Mirrors an element's content. `<u2-copy for="id" sync></u2-copy>`
 - **counter** - Animated Number Counter
@@ -72,7 +73,7 @@ https://github.com/u2ui/u2
 - **responsive** - A Container, where you can define strategies, that are applied through CSS states. `<u2-responsive strategies="hideOptional">`
 - **rte** - Progressively enhances one native textarea with the RTE rich-text editor
 - **skeleton** - Display a skeleton of the element. This is useful for showing the user where the element will be rendered before the actual content is loaded.
-- **splitpanel** - A container that can be split horizontally or vertically. Parts are resizable by dragging the dividers.
+- **splitpanel** - Arrange two or more resizable panels side by side or stack them with `vertical`.
 - **spot** - Visual indicator tracking elements by selector
 - **system** - Manage U2 system: preferences, debug, optimization
 - **table** - Wrap Tables to make them enhanced tables (sortable, responsive...)
